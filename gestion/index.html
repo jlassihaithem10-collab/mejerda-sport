@@ -1005,7 +1005,7 @@ fr:{
  catsT:'Catégories d\'âge', cmYear:'Âge de la saison (année de naissance)', cmExact:'Âge exact (aujourd\'hui)', cmode:'Calcul de l\'âge', smonth:'Début de saison (mois)', amin:'Âge min', amax:'Âge max', addRow:'+ Ajouter une catégorie', resetDef:'Valeurs par défaut',
  catErr1:'Chaque catégorie doit avoir un nom et un âge min ≤ âge max.', catErr2:'Deux catégories se chevauchent.',
  attendance:'Présences', noAtt:'Aucun membre abonné à cette discipline pour cette date.',
- training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
+ training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents', analytics:'Analyses',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
  payNow:'Enregistrer le paiement maintenant', amount:'Montant (TND)', method:'Mode', m:{cash:'Espèces',cheque:'Chèque',transfer:'Virement'},
  chq:'N° du chèque', bank:'Banque', due:'Date d\'encaissement', ref:'Référence du virement', ps:{received:'Reçu',pending:'En attente',cashed:'Encaissé',bounced:'Impayé',cancelled:'Annulé'},
  sS:{active:'En cours',soon:'Bientôt fini',expired:'Expiré',none:'Sans abonnement',unpaid:'Non payé'}, daysLeft:'jours restants', daysAgo:'expiré depuis (jours)',
@@ -1045,7 +1045,7 @@ ar:{
  catsT:'الفئات العمرية', cmYear:'عمر الموسم (حسب سنة الميلاد)', cmExact:'العمر الفعلي (اليوم)', cmode:'طريقة حساب العمر', smonth:'بداية الموسم (الشهر)', amin:'أدنى عمر', amax:'أقصى عمر', addRow:'+ إضافة فئة', resetDef:'القيم الافتراضية',
  catErr1:'لكل فئة اسم، والعمر الأدنى أقل من أو يساوي الأقصى.', catErr2:'فئتان متداخلتان.',
  attendance:'الحضور', noAtt:'لا يوجد أعضاء مشتركون في هذه الرياضة في هذا التاريخ.',
- training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
+ training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء', analytics:'التحليلات',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
  payNow:'تسجيل الدفعة الآن', amount:'المبلغ (د.ت)', method:'الطريقة', m:{cash:'نقدًا',cheque:'شيك',transfer:'تحويل'},
  chq:'رقم الشيك', bank:'البنك', due:'تاريخ الصرف', ref:'مرجع التحويل', ps:{received:'مقبوض',pending:'معلّق',cashed:'مصروف',bounced:'مرتجع',cancelled:'ملغى'},
  sS:{active:'ساري',soon:'ينتهي قريبًا',expired:'منتهي',none:'بلا اشتراك',unpaid:'غير مدفوع'}, daysLeft:'يوم متبقٍّ', daysAgo:'منتهٍ منذ (يوم)',
@@ -1701,7 +1701,7 @@ function pwdDialog(){
 async function logout(){ qcDrop(); S._warm=false; await sb.auth.signOut(); S.user=null; S.profile=null; S.signupMode=false; renderAuth(); }
 
 IC.training=IC.groups; IC.comms=IC.messages; IC.admin=IC.users; IC.account=IC.users; IC.security=IC.users; IC.sports='<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M5.6 5.6c3 3 3 10.8 0 12.8M18.4 5.6c-3 3-3 10.8 0 12.8"/>'; D.fr.sports='Sports'; D.ar.sports='الرياضات'; D.fr.security='Sécurité et sauvegarde'; D.ar.security='الأمان والنسخ الاحتياطي'; D.fr.account='Mon compte'; D.ar.account='حسابي';
-var NAVG=[['dash',['dash']],['members',['members','parents']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','planning','progress','achievements']],['finance',['payments','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
+var NAVG=[['dash',['dash']],['members',['members','parents','analytics']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','planning','progress','achievements']],['finance',['payments','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
 S.lastTab={};
 function psl(p,x){ x=x||p.status; if(p.direction==='out'){ var m=S.lang==='ar'?{received:'مدفوع',pending:'معلّق',cashed:'مسحوب',bounced:'مرفوض'}:{received:'Payé',pending:'En attente',cashed:'Débité',bounced:'Rejeté'}; if(m[x]) return m[x]; } return t('ps')[x]; }
 function viewOk(v){
@@ -1715,6 +1715,7 @@ function viewOk(v){
   if(v==='expenses'||v==='treasury'||v==='finrep'||v==='compta'||v==='fees') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='salaries') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='parents') return r!=='coach'&&!DEMO;
+  if(v==='analytics') return r!=='coach';
   return true;
 }
 function groupOf(view){ if(view==='member') view='members'; if(view==='coach') view='coaches'; return NAVG.filter(function(g){ return g[1].indexOf(view)>-1; })[0]; }
@@ -1751,7 +1752,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.11.4</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -4109,6 +4110,58 @@ function repData(){
     if(!F) secs.push(rs(L('Sorties en attente de paiement','مصاريف معلّقة'),[[L('Date','التاريخ'),'d'],[L('Type','النوع'),'s'],[L('Bénéficiaire','المستفيد'),'s'],[L('Montant','المبلغ'),'m']],due.map(function(p){ return [p.paid_on,payTypeL(p),p.counterparty||'',p.amount_millimes]; }),{tot:1}));
   }
   return {title:title,per:plabel,filt:filt,kp:kp,secs:secs};
+}
+
+/* ---- Analyses (KPI) ---- */
+var AN={scope:'all',did:''};
+function anSchoolName(v){ v=String(v||'').trim(); var parts=v.split(/\s+[—–-]\s+/).map(function(x){ return x.trim(); }).filter(Boolean), ar=parts.filter(function(x){ return /[؀-ۿ]/.test(x); })[0], fr=parts.filter(function(x){ return !/[؀-ۿ]/.test(x); })[0]; return (S.lang==='ar'?(ar||fr):(fr||ar))||v; }
+function anSchoolType(v){ var x=String(v||'').toLowerCase(); if(/روضة|jardin|crèche|creche|حضانة/.test(x)) return 'kg'; if(/كتاب|kouttab|kuttab/.test(x)) return 'kt'; if(/إعدادية|اعدادية|préparatoire|preparatoire|collège|college/.test(x)) return 'pr'; if(/ثانوي|lycée|lycee/.test(x)) return 'ly'; if(/ابتدائ|primaire|école|ecole/.test(x)) return 'pm'; return 'ot'; }
+function anData(){
+  var td=todayStr(), cur={}; (S.msubs||[]).forEach(function(x){ if(x.ends_on>=td&&x.starts_on<=td) cur[x.member_id]=1; });
+  var ever={}; (S.msubs||[]).forEach(function(x){ ever[x.member_id]=1; });
+  var list=(S.members||[]).filter(function(m){ return m.status!=='left'; });
+  if(AN.scope==='active') list=list.filter(function(m){ return cur[m.id]; });
+  if(AN.did) list=list.filter(function(m){ return memDiscs(m)[AN.did]; });
+  return {list:list,cur:cur,ever:ever};
+}
+function anBars(rows,opt){
+  opt=opt||{}; var mx=Math.max.apply(null,rows.map(function(r){ return r[1]; }).concat([1])), tot=opt.tot||rows.reduce(function(a,r){ return a+r[1]; },0)||1;
+  if(!rows.length) return '<div class="who">'+GL('Aucune donnée.','لا توجد بيانات.')+'</div>';
+  return rows.map(function(r){ return '<div style="display:flex;align-items:center;gap:10px;margin:5px 0"><div style="flex:0 0 46%;min-width:0;font-size:13px;line-height:1.3" title="'+esc(r[0])+'">'+esc(r[0])+'</div><div style="flex:1;background:var(--inp);border-radius:6px;height:16px;overflow:hidden"><div style="height:100%;width:'+(r[1]?Math.max(2,Math.round(r[1]/mx*100)):0)+'%;background:'+(r[2]||'var(--acc)')+';border-radius:6px"></div></div><div style="flex:0 0 74px;font-size:13px;text-align:end"><b>'+r[1]+'</b> <span class="who">'+Math.round(r[1]/tot*100)+'%</span></div></div>'; }).join('');
+}
+function analyticsHtml(){
+  var d=anData(), list=d.list, n=list.length, boys=list.filter(function(m){ return m.gender==='M'; }).length, girls=list.filter(function(m){ return m.gender==='F'; }).length;
+  var ages=list.map(function(m){ return refAge(m.birth_date); }).filter(function(a){ return a!=null; }), avg=ages.length?(ages.reduce(function(a,b){ return a+b; },0)/ages.length):0;
+  var sc={}, scN=0, typ={}; list.forEach(function(m){ var v=String(m.school||'').trim(); if(!v) return; scN++; var k=v.toLowerCase(); sc[k]=sc[k]||{n:0,v:v}; sc[k].n++; var ty=anSchoolType(v); typ[ty]=(typ[ty]||0)+1; });
+  var scRows=Object.keys(sc).map(function(k){ return [anSchoolName(sc[k].v),sc[k].n]; }).sort(function(a,b){ return b[1]-a[1]; });
+  var TN={kg:GL('Jardin d\'enfants','روضة'),kt:GL('Kouttab','كتّاب'),pm:GL('École primaire','ابتدائي'),pr:GL('Préparatoire','إعدادي'),ly:GL('Lycée','ثانوي'),ot:GL('Autre','أخرى')};
+  var tyRows=['kg','kt','pm','pr','ly','ot'].filter(function(k){ return typ[k]; }).map(function(k){ return [TN[k],typ[k]]; });
+  var hist={}; ages.forEach(function(a){ var k=a>=18?18:a; hist[k]=(hist[k]||0)+1; });
+  var amin=ages.length?Math.min.apply(null,ages):0, amax=ages.length?Math.min(18,Math.max.apply(null,ages)):0, agRows=[]; for(var a=amin;a<=amax;a++) agRows.push([a+(a>=18?'+':'')+' '+GL('ans','سنة'),hist[a]||0]);
+  var discRows=(S.discs||[]).map(function(x){ var ms=list.filter(function(m){ return memDiscs(m)[x.id]; }); return {n:nm(x),t:ms.length,b:ms.filter(function(m){ return m.gender==='M'; }).length,g:ms.filter(function(m){ return m.gender==='F'; }).length}; }).filter(function(r){ return r.t; }).sort(function(a,b){ return b.t-a.t; });
+  var wk=[], now=new Date(); for(var i=11;i>=0;i--){ var e=addD(todayStr(),-7*i), b=addD(e,-6); wk.push([b.slice(5),list.filter(function(m){ var c=(m.created_at||'').slice(0,10); return c>=b&&c<=e; }).length]); }
+  var fam={}; list.forEach(function(m){ var k=phKeys(m)[0]; if(k){ fam[k]=(fam[k]||0)+1; } });
+  var fams=Object.keys(fam).length, multi=Object.keys(fam).filter(function(k){ return fam[k]>1; }).length, multiKids=Object.keys(fam).reduce(function(a,k){ return a+(fam[k]>1?fam[k]:0); },0);
+  var expired=list.filter(function(m){ return d.ever[m.id]&&!d.cur[m.id]; }).length, never=list.filter(function(m){ return !d.ever[m.id]; }).length;
+  var sty='background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%';
+  var kp=[[GL('Membres','الأعضاء'),n],[GL('Garçons','أولاد'),boys+' ('+(n?Math.round(boys/n*100):0)+'%)'],[GL('Filles','بنات'),girls+' ('+(n?Math.round(girls/n*100):0)+'%)'],[GL('Âge moyen','متوسط العمر'),avg?avg.toFixed(1)+' '+GL('ans','سنة'):'—'],[GL('Écoles','المؤسسات'),scRows.length],[GL('Familles ≥ 2 enfants','عائلات بطفلين فأكثر'),multi+' / '+fams],[GL('Abonnement expiré','اشتراك منتهٍ'),expired],[GL('Sans abonnement','بلا اشتراك'),never]];
+  var pn=function(h,body,note){ return '<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:8px">'+h+'</h3>'+body+(note?'<p class="who" style="margin:8px 0 0">'+note+'</p>':'')+'</div>'; };
+  return '<div class="bar"><select id="anScope" style="'+sty+'"><option value="all"'+(AN.scope==='all'?' selected':'')+'>'+GL('Tous les inscrits','كل المسجّلين')+'</option><option value="active"'+(AN.scope==='active'?' selected':'')+'>'+GL('Abonnement en cours seulement','أصحاب اشتراك ساري فقط')+'</option></select>'+
+   '<select id="anDid" style="'+sty+'"><option value="">'+t('allDisc')+'</option>'+(S.discs||[]).map(function(x){ return '<option value="'+x.id+'"'+(AN.did===x.id?' selected':'')+'>'+esc(nm(x))+'</option>'; }).join('')+'</select></div>'+
+   '<div class="cards">'+kp.map(function(k){ return '<div class="kpi"><small>'+esc(k[0])+'</small><b style="font-size:22px"><bdi dir="ltr">'+esc(String(k[1]))+'</bdi></b></div>'; }).join('')+'</div>'+
+   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">'+
+   pn(GL('Élèves par établissement','التلاميذ حسب المؤسسة'),anBars(scRows.slice(0,12),{tot:n}),(scRows.length>12?GL('Les 12 premiers sur ','أول 12 من ')+scRows.length+'. ':'')+GL('Établissement non renseigné : ','دون مؤسسة مسجّلة: ')+(n-scN)+' '+GL('(sur ','(من ')+n+')')+
+   pn(GL('Par niveau scolaire','حسب المرحلة الدراسية'),anBars(tyRows,{tot:scN}))+
+   pn(GL('Garçons et filles','الأولاد والبنات'),anBars([[GL('Garçons','أولاد'),boys,'#3B82F6'],[GL('Filles','بنات'),girls,'#EC4899']],{tot:n}))+
+   pn(GL('Répartition par âge','التوزيع حسب العمر'),anBars(agRows,{tot:ages.length}),GL('Âge de la saison (selon la règle de catégories des réglages).','عمر الموسم (حسب قاعدة الفئات في الإعدادات).'))+
+   '</div>'+
+   pn(GL('Par discipline et par sexe','حسب الاختصاص والجنس'),'<div class="tw"><table style="min-width:420px"><thead><tr><th>'+GL('Discipline','الاختصاص')+'</th><th style="text-align:end">'+GL('Garçons','أولاد')+'</th><th style="text-align:end">'+GL('Filles','بنات')+'</th><th style="text-align:end">'+GL('Total','المجموع')+'</th></tr></thead><tbody>'+(discRows.length?discRows.map(function(r){ return '<tr><td>'+esc(r.n)+'</td><td class="num" style="text-align:end">'+r.b+'</td><td class="num" style="text-align:end">'+r.g+'</td><td class="num" style="text-align:end"><b>'+r.t+'</b></td></tr>'; }).join(''):'<tr><td colspan="4" class="who">'+GL('Aucune donnée.','لا توجد بيانات.')+'</td></tr>')+'</tbody></table></div>',GL('Un membre dans deux disciplines est compté dans chacune.','العضو في اختصاصين يُحسب في كليهما.'))+
+   pn(GL('Nouvelles inscriptions par semaine (12 dernières)','التسجيلات الجديدة أسبوعياً (آخر 12 أسبوعاً)'),anBars(wk,{tot:wk.reduce(function(a,r){ return a+r[1]; },0)||1}),GL('Date affichée = début de la semaine (mois-jour).','التاريخ المعروض هو بداية كل أسبوع (شهر-يوم).'))+
+   '<p class="who">'+GL('Les chiffres sont calculés sur les données actuelles du programme. La carte par quartier viendra quand le champ « quartier » sera renseigné.','الأرقام محسوبة من بيانات البرنامج الحالية. خريطة الأحياء تأتي حين تُملأ خانة «الحي».')+'</p>';
+}
+function bindAnalytics(){
+  if($('anScope')) $('anScope').onchange=function(){ AN.scope=this.value; render(); };
+  if($('anDid')) $('anDid').onchange=function(){ AN.did=this.value; render(); };
 }
 function RPT(){ var all=[['fin',L('Rapport financier','التقرير المالي')],['mem',L('Rapport des membres','تقرير الأعضاء')],['att',L('Rapport de présence','تقرير الحضور')],['coach',L('Rapport des coachs','تقرير المدربين')],['plan',L('Rapport des abonnements','تقرير الاشتراكات')],['unp',L('Impayés et chèques','المتأخرات والشيكات')]]; if(S.view==='finrep') return all.filter(function(x){ return ['fin','coach'].indexOf(x[0])>-1; }); if(S.view==='unpaid') return all.filter(function(x){ return x[0]==='unp'; }); if(S.view==='reports'&&viewOk('finrep')) return all.filter(function(x){ return ['fin','unp'].indexOf(x[0])<0; }); return all; }
 function cellF(v,tp){ if(tp==='m') return money(v); if(tp==='n') return String(v==null?0:v); return esc(v==null||v===''?'—':v); }
@@ -6830,7 +6883,7 @@ function bindTreasury(){
 async function loadView(){ qcWarm();
   await loadCfg();
   if(S.view==='dash') await loadStats();
-  if(S.view==='members') await loadMembers();
+  if(S.view==='members'||S.view==='analytics') await loadMembers();
   if(S.view==='parents') await loadParents(); if(S.view==='users') await loadUsers(); if(S.view==='account') await loadAccount();
   if(S.view==='member') await loadMember();
   if(isFinV(S.view)) await loadPayments();
@@ -7077,11 +7130,11 @@ function render(){
   if(!S.profile || !S.profile.active){ renderWait(); return; }
   if(STATION&&S.view==='attendance'){ renderStation(); return; }
   var title=S.view==='member'?(S.member?S.member.first_name+' '+S.member.last_name:t('members')):(S.view==='coach'?t('coaches'):vT(S.view));
-  var inner = S.view==='dash'?dashHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
+  var inner = S.view==='dash'?dashHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='analytics'?analyticsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
   $('app').innerHTML=shell(title,inner);
   bindShell();
   if($('demoRole')) $('demoRole').onchange=async function(){ await _rawFrom('profiles').update({role:$('demoRole').value}).eq('id',S.user.id); S.view='dash'; await boot(); };
-  if(S.view==='members') bindMembers();
+  if(S.view==='members') bindMembers(); if(S.view==='analytics') bindAnalytics();
   if(S.view==='parents') bindParents(); if(S.view==='users') bindUsers(); if(S.view==='account') bindAccount();
   if(S.view==='member') bindMember();
   if(S.view==='settings'||S.view==='security'||S.view==='sports') bindSettings();
