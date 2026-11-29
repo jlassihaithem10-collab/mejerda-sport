@@ -1759,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.8</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.9</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -4503,6 +4503,8 @@ var MSG_DEF={
   level:{fr:"Félicitations ! {prenom} {nom} a réussi l'examen de {sport} et passe au niveau : {niveau}. Toute l'équipe de SYNOX est fière de lui/elle !",ar:"تهانينا! نجح {prenom} {nom} في اختبار {sport} وانتقل إلى المستوى: {niveau}. فريق SYNOX فخور بإنجازه!"},
   medal:{fr:"Félicitations ! {prenom} {nom} a obtenu : {niveau} ({sport}). Toute l'équipe de SYNOX est fière de lui/elle !",ar:"تهانينا! حصل {prenom} {nom} على: {niveau} ({sport}). فريق SYNOX فخور بإنجازه!"},
   levelready:{fr:"Bonjour, {prenom} {nom} est prêt(e) pour l'examen de passage en {sport} (prochain niveau : {niveau}). Merci de confirmer sa participation. SYNOX.",ar:"السلام عليكم، {prenom} {nom} جاهز للمشاركة في اختبار الترقية في {sport} (المستوى القادم: {niveau}). نرجو تأكيد حضوره. SYNOX."},
+  cancel:{fr:"Bonjour, nous vous informons que la séance d'aujourd'hui ({date}) du groupe {groupe} est annulée. Nous vous préviendrons de la date de rattrapage. Désolé pour le dérangement.",ar:"السلام عليكم، نُعلمكم أن حصة اليوم ({date}) لمجموعة {groupe} قد أُلغيت. سنُعلمكم بموعد التعويض. نعتذر عن الإزعاج."},
+  postpone:{fr:"Bonjour, la séance d'aujourd'hui ({date}) du groupe {groupe} est reportée. Nouvelle date et heure : ",ar:"السلام عليكم، حصة اليوم ({date}) لمجموعة {groupe} تم تأجيلها. الموعد الجديد: "},
   free:{fr:"Bonjour {prenom}, message de SYNOX : ",ar:"السلام عليكم، رسالة من SYNOX: "}
 };
 S.msg={aud:'expiring',n:7,grp:'',lang:null,text:null,ids:null,ckind:'free'};
@@ -4510,13 +4512,14 @@ function gotoMsg(ids,kind){ S.msg={aud:'custom',ids:ids,ckind:kind||'free',n:7,g
 function bindMsgBtns(){ document.querySelectorAll('[data-gomsg]').forEach(function(b){ b.onclick=function(){ gotoMsg(b.getAttribute('data-ids').split(',').filter(Boolean),b.getAttribute('data-gomsg')); }; }); }
 S.sent={};
 function waPhone(p){ var d=String(p||'').replace(/\D/g,''); if(d.indexOf('00')===0) d=d.slice(2); if(d.length===8) d='216'+d; return d; }
-function msgKind(){ var a=S.msg.aud; return a==='expiring'||a==='expired'?'sub':(a==='unpaid'?'unpaid':(a==='absent'?'absent':(a==='birthday'?'birthday':(a==='schedule'?'schedule':(a==='custom'?(S.msg.ckind||'free'):'free'))))); }
+function msgKind(){ var a=S.msg.aud; return a==='expiring'||a==='expired'?'sub':(a==='unpaid'?'unpaid':(a==='absent'?'absent':(a==='birthday'?'birthday':(a==='schedule'?'schedule':(a==='custom'?(S.msg.ckind||'free'):(a==='filter'?(S.msg.kind||'free'):'free')))))); }
 function msgLang(){ return S.msg.lang||S.lang; }
 function msgTpl(){
   var k=msgKind(), l=msgLang(), c=(S.cfg.msgtpl||{})[k]; return (c&&c[l])||MSG_DEF[k][l];
 }
 async function loadMessages(){
   await loadMembers();
+  S.discs=(await sb.from('disciplines').select('*').order('name_fr')).data||[]; S.levels=(await sb.from('levels').select('*').order('position')).data||[];
   var cr=await sb.from('coaches').select('*'); S.coaches=cr.data||[];
   var pr=await sb.from('payments').select('*'); S.mpays=pr.data||[];
   S.bal=calcBal(S.msubs,S.mpays);
@@ -4528,6 +4531,9 @@ function msgRows(){
   return (S.members||[]).filter(function(m){
     if(A==='custom') return (S.msg.ids||[]).indexOf(m.id)>-1;
     if(m.status!=='active') return false;
+    if(A==='filter'){ var f=S.msg.f||{}; if(f.sex&&m.gender!==f.sex) return false; var ag=ageNow(m.birth_date); if(f.a1!==''&&f.a1!=null&&(ag==null||ag<Number(f.a1))) return false; if(f.a2!==''&&f.a2!=null&&(ag==null||ag>Number(f.a2))) return false;
+      if(f.disc||f.grp||f.lvl){ var mine=(S.gm||[]).filter(function(x){ return x.member_id===m.id; }).map(function(x){ return (S.groups||[]).filter(function(g){ return g.id===x.group_id; })[0]; }).filter(Boolean); return mine.some(function(g){ return (!f.grp||g.id===f.grp)&&(!f.disc||g.discipline_id===f.disc)&&(!f.lvl||g.level_id===f.lvl); }); }
+      return true; }
     var e=(S.lastEnd||{})[m.id];
     if(A==='absent'){ if(!e||e<td) return false; if(S.msg.grp&&!(S.gm||[]).some(function(x){ return x.member_id===m.id&&x.group_id===S.msg.grp; })) return false; var la=(S.lastAtt||{})[m.id]; return dayDiff(td,la||m.joined_on||td)>=(N||1); }
     if(A==='birthday'){ var bd=bdDays(m); return bd!=null&&bd<=N; }
@@ -4545,8 +4551,10 @@ function memSchedule(m){
 }
 function msgVars(m){
   var g=(S.gm||[]).filter(function(x){return x.member_id===m.id;}).map(function(x){ var gg=(S.groups||[]).filter(function(y){return y.id===x.group_id;})[0]; return gg?gg.name:''; }).filter(Boolean)[0]||'';
-  var la=(S.lastAtt||{})[m.id];
-  return {horaire:memSchedule(m),prenom:m.first_name,nom:m.last_name,fin:(S.lastEnd||{})[m.id]||'',solde:money((S.bal||{})[m.id]||0),groupe:g,jours:dayDiff(todayStr(),la||m.joined_on||todayStr()),derniere:la||'—',niveau:((S.lvlMsg||{})[m.id]||{}).niveau||'',sport:((S.lvlMsg||{})[m.id]||{}).sport||'',age:ageNow(m.birth_date)==null?'':ageNow(m.birth_date)+((bdDays(m)||0)>0?1:0)};
+  var la=(S.lastAtt||{})[m.id], fg=((S.msg.aud==='filter'&&S.msg.f&&S.msg.f.grp)||((S.msg.aud==='group'||S.msg.aud==='schedule')&&S.msg.grp))||'', fgo=fg?(S.groups||[]).filter(function(y){ return y.id===fg; })[0]:null; if(fgo) g=fgo.name;
+  var tdo=new Date(), wd=tdo.getDay(), hg=fgo||((S.gm||[]).filter(function(x){ return x.member_id===m.id; }).map(function(x){ return (S.groups||[]).filter(function(y){ return y.id===x.group_id; })[0]; }).filter(Boolean)[0]), hh='';
+  if(hg){ try{ slotsOf(hg).forEach(function(sl){ if(!hh&&(sl.days||[]).indexOf(wd)>-1) hh=sl.start; }); }catch(e){} }
+  return {date:('0'+tdo.getDate()).slice(-2)+'/'+('0'+(tdo.getMonth()+1)).slice(-2)+'/'+tdo.getFullYear(),heure:hh,horaire:memSchedule(m),prenom:m.first_name,nom:m.last_name,fin:(S.lastEnd||{})[m.id]||'',solde:money((S.bal||{})[m.id]||0),groupe:g,jours:dayDiff(todayStr(),la||m.joined_on||todayStr()),derniere:la||'—',niveau:((S.lvlMsg||{})[m.id]||{}).niveau||'',sport:((S.lvlMsg||{})[m.id]||{}).sport||'',age:ageNow(m.birth_date)==null?'':ageNow(m.birth_date)+((bdDays(m)||0)>0?1:0)};
 }
 function msgFill(tx,vars){ return tx.replace(/\{(\w+)\}/g,function(a,k){ return vars[k]!=null?vars[k]:a; }); }
 function msgText(m){ return msgFill(S.msg.text!=null?S.msg.text:msgTpl(),msgVars(m)); }
@@ -4575,31 +4583,80 @@ function msgTextG(g){
 function msgSel(){ return msgGroups().filter(function(g){ return !(S.msg.off||{})[g.key]; }); }
 function msgSentG(g){ return g.ms.every(function(m){ return S.sent[m.id]; }); }
 function msgMark(g,ch){ g.ms.forEach(function(m){ S.sent[m.id]=1; sb.from('msg_log').insert({member_id:m.id,channel:ch,kind:msgKind()}).then(function(){},function(){}); logAct('message','members',{name:m.last_name+' '+m.first_name,channel:ch,kind:msgKind()}); }); }
+var MSG_REASONS=[['cancel','Séance annulée','حصة ملغاة'],['postpone','Séance reportée','حصة مؤجلة'],['unpaid','Rappel de paiement','تذكير بالدفع'],['expiring','Abonnement bientôt fini','اشتراك ينتهي'],['absent','Absences','غياب'],['free','Annonce libre','إعلان عام'],['birthday','Anniversaires','تهنئة']];
+function msgReason(){ var a=S.msg.aud; if(a==='filter') return S.msg.kind||'free'; return a==='expiring'||a==='unpaid'||a==='absent'||a==='birthday'?a:''; }
+function msgFilterOpts(){
+  var f=S.msg.f||{}, gs=(S.groups||[]).filter(function(g){ return !f.disc||g.discipline_id===f.disc; });
+  return {gs:gs};
+}
 function messagesHtml(){
-  var A=S.msg.aud, sty='background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px';
-  var auds=[['expiring',GL('Abonnement bientôt fini','اشتراك ينتهي قريباً')],['expired',GL('Abonnement expiré','اشتراك منتهٍ')],['unpaid',GL('Solde impayé','مبلغ غير مسدد')],['absent',GL('Absents (sans venir depuis…)','الغائبون (لم يحضروا منذ…)')],['birthday',GL('Anniversaires','أعياد الميلاد')],['schedule',GL('Emploi du temps (groupe)','جدول الحصص (مجموعة)')],['group',GL('Un groupe','مجموعة')],['all',GL('Tous les membres actifs','كل الأعضاء النشطين')]];
+  var A=S.msg.aud, sty='background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:8px 10px', f=S.msg.f||{};
+  var auds=[['filter',GL('Choisir par filtres','اختيار بالفلاتر')],['expiring',GL('Abonnement bientôt fini','اشتراك ينتهي قريباً')],['expired',GL('Abonnement expiré','اشتراك منتهٍ')],['unpaid',GL('Solde impayé','مبلغ غير مسدد')],['absent',GL('Absents (sans venir depuis…)','الغائبون (لم يحضروا منذ…)')],['birthday',GL('Anniversaires','أعياد الميلاد')],['schedule',GL('Emploi du temps (groupe)','جدول الحصص (مجموعة)')],['group',GL('Un groupe','مجموعة')],['all',GL('Tous les membres actifs','كل الأعضاء النشطين')]];
   if(S.msg.ids) auds.unshift(['custom',GL('Liste choisie','قائمة مختارة')+' ('+S.msg.ids.length+')']);
   var rows=msgRows(), grp=msgGroups(), tx=S.msg.text!=null?S.msg.text:msgTpl(), off=S.msg.off||{}, sel=grp.filter(function(g){ return !off[g.key]; }), pend=sel.filter(function(g){ return g.w&&!msgSentG(g); });
+  var withW=sel.filter(function(g){ return g.w; }), noW=sel.length-withW.length, done=withW.filter(msgSentG).length, rs=msgReason(), cur=pend[0];
   var ctxOf=function(m){ return A==='unpaid'?money((S.bal||{})[m.id]||0):(msgKind()==='absent'?((S.lastAtt||{})[m.id]||'—'):(msgKind()==='birthday'?(m.birth_date||'—').slice(5):(msgKind()==='schedule'?((S.gm||[]).filter(function(x){ return x.member_id===m.id; }).length+' '+GL('groupe(s)','مجموعة')):((S.lastEnd||{})[m.id]||'—')))); };
+  var chip=function(on,label,attr){ return '<button type="button" class="btn" '+attr+' style="'+(on?'background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600':'')+'">'+esc(label)+'</button>'; };
+  var step=function(n,t){ return '<div class="who" style="margin:0 0 8px;font-weight:600"><span class="pill" style="margin-inline-end:6px">'+n+'</span>'+esc(t)+'</div>'; };
+  var s1='<div class="panel">'+step(1,GL('Que voulez-vous dire ?','ماذا تريد أن تقول؟'))+'<div class="bar" style="flex-wrap:wrap;gap:8px">'+MSG_REASONS.map(function(r){ return chip(rs===r[0],GL(r[1],r[2]),'data-reason="'+r[0]+'"'); }).join('')+
+    '<select id="mgA" style="'+sty+'" aria-label="'+GL('Autres listes','قوائم أخرى')+'">'+auds.map(function(a){ return '<option value="'+a[0]+'"'+(A===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'; }).join('')+'</select></div></div>';
+  var fo=msgFilterOpts(), mkSel=function(id,ph,list,val){ return '<select id="'+id+'" style="'+sty+'"><option value="">'+esc(ph)+'</option>'+list.map(function(x){ return '<option value="'+x[0]+'"'+(String(val||'')===String(x[0])?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select>'; };
+  var filt='';
+  if(A==='filter'){
+    filt='<div class="bar" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
+      mkSel('mfD',GL('Toutes les disciplines','كل الرياضات'),(S.discs||[]).map(function(d){ return [d.id,GL(d.name_fr||d.name,d.name_ar||d.name_fr||d.name)]; }),f.disc)+
+      mkSel('mfG',GL('Tous les groupes','كل المجموعات'),fo.gs.map(function(g){ return [g.id,g.name]; }),f.grp)+
+      mkSel('mfL',GL('Tous les niveaux','كل المستويات'),(S.levels||[]).filter(function(l){ return !f.disc||true; }).map(function(l){ return [l.id,GL(l.name_fr||l.name,l.name_ar||l.name_fr||l.name)]; }),f.lvl)+
+      mkSel('mfS',GL('Garçons et filles','ذكور وإناث'),[['M',GL('Garçons','ذكور')],['F',GL('Filles','إناث')]],f.sex)+
+      '<label class="who" style="display:flex;gap:4px;align-items:center">'+GL('Âge','العمر')+' <input id="mfA1" type="number" min="0" max="99" value="'+esc(f.a1||'')+'" style="'+sty+';width:64px" dir="ltr" placeholder="min"> – <input id="mfA2" type="number" min="0" max="99" value="'+esc(f.a2||'')+'" style="'+sty+';width:64px" dir="ltr" placeholder="max"></label></div>';
+  } else if(A==='expiring'||A==='expired'||A==='absent'||A==='birthday'){
+    filt='<div class="bar" style="margin-bottom:8px"><label class="who" style="display:flex;gap:6px;align-items:center">'+(A==='expiring'||A==='birthday'?GL('dans','خلال'):GL('depuis','منذ'))+' <input id="mgN" type="number" min="1" value="'+esc(S.msg.n)+'" style="'+sty+';width:80px" dir="ltr"> '+GL('jours','يوم')+'</label></div>';
+  }
+  if(A==='group'||A==='absent'||A==='schedule') filt+='<div class="bar" style="margin-bottom:8px"><select id="mgG" style="'+sty+'"><option value="">—</option>'+(S.groups||[]).map(function(g){ return '<option value="'+g.id+'"'+(S.msg.grp===g.id?' selected':'')+'>'+esc(g.name)+'</option>'; }).join('')+'</select></div>';
+  var s2='<div class="panel" style="margin-top:12px">'+step(2,GL('À qui ?','لمن؟'))+filt+
+    '<div class="bar" style="gap:14px;align-items:baseline"><span style="font-size:26px;font-weight:700">'+grp.length+'</span><span class="who">'+GL('parents à contacter','ولي سيصله الإعلام')+' · '+rows.length+' '+GL('membres','عضو')+(noW?' · <b style="color:var(--bad)">'+noW+' '+GL('sans numéro','بلا رقم')+'</b>':'')+'</span></div></div>';
+  var prev=sel[0]?msgTextG(sel[0]):msgFill(tx,msgVars({id:'',first_name:'…',last_name:'…'}));
+  var chips=['prenom','nom','groupe','date','heure','fin','solde','jours','horaire','niveau','sport'].map(function(v){ return '<button type="button" class="btn sm" data-var="{'+v+'}">{'+v+'}</button>'; }).join(' ');
+  var s3='<div class="panel" style="margin-top:12px">'+step(3,GL('Le message','الرسالة'))+
+    '<div class="bar" style="margin-bottom:8px"><select id="mgL" style="'+sty+'"><option value="fr"'+(msgLang()==='fr'?' selected':'')+'>Français</option><option value="ar"'+(msgLang()==='ar'?' selected':'')+'>العربية</option></select><span class="who">'+GL('Le nom, la date et le groupe sont remplis automatiquement.','الاسم والتاريخ والمجموعة تُملأ تلقائياً.')+'</span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px"><div class="field"><label for="mgT">'+GL('Texte du message','نص الرسالة')+'</label><textarea id="mgT" rows="6" style="width:100%;'+sty+'">'+esc(tx)+'</textarea>'+
+    '<div class="bar" style="margin-top:6px;flex-wrap:wrap"><span class="who">'+GL('Insérer :','إدراج:')+'</span> '+chips+'</div>'+
+    '<div class="bar" style="margin-top:6px">'+(S.profile.role==='manager'?'<button class="btn sm" id="mgSave">'+GL('Enregistrer ce modèle','حفظ هذا النموذج')+'</button>':'')+'<button class="btn sm" id="mgReset">'+GL('Modèle par défaut','النموذج الافتراضي')+'</button></div></div>'+
+    '<div><div class="who" style="margin-bottom:6px">'+GL('Aperçu tel que le parent le verra','معاينة كما سيراها الولي')+(sel[0]?' — '+esc(sel[0].ms.map(function(m){ return m.first_name; }).join(', ')):'')+'</div>'+
+    '<div dir="auto" style="background:#dcf8c6;color:#111;border-radius:14px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.12)">'+esc(prev)+'</div></div></div></div>';
   var body=grp.map(function(g){
-    var enc=encodeURIComponent(msgTextG(g)), w=g.w, k=g.key, sent=msgSentG(g);
-    return '<tr><td><input type="checkbox" data-sel="'+k+'"'+(off[k]?'':' checked')+' aria-label="'+GL('Choisir','اختيار')+'"></td><td>'+g.ms.map(function(m){ return '<div><b>'+esc(m.last_name+' '+m.first_name)+'</b></div>'; }).join('')+(g.ms.length>1?'<div class="who">'+GL('Un seul message pour ','رسالة واحدة لـ ')+g.ms.length+' '+GL('membres','أعضاء')+'</div>':'')+(sent?' <span class="pill">✓</span>':'')+'</td><td class="num">'+g.ms.map(function(m){ return '<div>'+esc(ctxOf(m))+'</div>'; }).join('')+'</td><td dir="ltr">'+esc(g.ph||'—')+(g.par?' <span class="who">('+GL('parent','ولي')+')</span>':'')+'</td><td style="white-space:nowrap">'+
-      (w?'<a class="btn sm pri" data-ch="wa" data-sent="'+k+'" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+enc+'">WhatsApp</a> <a class="btn sm" data-ch="sms" data-sent="'+k+'" href="sms:+'+w+'?&body='+enc+'">SMS</a> ':'<span class="who">'+GL('Pas de numéro','لا يوجد رقم')+'</span> ')+
+    var enc=encodeURIComponent(msgTextG(g)), w=g.w, k=g.key, sent=msgSentG(g), isCur=cur&&cur.key===k, nm=g.ms.map(function(m){ return '<div><b>'+esc(m.last_name+' '+m.first_name)+'</b></div>'; }).join('');
+    var last=g.ms.map(function(m){ return (S.lastMsg||{})[m.id+'|'+msgKind()]; }).filter(Boolean).sort().pop();
+    var lastTxt=!sent&&last&&String(last).slice(0,10)===todayStr()?'<span class="pill w">'+GL('déjà contacté aujourd\'hui','أُعلم اليوم')+'</span>':'';
+    var ico=sent?'<span style="color:var(--ok);font-size:20px">✔</span>':(isCur?'<span style="color:var(--acc);font-size:20px">●</span>':'<span style="color:var(--mut);font-size:20px">○</span>');
+    return '<tr'+(isCur?' style="background:rgba(255,106,19,.10)"':'')+'><td><input type="checkbox" data-sel="'+k+'"'+(off[k]?'':' checked')+' aria-label="'+GL('Choisir','اختيار')+'"></td><td>'+ico+'</td><td>'+nm+(g.ms.length>1?'<div class="who">'+GL('Un seul message pour ','رسالة واحدة ل')+g.ms.length+' '+GL('enfants (même numéro)','أبناء (نفس الرقم)')+'</div>':'')+lastTxt+'</td><td class="num" dir="ltr">'+esc(g.ph||'—')+(g.par?' <span class="who">('+GL('parent','ولي')+')</span>':'')+'</td><td>'+esc(ctxOf(g.ms[0]))+'</td><td style="white-space:nowrap">'+
+      (w?'<a class="btn sm'+(isCur?' pri':'')+'" data-ch="wa" data-sent="'+k+'" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+enc+'">WhatsApp</a> <a class="btn sm" data-ch="sms" data-sent="'+k+'" href="sms:+'+w+'?&body='+enc+'">SMS</a> ':'<span class="who" style="color:var(--bad)">'+GL('Pas de numéro : appelez le parent','لا يوجد رقم: اتصل بالولي')+'</span> ')+
       '<button class="btn sm" data-cpy="'+k+'">'+GL('Copier','نسخ')+'</button></td></tr>';
   }).join('');
-  var chips=['prenom','nom','fin','solde','groupe','jours','age','horaire','niveau','sport'].map(function(v){ return '<button type="button" class="btn sm" data-var="{'+v+'}">{'+v+'}</button>'; }).join(' ');
-  return '<div class="panel"><div class="bar"><select id="mgA" style="'+sty+'">'+auds.map(function(a){ return '<option value="'+a[0]+'"'+(A===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'; }).join('')+'</select>'+
-    (A==='expiring'||A==='expired'||A==='absent'||A==='birthday'?'<label class="who" style="display:flex;gap:6px;align-items:center">'+(A==='expiring'||A==='birthday'?GL('dans','خلال'):GL('depuis','منذ'))+' <input id="mgN" type="number" min="1" value="'+esc(S.msg.n)+'" style="'+sty+';width:80px" dir="ltr"> '+GL('jours','يوم')+'</label>':'')+
-    ((A==='group'||A==='absent'||A==='schedule')?'<select id="mgG" style="'+sty+'"><option value="">—</option>'+(S.groups||[]).map(function(g){ return '<option value="'+g.id+'"'+(S.msg.grp===g.id?' selected':'')+'>'+esc(g.name)+'</option>'; }).join('')+'</select>':'')+
-    '<select id="mgL" style="'+sty+'"><option value="fr"'+(msgLang()==='fr'?' selected':'')+'>Français</option><option value="ar"'+(msgLang()==='ar'?' selected':'')+'>العربية</option></select></div>'+
-    '<div class="field"><label for="mgT">'+GL('Texte du message','نص الرسالة')+'</label><textarea id="mgT" rows="4" style="width:100%;'+sty+'">'+esc(tx)+'</textarea></div>'+
-    '<div class="bar" style="margin-top:6px"><span class="who">'+GL('Insérer :','إدراج:')+'</span> '+chips+'<div style="flex:1"></div>'+(S.profile.role==='manager'?'<button class="btn sm" id="mgSave">'+GL('Enregistrer ce modèle','حفظ هذا النموذج')+'</button>':'')+'<button class="btn sm" id="mgReset">'+GL('Modèle par défaut','النموذج الافتراضي')+'</button></div></div>'+
-    '<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+GL('Destinataires','المستلمون')+' ('+sel.length+' / '+grp.length+' '+GL('messages','رسالة')+' · '+rows.length+' '+GL('membres','عضو')+')</h3><label class="who" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mgMerge"'+(S.msg.merge!==false?' checked':'')+'> '+GL('Un message par numéro (fratrie)','رسالة واحدة لكل رقم (الإخوة)')+'</label><button class="btn sm" id="mgNums">'+GL('Copier les numéros','نسخ الأرقام')+'</button><button class="btn sm" id="mgTxt">'+GL('Copier le texte','نسخ النص')+'</button><button class="btn pri" id="mgNext"'+(pend.length?'':' disabled')+'>▶ '+GL('Envoyer au suivant','أرسل للتالي')+' ('+pend.length+')</button></div>'+
-    '<div class="tw"><table><thead><tr><th><input type="checkbox" id="mgAll"'+(sel.length===grp.length?' checked':'')+' aria-label="all"></th><th>'+GL('Membre','العضو')+'</th><th>'+(A==='unpaid'?GL('Reste','المتبقي'):(msgKind()==='absent'?GL('Dernière présence','آخر حضور'):(msgKind()==='birthday'?GL('Anniversaire','الميلاد'):GL('Fin','النهاية'))))+'</th><th>'+t('phone')+'</th><th></th></tr></thead><tbody>'+(body||'<tr><td colspan="5" class="empty">'+t('none')+'</td></tr>')+'</tbody></table></div>'+
-    '<p class="who" style="margin-top:10px">'+GL('Chaque bouton ouvre WhatsApp ou l\'application SMS avec le message prêt : il suffit d\'appuyer sur Envoyer.','كل زر يفتح واتساب أو تطبيق الرسائل والرسالة جاهزة: يكفي الضغط على إرسال.')+'</p></div>';
+  var pct=withW.length?Math.round(done/withW.length*100):0;
+  var s4='<div class="panel" style="margin-top:12px">'+step(4,GL('Envoi','الإرسال'))+
+    '<div class="bar" style="gap:12px;margin-bottom:10px"><div style="flex:1;min-width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden"><div style="width:'+pct+'%;height:100%;background:var(--ok)"></div></div><b>'+done+' / '+withW.length+'</b>'+
+    '<label class="who" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mgMerge"'+(S.msg.merge!==false?' checked':'')+'> '+GL('Un message par numéro (fratrie)','رسالة واحدة لكل رقم (الإخوة)')+'</label>'+
+    '<button class="btn sm" id="mgNums">'+GL('Copier les numéros','نسخ الأرقام')+'</button><button class="btn sm" id="mgTxt">'+GL('Copier le texte','نسخ النص')+'</button>'+
+    '<button class="btn pri" id="mgNext"'+(pend.length?'':' disabled')+'>▶ '+GL('WhatsApp au suivant','واتساب للتالي')+' ('+pend.length+')</button></div>'+
+    (grp.length?'<div class="tw"><table><thead><tr><th><input type="checkbox" id="mgAll"'+(sel.length===grp.length?' checked':'')+' aria-label="all"></th><th></th><th>'+GL('Parent / membre','الولي / العضو')+'</th><th>'+GL('Téléphone','الهاتف')+'</th><th>'+(A==='unpaid'?GL('Reste','المتبقي'):(msgKind()==='absent'?GL('Dernière présence','آخر حضور'):(msgKind()==='birthday'?GL('Anniversaire','الميلاد'):GL('Fin abonnement','نهاية الاشتراك'))))+'</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="empty">'+GL('Personne ne correspond à ce choix.','لا أحد يطابق هذا الاختيار.')+'</div>')+
+    '<p class="who" style="margin-top:10px">'+GL('Chaque bouton ouvre WhatsApp ou SMS avec le message prêt : appuyez sur Envoyer, puis revenez ici. Chaque envoi est enregistré.','كل زر يفتح واتساب أو الرسائل والرسالة جاهزة: اضغط إرسال ثم ارجع هنا. كل إرسال يُسجَّل.')+'</p></div>';
+  return s1+s2+s3+s4;
 }
 function bindMessages(){
-  $('mgA').onchange=function(){ S.msg.aud=$('mgA').value; S.msg.text=null; S.msg.off={}; S.msg.n=S.msg.aud==='expired'?30:(S.msg.aud==='absent'?14:7); if(S.msg.aud!=='custom') S.msg.grp=S.msg.aud==='absent'?S.msg.grp:''; render(); };
+  var reset=function(){ S.msg.text=null; S.msg.off={}; };
+  document.querySelectorAll('[data-reason]').forEach(function(b){ b.onclick=function(){ var r=b.getAttribute('data-reason'); reset();
+    if(r==='cancel'||r==='postpone'||r==='free'){ S.msg.aud='filter'; S.msg.kind=r; S.msg.ids=null; if(!S.msg.f) S.msg.f={}; }
+    else { S.msg.aud=r; S.msg.kind=null; S.msg.n=r==='absent'?14:7; if(r!=='absent') S.msg.grp=''; }
+    render(); }; });
+  $('mgA').onchange=function(){ reset(); S.msg.aud=$('mgA').value; S.msg.kind=S.msg.aud==='filter'?(S.msg.kind||'free'):null; S.msg.n=S.msg.aud==='expired'?30:(S.msg.aud==='absent'?14:7); if(S.msg.aud!=='custom') S.msg.grp=S.msg.aud==='absent'?S.msg.grp:''; render(); };
+  var setF=function(k,v){ S.msg.f=S.msg.f||{}; S.msg.f[k]=v; S.msg.off={}; };
+  if($('mfD')) $('mfD').onchange=function(){ setF('disc',$('mfD').value); S.msg.f.grp=''; render(); };
+  if($('mfG')) $('mfG').onchange=function(){ setF('grp',$('mfG').value); render(); };
+  if($('mfL')) $('mfL').onchange=function(){ setF('lvl',$('mfL').value); render(); };
+  if($('mfS')) $('mfS').onchange=function(){ setF('sex',$('mfS').value); render(); };
+  if($('mfA1')) $('mfA1').onchange=function(){ setF('a1',$('mfA1').value); render(); };
+  if($('mfA2')) $('mfA2').onchange=function(){ setF('a2',$('mfA2').value); render(); };
   if($('mgN')) $('mgN').onchange=function(){ S.msg.n=$('mgN').value; render(); };
   if($('mgG')) $('mgG').onchange=function(){ S.msg.grp=$('mgG').value; render(); };
   $('mgL').onchange=function(){ S.msg.lang=$('mgL').value; S.msg.text=null; render(); };
@@ -4613,14 +4670,14 @@ function bindMessages(){
   $('mgNums').onclick=function(){ var nums=msgSel().map(function(g){ return g.ph; }).filter(Boolean).join('\n'); try{ navigator.clipboard.writeText(nums); }catch(e){ window.prompt('',nums); } };
   $('mgTxt').onclick=function(){ var tx=S.msg.text!=null?S.msg.text:msgTpl(); try{ navigator.clipboard.writeText(tx); }catch(e){ window.prompt('',tx); } };
   $('mgMerge').onchange=function(){ S.msg.merge=$('mgMerge').checked; S.msg.off={}; render(); };
-  $('mgAll').onchange=function(){ var on=$('mgAll').checked; S.msg.off={}; if(!on) msgGroups().forEach(function(g){ S.msg.off[g.key]=1; }); render(); };
+  if($('mgAll')) $('mgAll').onchange=function(){ var on=$('mgAll').checked; S.msg.off={}; if(!on) msgGroups().forEach(function(g){ S.msg.off[g.key]=1; }); render(); };
   document.querySelectorAll('[data-sel]').forEach(function(c){ c.onchange=function(){ S.msg.off=S.msg.off||{}; if(c.checked) delete S.msg.off[c.getAttribute('data-sel')]; else S.msg.off[c.getAttribute('data-sel')]=1; render(); }; });
   $('mgNext').onclick=function(){
     var g=msgSel().filter(function(x){ return x.w&&!msgSentG(x); })[0]; if(!g) return;
     window.open('https://wa.me/'+g.w+'?text='+encodeURIComponent(msgTextG(g)),'_blank','noopener');
     msgMark(g,'wa'); render();
   };
-  document.querySelectorAll('[data-sent]').forEach(function(a){ a.onclick=function(){ var g=msgGroups().filter(function(x){ return x.key===a.getAttribute('data-sent'); })[0]; if(!g) return; msgMark(g,a.getAttribute('data-ch')); a.closest('tr').querySelector('b').closest('td').insertAdjacentHTML('beforeend',' <span class="pill">✓</span>'); }; });
+  document.querySelectorAll('[data-sent]').forEach(function(a){ a.onclick=function(){ var g=msgGroups().filter(function(x){ return x.key===a.getAttribute('data-sent'); })[0]; if(!g) return; msgMark(g,a.getAttribute('data-ch')); setTimeout(render,150); }; });
   document.querySelectorAll('[data-cpy]').forEach(function(b){ b.onclick=function(){ var g=msgGroups().filter(function(x){ return x.key===b.getAttribute('data-cpy'); })[0]; var tx=msgTextG(g); try{ navigator.clipboard.writeText(tx); b.textContent='✓'; }catch(e){ window.prompt('',tx); } }; });
 }
 function memberById0(id){ return (S.members||[]).filter(function(x){return x.id===id;})[0]; }
