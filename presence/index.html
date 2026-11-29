@@ -1005,7 +1005,7 @@ fr:{
  catsT:'Catégories d\'âge', cmYear:'Âge de la saison (année de naissance)', cmExact:'Âge exact (aujourd\'hui)', cmode:'Calcul de l\'âge', smonth:'Début de saison (mois)', amin:'Âge min', amax:'Âge max', addRow:'+ Ajouter une catégorie', resetDef:'Valeurs par défaut',
  catErr1:'Chaque catégorie doit avoir un nom et un âge min ≤ âge max.', catErr2:'Deux catégories se chevauchent.',
  attendance:'Présences', noAtt:'Aucun membre abonné à cette discipline pour cette date.',
- training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents', analytics:'Analyses',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
+ training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents', analytics:'Analyses', pdocs:'Photos et documents',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
  payNow:'Enregistrer le paiement maintenant', amount:'Montant (TND)', method:'Mode', m:{cash:'Espèces',cheque:'Chèque',transfer:'Virement'},
  chq:'N° du chèque', bank:'Banque', due:'Date d\'encaissement', ref:'Référence du virement', ps:{received:'Reçu',pending:'En attente',cashed:'Encaissé',bounced:'Impayé',cancelled:'Annulé'},
  sS:{active:'En cours',soon:'Bientôt fini',expired:'Expiré',none:'Sans abonnement',unpaid:'Non payé'}, daysLeft:'jours restants', daysAgo:'expiré depuis (jours)',
@@ -1045,7 +1045,7 @@ ar:{
  catsT:'الفئات العمرية', cmYear:'عمر الموسم (حسب سنة الميلاد)', cmExact:'العمر الفعلي (اليوم)', cmode:'طريقة حساب العمر', smonth:'بداية الموسم (الشهر)', amin:'أدنى عمر', amax:'أقصى عمر', addRow:'+ إضافة فئة', resetDef:'القيم الافتراضية',
  catErr1:'لكل فئة اسم، والعمر الأدنى أقل من أو يساوي الأقصى.', catErr2:'فئتان متداخلتان.',
  attendance:'الحضور', noAtt:'لا يوجد أعضاء مشتركون في هذه الرياضة في هذا التاريخ.',
- training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء', analytics:'التحليلات',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
+ training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء', analytics:'التحليلات', pdocs:'صور ووثائق الأولياء',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
  payNow:'تسجيل الدفعة الآن', amount:'المبلغ (د.ت)', method:'الطريقة', m:{cash:'نقدًا',cheque:'شيك',transfer:'تحويل'},
  chq:'رقم الشيك', bank:'البنك', due:'تاريخ الصرف', ref:'مرجع التحويل', ps:{received:'مقبوض',pending:'معلّق',cashed:'مصروف',bounced:'مرتجع',cancelled:'ملغى'},
  sS:{active:'ساري',soon:'ينتهي قريبًا',expired:'منتهي',none:'بلا اشتراك',unpaid:'غير مدفوع'}, daysLeft:'يوم متبقٍّ', daysAgo:'منتهٍ منذ (يوم)',
@@ -1496,6 +1496,7 @@ function bellAll(){ var d=(S.bell&&S.bell.d)||null; if(!d) return []; var o=[];
     if(d.ap) o.push({k:'ap',n:d.ap,w:0,go:{v:'payments'},fr:'Paiements en attente d\'approbation',ar:'مدفوعات تنتظر موافقتك',fr2:'Ouvrir les encaissements',ar2:'افتح صفحة المدفوعات'});
     if(d.cx) o.push({k:'cx',n:d.cx,w:0,go:{v:'payments'},fr:'Demandes d\'annulation à décider',ar:'طلبات إلغاء تنتظر قرارك',fr2:'Décision réservée au président',ar2:'القرار للرئيس'});
     if(d.soc) o.push({k:'soc',n:d.soc,w:0,go:{soc:1},fr:'Aides sociales en attente',ar:'طلبات مساعدة اجتماعية معلّقة',fr2:'Confirmer ou refuser',ar2:'أكّد أو ارفض'}); }
+  if(d.pd) o.push({k:'pd',n:d.pd,w:0,go:{v:'pdocs'},fr:'Photos et documents des parents à valider',ar:'صور ووثائق من الأولياء تنتظر القبول',fr2:'Accepter ou refuser',ar2:'اقبل أو ارفض'});
   if(d.cd) o.push({k:'cd',n:d.cd,w:isPres()?0:1,go:{v:'salaries'},fr:isPres()?'Retenues sur salaire à décider':'Retenues proposées en attente du président',ar:isPres()?'اقتطاعات من أجور المدربين تنتظر قرارك':'اقتطاعات مقترحة تنتظر قرار الرئيس',fr2:isPres()?'Approuver ou refuser':'Ouvrir les salaires',ar2:isPres()?'وافق أو ارفض':'افتح صفحة الأجور'});
   if(d.chq) o.push({k:'chq',n:d.chq,w:0,go:{v:'treasury'},fr:'Chèques arrivés à échéance',ar:'شيكات حان موعدها',fr2:'À déposer ou à vérifier',ar2:'للإيداع أو التحقق'});
   if(d.unc) o.push({k:'unc',n:d.unc,w:0,go:{v:'treasury'},fr:'Journées non clôturées',ar:'أيام لم يُغلق صندوقها',fr2:'Clôturer la caisse de chaque jour',ar2:'أغلق صندوق كل يوم'});
@@ -1529,6 +1530,7 @@ async function loadBell(force){ if(!bellVisible()) return; var now=Date.now(); i
       var by={}, ng={}, dp={}; res[7].filter(liveSub).forEach(function(x){ if(!act[x.member_id]) return; var dc=pd[x.plan_id]; if(!dc) return; var k=x.member_id+'|'+dc; if(!(x.ends_on<=x.starts_on&&!x.due_millimes)) (by[k]=by[k]||[]).push(x); if(!inD[k]) ng[x.member_id]=1; });
       Object.keys(by).forEach(function(k){ var a=by[k]; for(var i=0;i<a.length;i++) for(var j=i+1;j<a.length;j++){ if(a[i].starts_on<=a[j].ends_on&&a[j].starts_on<=a[i].ends_on&&Math.abs((Date.parse(a[i].starts_on)-Date.parse(a[j].starts_on))/86400000)<=7) dp[k]=1; } });
       d.ng=Object.keys(ng).length; d.dup=Object.keys(dp).length; S.bellIds={ng:ng,dup:{}}; Object.keys(dp).forEach(function(k){ S.bellIds.dup[k.split('|')[0]]=1; }); }catch(eB){ d.ng=0; d.dup=0; }
+    try{ if(S.profile&&(S.profile.role==='manager'||S.profile.role==='reception')){ var pdr=await sb.rpc('sx_doc_pending'); d.pd=(pdr.data||[]).length; } }catch(eP){ d.pd=0; }
     try{ d.cd=(await q(sb.from('coach_deductions').select('id').eq('status','proposed'))).length; }catch(eC){ d.cd=0; }
     S.bell.d=d; }catch(e){ console.warn(e); } bellPaint(); }
 function bellPaint(){ var it=bellItems(), n=it.reduce(function(a,x){ return a+x.n; },0), b=$('bBadge'); if(b){ b.textContent=n>99?'99+':String(n); b.hidden=!n; }
@@ -1705,7 +1707,7 @@ function pwdDialog(){
 async function logout(){ qcDrop(); S._warm=false; await sb.auth.signOut(); S.user=null; S.profile=null; S.signupMode=false; renderAuth(); }
 
 IC.training=IC.groups; IC.comms=IC.messages; IC.admin=IC.users; IC.account=IC.users; IC.security=IC.users; IC.sports='<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M5.6 5.6c3 3 3 10.8 0 12.8M18.4 5.6c-3 3-3 10.8 0 12.8"/>'; D.fr.sports='Sports'; D.ar.sports='الرياضات'; D.fr.security='Sécurité et sauvegarde'; D.ar.security='الأمان والنسخ الاحتياطي'; D.fr.account='Mon compte'; D.ar.account='حسابي';
-var NAVG=[['dash',['dash']],['members',['members','parents','analytics']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','planning','progress','achievements']],['finance',['payments','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
+var NAVG=[['dash',['dash']],['members',['members','parents','analytics','pdocs']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','planning','progress','achievements']],['finance',['payments','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
 S.lastTab={};
 function psl(p,x){ x=x||p.status; if(p.direction==='out'){ var m=S.lang==='ar'?{received:'مدفوع',pending:'معلّق',cashed:'مسحوب',bounced:'مرفوض'}:{received:'Payé',pending:'En attente',cashed:'Débité',bounced:'Rejeté'}; if(m[x]) return m[x]; } return t('ps')[x]; }
 function viewOk(v){
@@ -1720,6 +1722,7 @@ function viewOk(v){
   if(v==='salaries') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='parents') return r!=='coach'&&!DEMO;
   if(v==='analytics') return r!=='coach';
+  if(v==='pdocs') return (r==='manager'||r==='reception')&&!DEMO;
   return true;
 }
 function groupOf(view){ if(view==='member') view='members'; if(view==='coach') view='coaches'; return NAVG.filter(function(g){ return g[1].indexOf(view)>-1; })[0]; }
@@ -1756,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.7</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.8</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -6179,6 +6182,53 @@ async function sxParentAccount(m,guard){
 
 /* ------------ 011: لوحة الإدارة عن الأولياء ------------ */
 S.par=null; S.parF='need';
+/* ---------- Photos et documents envoyés par les parents depuis l'application ---------- */
+async function loadPdocs(){
+  S.pdocs=null; var r=await sb.rpc('sx_doc_pending'); S.pdocs=r.error?[]:(r.data||[]); S.pdErr=r.error?r.error.message:'';
+  if(!S.pdImg) S.pdImg={};
+}
+function pdTypeName(id){ var d=DOCTYPES.filter(function(x){ return x.id===id; })[0]; return d?GL(d.fr,d.ar):id; }
+function pdocsHtml(){
+  if(!S.pdocs) return '<div class="panel">'+esc(GL('Chargement…','جارٍ التحميل…'))+'</div>';
+  var L=S.pdocs;
+  var head='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px">'+esc(GL('Photos et documents envoyés par les parents','الصور والوثائق التي أرسلها الأولياء من التطبيق'))+'</h3>'+
+    '<div class="who" style="line-height:1.7">'+esc(GL('Chaque élément attend votre décision. Une photo acceptée devient la photo du membre. Une pièce refusée est renvoyée au parent avec votre motif.','كل عنصر ينتظر قرارك. الصورة المقبولة تصبح صورة العضو. والوثيقة المرفوضة تعود للولي مع سبب الرفض.'))+'</div></div>';
+  if(S.pdErr) return head+'<div class="panel" style="border-color:var(--bad)">'+esc(S.pdErr)+'</div>';
+  if(!L.length) return head+'<div class="panel"><div class="who">'+esc(GL('Aucun document en attente. Tout est traité.','لا توجد وثائق منتظرة. كل شيء تمت معالجته.'))+'</div></div>';
+  return head+'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">'+L.map(function(x){
+    var nm=((x.last_name||'')+' '+(x.first_name||'')).trim(), code=x.code!=null?'GM'+String(x.code).padStart(5,'0'):'';
+    var cur=x.cur&&x.cur.ok?'<span class="pill s">'+esc(GL('Déjà valide','صالحة سابقاً'))+'</span>':'';
+    return '<div class="panel" data-pdid="'+x.id+'" style="padding:12px;display:flex;flex-direction:column;gap:8px">'+
+      '<div style="height:220px;border-radius:12px;background:var(--bg2,#f1f5f9);display:flex;align-items:center;justify-content:center;overflow:hidden"><img data-pdimg="'+x.id+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain;display:none"><span class="who" data-pdload="'+x.id+'">'+esc(GL('Chargement de l\'image…','جارٍ تحميل الصورة…'))+'</span></div>'+
+      '<div><b>'+esc(nm)+'</b> <span class="who">'+esc(code)+'</span></div>'+
+      '<div class="who">'+esc(pdTypeName(x.doc_type))+' · '+esc(String(x.at||'').slice(0,10))+' '+cur+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:auto"><button class="btn pri sm" data-pdok="'+x.id+'" style="flex:1">'+esc(GL('Accepter','قبول'))+'</button><button class="btn sm" data-pdno="'+x.id+'" style="flex:1;color:var(--bad)">'+esc(GL('Refuser','رفض'))+'</button></div>'+
+      '<button class="btn sm" data-pdm="'+x.member_id+'">'+esc(GL('Ouvrir la fiche du membre','افتح ملف العضو'))+'</button></div>';
+  }).join('')+'</div>';
+}
+function bindPdocs(){
+  (S.pdocs||[]).forEach(function(x){
+    var show=function(src){ var im=document.querySelector('[data-pdimg="'+x.id+'"]'), ld=document.querySelector('[data-pdload="'+x.id+'"]'); if(!im) return; if(src){ im.src=src; im.style.display='block'; if(ld) ld.style.display='none'; } else if(ld) ld.textContent=GL('Image indisponible','الصورة غير متوفرة'); };
+    if(S.pdImg[x.id]) return show(S.pdImg[x.id]);
+    sb.rpc('sx_doc_image',{uid:x.id}).then(function(r){ if(r.data){ S.pdImg[x.id]=r.data; } show(r.data||''); },function(){ show(''); });
+  });
+  document.querySelectorAll('[data-pdm]').forEach(function(b){ b.onclick=function(){ S.memberId=b.getAttribute('data-pdm'); S.view='member'; loadView(); }; });
+  var done=async function(id,ok,exp,why){
+    var r=await sb.rpc('sx_doc_review',{uid:id,ok:ok,exp_d:exp||null,why:why||null});
+    if(r.error){ var m=r.error.message||''; uiAlert(/already_decided/.test(m)?GL('Cet élément a déjà été traité.','تمت معالجة هذا العنصر من قبل.'):/exp_required/.test(m)?GL('La date de validité est obligatoire.','تاريخ الصلاحية إجباري.'):m); }
+    else uiToast(ok?GL('Accepté','تم القبول'):GL('Refusé : le parent verra votre motif','تم الرفض: سيرى الولي السبب'));
+    delete S.pdImg[id]; await loadPdocs(); render(); try{ S.bell&&(S.bell.t=0); loadBell(true); }catch(e){}
+  };
+  document.querySelectorAll('[data-pdok]').forEach(function(b){ b.onclick=async function(){
+    var id=b.getAttribute('data-pdok'), x=S.pdocs.filter(function(y){ return y.id===id; })[0]; if(!x) return;
+    var dt=DOCTYPES.filter(function(d){ return d.id===x.doc_type; })[0], exp=null;
+    if(dt&&dt.exp){ exp=await uiPrompt(GL('Jusqu\'à quelle date ce document est-il valable ?','إلى أي تاريخ هذه الوثيقة صالحة؟'),{title:pdTypeName(x.doc_type),ok:GL('Accepter','قبول'),cancel:GL('Annuler','إلغاء'),input:{type:'date',label:GL('Date de fin de validité','تاريخ نهاية الصلاحية'),min:10,minMsg:GL('Choisissez une date.','اختر تاريخاً.')}}); if(!exp) return; }
+    else if(!await uiConfirm(GL('Accepter ce document pour '+((x.last_name||'')+' '+(x.first_name||''))+' ?'+(x.doc_type==='ph'?'\nIl deviendra la photo du membre.':''),'هل تقبل هذه الوثيقة؟'+(x.doc_type==='ph'?'\nستصبح صورة العضو.':'')),{title:pdTypeName(x.doc_type),ok:GL('Oui, accepter','نعم، اقبل'),cancel:GL('Annuler','إلغاء')})) return;
+    await done(id,true,exp,null); }; });
+  document.querySelectorAll('[data-pdno]').forEach(function(b){ b.onclick=async function(){
+    var id=b.getAttribute('data-pdno'); var why=await uiPrompt(GL('Pourquoi refusez-vous ? Le parent verra ce motif et pourra renvoyer.','لماذا ترفض؟ سيرى الولي هذا السبب ويمكنه الإرسال من جديد.'),{title:GL('Refuser','رفض'),danger:true,ok:GL('Refuser','رفض'),cancel:GL('Annuler','إلغاء'),input:{label:GL('Motif du refus','سبب الرفض'),ph:GL('Ex. : photo floue, visage non visible','مثال: الصورة غير واضحة'),min:3,minMsg:GL('Écrivez le motif (3 lettres au moins).','اكتب السبب (3 أحرف على الأقل).'),multi:true}}); if(!why) return;
+    await done(id,false,null,why); }; });
+}
 async function loadParents(){
   S.par=null; S.parErr='';
   var today=todayStr(), d60=new Date(); d60.setDate(d60.getDate()-60); var from=d60.toISOString().slice(0,10);
@@ -6937,6 +6987,7 @@ async function loadView(){ qcWarm();
   await loadCfg();
   if(S.view==='dash') await loadStats();
   if(S.view==='members'||S.view==='analytics') await loadMembers();
+  if(S.view==='pdocs') await loadPdocs();
   if(S.view==='parents') await loadParents(); if(S.view==='users') await loadUsers(); if(S.view==='account') await loadAccount();
   if(S.view==='member') await loadMember();
   if(isFinV(S.view)) await loadPayments();
@@ -7183,12 +7234,12 @@ function render(){
   if(!S.profile || !S.profile.active){ renderWait(); return; }
   if(STATION&&S.view==='attendance'){ renderStation(); return; }
   var title=S.view==='member'?(S.member?S.member.first_name+' '+S.member.last_name:t('members')):(S.view==='coach'?t('coaches'):vT(S.view));
-  var inner = S.view==='dash'?dashHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='analytics'?analyticsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
+  var inner = S.view==='dash'?dashHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='analytics'?analyticsHtml(): S.view==='pdocs'?pdocsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
   $('app').innerHTML=shell(title,inner);
   bindShell();
   if($('demoRole')) $('demoRole').onchange=async function(){ await _rawFrom('profiles').update({role:$('demoRole').value}).eq('id',S.user.id); S.view='dash'; await boot(); };
   if(S.view==='members') bindMembers(); if(S.view==='analytics') bindAnalytics();
-  if(S.view==='parents') bindParents(); if(S.view==='users') bindUsers(); if(S.view==='account') bindAccount();
+  if(S.view==='pdocs') bindPdocs(); if(S.view==='parents') bindParents(); if(S.view==='users') bindUsers(); if(S.view==='account') bindAccount();
   if(S.view==='member') bindMember();
   if(S.view==='settings'||S.view==='security'||S.view==='sports') bindSettings();
   if(S.view==='sports'){ if($('bSportNew')) $('bSportNew').onclick=function(){ S.setSubs=S.setSubs||{}; S.setSubs.sports='plans'; S.editDisc=null; S.modal='disc'; render(); }; document.querySelectorAll('[data-sgo]').forEach(function(b){ b.onclick=function(){ S.view=b.getAttribute('data-sgo'); S.modal=''; loadView(); }; }); document.querySelectorAll('[data-ssg]').forEach(function(b){ b.onclick=function(){ S.setSubs=S.setSubs||{}; S.setSubs.sports=b.getAttribute('data-ssg'); render(); }; }); }
