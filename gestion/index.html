@@ -1759,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.9</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.10</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3921,7 +3921,7 @@ async function camStart(){
 /* ---- بطاقة العضو (QR) ---- */
 function cardPanel(m){
   return '<div class="panel" id="cardBox" style="margin-top:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:8px;border-radius:10px;min-width:166px;min-height:166px;display:grid;place-items:center;color:#000"></div>'+
-   '<div style="flex:1;min-width:180px"><div class="who">SYNOX</div><h3 style="font-size:20px">'+esc(m.first_name+' '+m.last_name)+'</h3><div class="num" style="font-size:22px;font-weight:800;color:var(--acc)">'+codeStr(m)+'</div>'+
+   '<div style="flex:1;min-width:180px"><div class="who">MEJERDA SPORT</div><h3 style="font-size:20px">'+esc(m.first_name+' '+m.last_name)+'</h3><div class="num" style="font-size:22px;font-weight:800;color:var(--acc)">'+codeStr(m)+'</div>'+
    '<button class="btn sm noprint" id="bPrintCard" style="margin-top:10px">'+t('printCard')+'</button></div></div>';
 }
 function bindCard(m){
@@ -4495,17 +4495,17 @@ function todayPanel(){
 
 /* ------------ الرسائل (واتساب / SMS) ------------ */
 var MSG_DEF={
-  sub:{fr:"Bonjour {prenom}, l'abonnement de {prenom} {nom} à SYNOX se termine le {fin}. Merci de le renouveler. Cordialement.",ar:"السلام عليكم، اشتراك {prenom} {nom} في SYNOX ينتهي بتاريخ {fin}. نرجو التجديد. شكراً."},
-  unpaid:{fr:"Bonjour {prenom}, il reste {solde} à régler pour l'abonnement de {prenom} {nom} à SYNOX. Merci de passer à la réception.",ar:"السلام عليكم، بقي مبلغ {solde} لتسوية اشتراك {prenom} {nom} في SYNOX. نرجو المرور على الاستقبال. شكراً."},
-  absent:{fr:"Bonjour, {prenom} {nom} n'est pas venu(e) à l'entraînement depuis {jours} jours. Tout va bien ? Nous espérons le/la revoir bientôt. SYNOX.",ar:"السلام عليكم، لاحظنا غياب {prenom} {nom} عن التدريب منذ {jours} يوم. هل كل شيء على ما يرام؟ ننتظر عودته قريباً. SYNOX."},
-  schedule:{fr:"Bonjour, voici l'emploi du temps de {prenom} {nom} à SYNOX :\n{horaire}\nCordialement.",ar:"السلام عليكم، هذا جدول حصص {prenom} {nom} في SYNOX:\n{horaire}\nشكراً."},
-  birthday:{fr:"Joyeux anniversaire {prenom} ! 🎂 Toute l'équipe de SYNOX te souhaite une belle journée et plein de réussite.",ar:"كل عام وأنت بخير {prenom}! 🎂 يتمنى لك فريق SYNOX يوماً سعيداً ومزيداً من النجاح."},
-  level:{fr:"Félicitations ! {prenom} {nom} a réussi l'examen de {sport} et passe au niveau : {niveau}. Toute l'équipe de SYNOX est fière de lui/elle !",ar:"تهانينا! نجح {prenom} {nom} في اختبار {sport} وانتقل إلى المستوى: {niveau}. فريق SYNOX فخور بإنجازه!"},
-  medal:{fr:"Félicitations ! {prenom} {nom} a obtenu : {niveau} ({sport}). Toute l'équipe de SYNOX est fière de lui/elle !",ar:"تهانينا! حصل {prenom} {nom} على: {niveau} ({sport}). فريق SYNOX فخور بإنجازه!"},
-  levelready:{fr:"Bonjour, {prenom} {nom} est prêt(e) pour l'examen de passage en {sport} (prochain niveau : {niveau}). Merci de confirmer sa participation. SYNOX.",ar:"السلام عليكم، {prenom} {nom} جاهز للمشاركة في اختبار الترقية في {sport} (المستوى القادم: {niveau}). نرجو تأكيد حضوره. SYNOX."},
+  sub:{fr:"Bonjour {prenom}, l'abonnement de {prenom} {nom} à MEJERDA SPORT se termine le {fin}. Merci de le renouveler. Cordialement.",ar:"السلام عليكم، اشتراك {prenom} {nom} في MEJERDA SPORT ينتهي بتاريخ {fin}. نرجو التجديد. شكراً."},
+  unpaid:{fr:"Bonjour {prenom}, il reste {solde} à régler pour l'abonnement de {prenom} {nom} à MEJERDA SPORT. Merci de passer à la réception.",ar:"السلام عليكم، بقي مبلغ {solde} لتسوية اشتراك {prenom} {nom} في MEJERDA SPORT. نرجو المرور على الاستقبال. شكراً."},
+  absent:{fr:"Bonjour, {prenom} {nom} n'est pas venu(e) à l'entraînement depuis {jours} jours. Tout va bien ? Nous espérons le/la revoir bientôt. MEJERDA SPORT.",ar:"السلام عليكم، لاحظنا غياب {prenom} {nom} عن التدريب منذ {jours} يوم. هل كل شيء على ما يرام؟ ننتظر عودته قريباً. MEJERDA SPORT."},
+  schedule:{fr:"Bonjour, voici l'emploi du temps de {prenom} {nom} à MEJERDA SPORT :\n{horaire}\nCordialement.",ar:"السلام عليكم، هذا جدول حصص {prenom} {nom} في MEJERDA SPORT:\n{horaire}\nشكراً."},
+  birthday:{fr:"Joyeux anniversaire {prenom} ! 🎂 Toute l'équipe de MEJERDA SPORT te souhaite une belle journée et plein de réussite.",ar:"كل عام وأنت بخير {prenom}! 🎂 يتمنى لك فريق MEJERDA SPORT يوماً سعيداً ومزيداً من النجاح."},
+  level:{fr:"Félicitations ! {prenom} {nom} a réussi l'examen de {sport} et passe au niveau : {niveau}. Toute l'équipe de MEJERDA SPORT est fière de lui/elle !",ar:"تهانينا! نجح {prenom} {nom} في اختبار {sport} وانتقل إلى المستوى: {niveau}. فريق MEJERDA SPORT فخور بإنجازه!"},
+  medal:{fr:"Félicitations ! {prenom} {nom} a obtenu : {niveau} ({sport}). Toute l'équipe de MEJERDA SPORT est fière de lui/elle !",ar:"تهانينا! حصل {prenom} {nom} على: {niveau} ({sport}). فريق MEJERDA SPORT فخور بإنجازه!"},
+  levelready:{fr:"Bonjour, {prenom} {nom} est prêt(e) pour l'examen de passage en {sport} (prochain niveau : {niveau}). Merci de confirmer sa participation. MEJERDA SPORT.",ar:"السلام عليكم، {prenom} {nom} جاهز للمشاركة في اختبار الترقية في {sport} (المستوى القادم: {niveau}). نرجو تأكيد حضوره. MEJERDA SPORT."},
   cancel:{fr:"Bonjour, nous vous informons que la séance d'aujourd'hui ({date}) du groupe {groupe} est annulée. Nous vous préviendrons de la date de rattrapage. Désolé pour le dérangement.",ar:"السلام عليكم، نُعلمكم أن حصة اليوم ({date}) لمجموعة {groupe} قد أُلغيت. سنُعلمكم بموعد التعويض. نعتذر عن الإزعاج."},
   postpone:{fr:"Bonjour, la séance d'aujourd'hui ({date}) du groupe {groupe} est reportée. Nouvelle date et heure : ",ar:"السلام عليكم، حصة اليوم ({date}) لمجموعة {groupe} تم تأجيلها. الموعد الجديد: "},
-  free:{fr:"Bonjour {prenom}, message de SYNOX : ",ar:"السلام عليكم، رسالة من SYNOX: "}
+  free:{fr:"Bonjour {prenom}, message de MEJERDA SPORT : ",ar:"السلام عليكم، رسالة من MEJERDA SPORT: "}
 };
 S.msg={aud:'expiring',n:7,grp:'',lang:null,text:null,ids:null,ckind:'free'};
 function gotoMsg(ids,kind){ S.msg={aud:'custom',ids:ids,ckind:kind||'free',n:7,grp:'',lang:null,text:null}; S.view='messages'; S.showForm=false; S.modal=''; loadView(); }
@@ -4515,7 +4515,7 @@ function waPhone(p){ var d=String(p||'').replace(/\D/g,''); if(d.indexOf('00')==
 function msgKind(){ var a=S.msg.aud; return a==='expiring'||a==='expired'?'sub':(a==='unpaid'?'unpaid':(a==='absent'?'absent':(a==='birthday'?'birthday':(a==='schedule'?'schedule':(a==='custom'?(S.msg.ckind||'free'):(a==='filter'?(S.msg.kind||'free'):'free')))))); }
 function msgLang(){ return S.msg.lang||S.lang; }
 function msgTpl(){
-  var k=msgKind(), l=msgLang(), c=(S.cfg.msgtpl||{})[k]; return (c&&c[l])||MSG_DEF[k][l];
+  var k=msgKind(), l=msgLang(), c=(S.cfg.msgtpl||{})[k]; return String((c&&c[l])||MSG_DEF[k][l]).replace(/SYNOX/g,'MEJERDA SPORT');
 }
 async function loadMessages(){
   await loadMembers();
