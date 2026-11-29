@@ -305,6 +305,15 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
 .crop-frame{position:relative;overflow:hidden;margin:4px auto;border-radius:20px;background:#0B0B0D;touch-action:none;cursor:grab;max-width:100%}
 .crop-frame img{position:absolute;left:50%;top:50%;transform-origin:center;user-select:none;-webkit-user-drag:none;max-width:none}
 .crop-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.45);border:2px solid var(--accent);pointer-events:none}
+.ios-dim{position:fixed;inset:0;background:rgba(10,10,12,.45);z-index:60;animation:fcFade .3s both}
+.ios-sheet{position:fixed;left:10px;right:10px;bottom:calc(40px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:61;background:var(--surface);color:var(--fg);border-radius:26px;padding:18px;box-shadow:0 20px 40px -10px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;animation:vIn .45s cubic-bezier(.2,.8,.2,1) both}
+.ios-st{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface2);font-size:14.5px;line-height:1.6}
+.ios-n{width:26px;height:26px;border-radius:13px;background:var(--accent);color:var(--accent-ink);font-weight:700;display:grid;place-items:center;flex:none}
+.ios-pill{display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid #DFDFDA;border-radius:8px;padding:2px 7px;vertical-align:middle;color:#111}
+.ios-arrow{position:fixed;bottom:calc(2px + env(safe-area-inset-bottom));left:50%;margin-left:-15px;z-index:62;color:var(--accent);animation:iosB 1.2s ease-in-out infinite}
+@keyframes iosB{50%{transform:translateY(6px)}}
+.ios-iab{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;max-width:460px;margin:0 auto;z-index:61;background:#111214;color:#fff;border-radius:20px;padding:16px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);animation:vIn .45s both}
+@media (prefers-reduced-motion:reduce){.ios-arrow,.ios-sheet,.ios-iab,.ios-dim{animation:none}}
 </style>
 
 </head>
@@ -1924,6 +1933,43 @@ async function act23(a,el,id,v){
   return false
 }
 
+/* ---------- 024: شرح التثبيت على الآيفون ---------- */
+Object.assign(T,{
+ iosT:['ثبّت التطبيق على هاتفك','Installez l’application'], iosSub:['ليفتح بلمسة من الشاشة الرئيسية، مثل أي تطبيق','Elle s’ouvrira d’un geste depuis l’écran d’accueil'],
+ ios1:['اضغط زر المشاركة','Touchez le bouton Partager'], ios1b:['في الأسفل','en bas'], ios1c:['في الأعلى','en haut'],
+ ios2:['اختر «إضافة إلى الشاشة الرئيسية»','Choisissez « Sur l’écran d’accueil »'], ios3:['اضغط «إضافة» في الأعلى','Touchez « Ajouter » en haut'],
+ iosNo:['لا تجد الخيار؟ افتح الرابط مباشرة في Safari.','Option absente ? Ouvrez le lien directement dans Safari.'],
+ iosLater:['لاحقاً','Plus tard'], iabT:['افتح التطبيق في Safari','Ouvrez l’application dans Safari'],
+ iabTx:['لا يمكن تثبيته من داخل واتساب أو فيسبوك. اضغط على النقاط ••• أو السهم في الأعلى، ثم «فتح في Safari».','Impossible de l’installer depuis WhatsApp ou Facebook. Touchez ••• ou la flèche en haut, puis « Ouvrir dans Safari ».'],
+ copyLink:['نسخ الرابط','Copier le lien'], copied:['نُسخ الرابط، ألصقه في Safari','Lien copié, collez-le dans Safari']
+});
+(function(){try{
+  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!ios||sa)return;
+  var last=0;try{last=+localStorage.getItem('sx_ios_tip')||0}catch(e){}
+  if(Date.now()-last<7*864e5)return;
+  var iab=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
+  setTimeout(function(){S.iosTip=iab?'inapp':(/CriOS|FxiOS|EdgiOS/.test(ua)?'other':'safari');render()},1500);
+}catch(e){}})();
+function iosShareIco(){return '<span class="ios-pill" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span>'}
+function iosAddIco(){return '<span class="ios-pill" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>'}
+function vIosTip(){var k=S.iosTip;if(!k)return '';
+  if(k==='inapp')return '<div class="ios-iab" role="dialog" aria-labelledby="iabt"><div class="between" style="align-items:flex-start;gap:10px"><b id="iabt" style="font-size:17px">'+t('iabT')+'</b><button class="link" data-a="iosLater" style="color:#B9BBC2">'+t('close')+'</button></div><div class="small" style="color:#B9BBC2;margin-top:4px;line-height:1.7">'+t('iabTx')+'</div><button class="btn" data-a="iosCopy" style="margin-top:12px;width:100%">'+t('copyLink')+'</button></div>';
+  var step=function(n,h){return '<div class="ios-st"><span class="ios-n num">'+n+'</span><span>'+h+'</span></div>'};
+  return '<div class="ios-dim" data-a="iosLater"></div><div class="ios-sheet" role="dialog" aria-modal="true" aria-labelledby="iost">'+
+    '<div class="row" style="gap:12px;align-items:center"><img src="icon-192.png" alt="" width="52" height="52" style="border-radius:13px;flex:none"><div class="col" style="gap:2px;flex:1;min-width:0"><b id="iost" style="font-size:17px">'+t('iosT')+'</b><span class="small muted">'+t('iosSub')+'</span></div></div>'+
+    step(1,t('ios1')+' '+iosShareIco()+' '+t(k==='safari'?'ios1b':'ios1c'))+step(2,t('ios2')+' '+iosAddIco())+step(3,t('ios3'))+
+    '<div class="small muted" style="text-align:center;margin-top:8px">'+t('iosNo')+'</div>'+
+    '<button class="link" data-a="iosLater" style="display:block;margin:6px auto 0;font-weight:600;color:var(--accent-text)">'+t('iosLater')+'</button></div>'+
+    (k==='safari'?'<div class="ios-arrow" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>':'')
+}
+async function act24(a){
+  if(a==='iosLater'){S.iosTip=null;try{localStorage.setItem('sx_ios_tip',String(Date.now()))}catch(e){}return true}
+  if(a==='iosCopy'){var u=location.href.split('#')[0];try{await navigator.clipboard.writeText(u);toast(t('copied'))}catch(e){window.prompt&&0;toast(u)}return false}
+  return false
+}
+
 var root=document.getElementById('root');
 var VIEWS={'pa-week':vPaWeek,'c-meas':vCMeas,'o-sizes':vOSizes,'c-ath':vCAth,'c-inj':vCInj,'c-dash':vCDash,'o-inj':vOInj,'o-coach':vOCoach,'o-health':vOHealth,'pa-conv':vPaConv,'pa-note':vPaNote,notes:vNotes,'o-conv':vOConv,'o-convnew':vOConvNew,'o-docs':vODocs,'pa-prog':vPaProg,'pa-ach':vPaAch,'pa-card':vPaCard,'b-home':vBHome,'b-req':vBReq,'h-home':vHHome,'h-act':vHAct,'p-home':vPHome,'p-log':vPLog,'t-cash':vTCash,'t-chq':vTChq,login:vLogin,activate:vActivate,norole:vNoRole,today:vToday,attend:vAttend,groups:vGroups,requests:vRequests,'pa-home':vPaHome,'pa-notifs':vPaNotifs,'pa-att':vPaAtt,'pa-sub':vPaSub,'pa-docs':vPaDocs,account:vAccount};
 function render(){
@@ -1938,6 +1984,7 @@ function render(){
   if(S.modal==='meas')html+=vMeasModal();
   if(S.modal==='prof')html+=vProfModal();
   if(S.modal==='crop')html+=vCropModal();
+  if(S.iosTip&&!S.modal)html+=vIosTip();
   if(S.toast)html+='<div class="toast" role="status">'+esc(S.toast)+'</div>';
   document.body.classList.toggle('locked',!!S.modal);
   root.innerHTML=html;
@@ -1985,6 +2032,7 @@ root.addEventListener('click',async function(e){
   if(await act20(a,el,id,v)){render();return}
   if(await act21(a,el,id,v)){render();return}
   if(await act23(a,el,id,v)){render();return}
+  if(await act24(a,el,id,v)){render();return}
   if(a==='theme'){prefs.theme=isDark()?'light':'dark';store('sxm-prefs',prefs)}
   else if(a==='lang'){prefs.lang=v;store('sxm-prefs',prefs)}
   else if(a==='go'){S.view=v;S.formErr='';S.code=null;window.scrollTo(0,0);if(['requests','p-home','p-log','t-cash','t-chq'].indexOf(v)>=0){render();await loadOffice()}if(v==='b-home'||v==='b-req'){render();await loadBranch()}if(v==='h-home'||v==='h-act'){render();await loadBoard()}if(v==='today'){await loadCoach()}if(v==='account'&&S.role==='coach'){render();await loadCoachMonth()}if(v==='groups'&&S.role==='coach'){render();loadConvList()}if(v==='notes'){S.gn=null}if(v==='o-conv'){render();await loadConvList()}if(v==='o-convnew'){S.formErr=''}if(v==='o-docs'){S.dr=null;render();await loadDocPend()}if(v==='c-dash'){S.cs=null}if(v==='o-inj'){S.il=null;S.ic=null}if(v==='o-health'){S.hl=null;S.hf=null;S.formErr=''}if(v==='o-coach'){S.fu=null}if(v==='c-meas'){S.gm=null}if(v==='o-sizes'){S.sz=null}if(v==='pa-conv'){render();await loadConvP()}if((v==='pa-docs'||v==='pa-note')&&S.childId){render();await loadChildExtra(S.childId)}}
