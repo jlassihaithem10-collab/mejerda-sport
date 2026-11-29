@@ -368,9 +368,9 @@ tr:last-child td{border-bottom:0}
 #pa .sxr.p5 .meta b{font-size:8.8pt}
 #pa .sxr.p5 .mid{padding:.18cm .5cm .1cm;gap:.06cm}#pa .sxr.p5 .sl{grid-template-columns:auto auto}
 #pa .sxr.p5 .h{font-size:7.4pt;padding-bottom:.07cm}
-#pa .sxr.p5 .kv{font-size:9.2pt;row-gap:.06cm;column-gap:.35cm}
+#pa .sxr.p5 .kv{font-size:9pt;row-gap:.02cm;column-gap:.35cm}
 #pa .sxr.p5 .kv i{font-size:8pt}
-#pa .sxr.p5 .kv b{min-height:.42cm}
+#pa .sxr.p5 .kv b{min-height:.36cm;line-height:1.15}
 #pa .sxr.p5 .mode{font-size:9pt;gap:.4cm}
 #pa .sxr.p5 .mode i{font-size:8pt!important}
 #pa .sxr.p5 .ck{width:.36cm;height:.36cm;line-height:.34cm}
@@ -434,7 +434,7 @@ tr:last-child td{border-bottom:0}
 #pa .sxr.pc .pinst{border:.04cm solid #111;border-radius:.2cm;padding:.2cm .35cm;font-size:7.4pt;line-height:1.5;color:#333}
 #pa .sxr.pc .pinst b{display:block;font-size:8pt;color:#111;margin-bottom:.04cm}
 #pa .sxr.pc .pct{display:flex;justify-content:space-between;font-size:7.6pt;color:#333;margin-top:.2cm;border-top:.04cm solid #111;padding-top:.15cm}
-#pa .sxr .stub{width:5.4cm;height:13.2cm;flex:none;border:1.2px solid #14532d;border-radius:.15cm;padding:.35cm .35cm .3cm;display:flex;flex-direction:column;gap:.18cm;position:relative;overflow:hidden;background:#fff}
+#pa .sxr .stub{width:5.4cm;height:13.2cm;flex:none;border:1.2px solid #14532d;border-radius:.15cm;padding:.35cm .35cm .3cm;display:flex;flex-direction:column;gap:.13cm;position:relative;overflow:hidden;background:#fff}
 #pa .sxr .stub .sh{font-size:6.6pt;font-weight:800;letter-spacing:1.4px;color:#8a6d2b;text-align:center;border-bottom:1px solid #eadfc3;padding-bottom:.12cm}
 #pa .sxr .stub .sb{display:flex;gap:.15cm;align-items:center}
 #pa .sxr .stub .sb img{width:.9cm;height:.9cm;border-radius:50%}
@@ -1756,7 +1756,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.6</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.7</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -4885,7 +4885,7 @@ function sxStub(d){
   var kv=function(k,v){ return '<div><span class="sk">'+k+'</span><div class="sv">'+sxE(v||'')+'</div></div>'; };
   return '<div class="stub"><div class="sh">SOUCHE · ASSOCIATION</div>'+
    '<div class="sb">'+(a.logo?'<img src="'+sxE(a.logo)+'" alt="">':'')+'<div><b>MEJERDA SPORT</b><span>MEDJEZ EL BAB</span></div></div>'+
-   kv('N° du reçu',d.no)+kv('Date',d.date)+kv('Nom et prénom',d.nom)+kv('N° d\'adhérent',d.adh)+kv('Période',d.per)+
+   kv('N° du reçu',d.no)+kv('Date',d.date)+kv('Nom et prénom',d.nom)+kv('Parent / tuteur',d.par||'—')+kv('N° d\'adhérent',d.adh)+kv('Période',d.per)+
    '<div class="mode" style="font-size:7.2pt;gap:.16cm;flex-wrap:wrap">'+ck('cash')+'Esp. '+ck('cheque')+'Chq. '+ck('transfer')+'Vir.</div>'+
    (d.items&&d.items.length?'<div class="si">'+d.items.map(function(x){ return '<span>'+sxE(x[0])+'</span><b>'+(x[2]?'−':'')+sxE(x[1])+'</b>'; }).join('')+'</div>':'')+'<div class="sa"><small>MONTANT PAYÉ</small><b>'+sxE(d.paid)+' DT</b></div>'+
    '<div class="ss">Signature du parent</div></div>';
@@ -4899,7 +4899,7 @@ function sxStrip(copy,d){
    '<div class="title">REÇU DE PAIEMENT<br>D\'ABONNEMENT</div><div class="season">Saison sportive '+sxE(d.season)+'</div>'+
    '<div class="meta"><div class="qrw"><div class="qr">'+sxQ('SYNOX|'+d.no+'|'+d.adh)+'</div><em>Vérifier le reçu</em></div><div>N° du reçu<b>'+sxE(d.no)+'</b>Date<b>'+sxE(d.date)+'</b></div></div></div>'+
    '<div class="mid">'+d.void+'<div class="h">INFORMATIONS DE L\'ADHÉRENT</div>'+
-   '<div class="kv"><i>Nom et prénom</i><b>'+sxE(d.nom)+'</b><i>N° d\'adhérent</i><b>'+sxE(d.adh)+'</b><i>Catégorie / Section</i><b>'+sxE(d.cat)+'</b>'+(d.salle?'<i>Salle</i><b>'+sxE(d.salle)+'</b>':'')+'</div>'+
+   '<div class="kv"><i>Nom et prénom</i><b>'+sxE(d.nom)+'</b><i>Parent / tuteur</i><b>'+sxE(d.par||'—')+'</b><i>N° d\'adhérent</i><b>'+sxE(d.adh)+'</b><i>Catégorie / Section</i><b>'+sxE(d.cat)+'</b>'+(d.salle?'<i>Salle</i><b>'+sxE(d.salle)+'</b>':'')+'</div>'+
    '<div class="h">DÉTAILS DU PAIEMENT'+((d.items&&d.items.length)?'<span class="hp">Période : '+sxE(d.per)+'</span>':'')+'</div>'+
    ((d.items&&d.items.length)?'':'<div class="kv"><i>Période</i><b>'+sxE(d.per)+'</b></div>')+sxItems(d)+
    '<div class="two"'+((d.items&&d.items.length)&&!(parseFloat(d.rest)>0)?' style="display:none"':'')+'><div class="kv"><i>Total dû</i><b>'+sxE(d.due)+' DT'+(d.disc?' <small style="font-weight:500;color:#8a6d1c">('+sxE(d.disc)+')</small>':'')+'</b></div><div class="kv"><i>Reste à payer</i><b>'+sxE(d.rest)+' DT</b></div></div>'+
@@ -4927,7 +4927,7 @@ async function printReceipt(id){
   try{ await _rawFrom('receipt_prints').insert({payment_id:p.id}); }catch(e){}
   var c=catShow(m); var opName=sxOp(p); try{ var cr=p.created_by?(await sb.from('profiles').select('full_name').eq('id',p.created_by).maybeSingle()).data:null; opName=(cr&&cr.full_name)||(S.profile&&S.profile.full_name)||opName; }catch(e){}
   var items=[]; if(sub&&plan){ items.push(['Cotisation / Abonnement',sxM(plan.price_millimes)]); if(sub.discount_millimes>0) items.push(['Réduction',sxM(sub.discount_millimes),1]); if(sub.reg_millimes>0) items.push(['Droits d\'inscription',sxM(sub.reg_millimes)]); if(sub.ins_millimes>0) items.push(['Assurance (saison)',sxM(sub.ins_millimes)]); }
-  var d={items:items,no:sxNo(p),date:sxD(p.paid_on),nom:((m.last_name||'')+' '+(m.first_name||'')).trim(),adh:codeStr(m),
+  var d={items:items,no:sxNo(p),date:sxD(p.paid_on),nom:((m.last_name||'')+' '+(m.first_name||'')).trim(),par:String(m.guardian_name||'').trim(),adh:codeStr(m),
     cat:[c?catLabel(c):'',disc?nm(disc):'',plan?nm(plan):''].filter(Boolean).join(' · '),salle:rooms.join(' · ')||(grs[0]?grs[0].name:''),
     per:sub?sxD(sub.starts_on)+' → '+sxD(sub.ends_on):'',due:due!=null?sxM(due):sxM(p.amount_millimes),rest:rest!=null?sxM(rest):'0.000',
     mode:p.method,chq:p.method==='cheque'?('N° '+(p.cheque_number||'')+' '+(p.cheque_bank||'')).trim():(p.method==='transfer'&&p.transfer_ref?'Réf. '+p.transfer_ref:''),
