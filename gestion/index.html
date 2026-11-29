@@ -1082,6 +1082,9 @@ function $(id){ return document.getElementById(id); }
 function age(b){ if(!b) return ''; var d=new Date(b), n=new Date(); var a=n.getFullYear()-d.getFullYear(); var m=n.getMonth()-d.getMonth(); if(m<0||(m===0&&n.getDate()<d.getDate())) a--; return a; }
 function money(mm){ return (mm/1000).toFixed(3)+' '+t('tnd'); }
 function todayStr(){ return new Date().toLocaleDateString('en-CA'); }
+/* Un abonnement annulé a une fin <= début : il ne doit jamais compter comme actif, ni dans les sommes dues */
+function liveSub(x){ return !(x.ends_on&&x.starts_on&&x.ends_on<=x.starts_on); }
+function liveSubs(a){ return (a||[]).filter(liveSub); }
 function addMonths(d,n){ var p=d.split('-').map(Number); var x=new Date(Date.UTC(p[0],p[1]-1+n,p[2])); x.setUTCDate(x.getUTCDate()-1); return x.toISOString().slice(0,10); }
 function dayDiff(a,b){ return Math.round((new Date(a+'T00:00:00Z')-new Date(b+'T00:00:00Z'))/864e5); }
 function subState(ends){ if(!ends) return 'none'; var d=dayDiff(ends,todayStr()); return d<0?'expired':(d<=7?'soon':'active'); }
@@ -1510,7 +1513,7 @@ async function loadBell(force){ if(!bellVisible()) return; var now=Date.now(); i
     var res=await Promise.all([ q(sb.from('payments').select('id').eq('approval_state','pending')), q(sb.from('payments').select('id').eq('cancel_state','pending')),
       q(sb.from('payments').select('id,cheque_due_on').eq('method','cheque').eq('status','pending')),
       q(sb.from('payments').select('paid_on,method,direction,status,approval_state').gte('paid_on',addD(td,-14))), q(sb.from('cash_closings').select('close_date,reopened_at')),
-      q(sb.from('subscriptions').select('member_id,ends_on').gte('ends_on',td)), q(sb.from('members').select('id,birth_date,status').is('deleted_at',null)),
+      q(sb.from('subscriptions').select('member_id,starts_on,ends_on').gte('ends_on',td)), q(sb.from('members').select('id,birth_date,status').is('deleted_at',null)),
       q(sb.from('subscriptions').select('id,member_id,plan_id,starts_on,ends_on,due_millimes').gte('ends_on',td).gt('due_millimes',0)), q(sb.from('group_members').select('member_id,group_id')), q(sb.from('groups').select('id,discipline_id')), q(sb.from('plans').select('id,discipline_id')) ]);
     var d={ap:res[0].length,cx:res[1].length,chq:res[2].filter(function(p){ return p.cheque_due_on&&p.cheque_due_on<=td; }).length,soc:((S.cfg&&S.cfg.social)||[]).filter(function(g){ return g.status==='pending'; }).length,unc:0,exp:0,bd:0};
     var closed={}; res[4].forEach(function(c){ if(!c.reopened_at) closed[c.close_date]=1; });
@@ -1518,12 +1521,12 @@ async function loadBell(force){ if(!bellVisible()) return; var now=Date.now(); i
     (((S.cfg&&S.cfg.cashmoves)||[])).forEach(function(m){ if(m.date<td&&m.date>=addD(td,-14)) days[m.date]=1; });
     Object.keys(days).forEach(function(k){ if(!closed[k]) d.unc++; });
     var act={}; res[6].forEach(function(m){ if(m.status!=='left') act[m.id]=m; });
-    var mx={}; res[5].forEach(function(x){ if(act[x.member_id]&&(!mx[x.member_id]||x.ends_on>mx[x.member_id])) mx[x.member_id]=x.ends_on; });
+    var mx={}; res[5].filter(liveSub).forEach(function(x){ if(act[x.member_id]&&(!mx[x.member_id]||x.ends_on>mx[x.member_id])) mx[x.member_id]=x.ends_on; });
     var lim=addD(td,7); Object.keys(mx).forEach(function(k){ if(mx[k]<=lim) d.exp++; });
     var y=+td.slice(0,4); Object.keys(act).forEach(function(k){ var bd=act[k].birth_date; if(!bd) return; var dt=bd.slice(5), c=y+'-'+dt; if(c<td) c=(y+1)+'-'+dt; if(c<=lim) d.bd++; });
     try{ var pd={}; res[10].forEach(function(x){ pd[x.id]=x.discipline_id; }); var gd={}; res[9].forEach(function(x){ gd[x.id]=x.discipline_id; });
       var inD={}; res[8].forEach(function(x){ if(gd[x.group_id]) inD[x.member_id+'|'+gd[x.group_id]]=1; });
-      var by={}, ng={}, dp={}; res[7].forEach(function(x){ if(!act[x.member_id]) return; var dc=pd[x.plan_id]; if(!dc) return; var k=x.member_id+'|'+dc; if(!(x.ends_on<=x.starts_on&&!x.due_millimes)) (by[k]=by[k]||[]).push(x); if(!inD[k]) ng[x.member_id]=1; });
+      var by={}, ng={}, dp={}; res[7].filter(liveSub).forEach(function(x){ if(!act[x.member_id]) return; var dc=pd[x.plan_id]; if(!dc) return; var k=x.member_id+'|'+dc; if(!(x.ends_on<=x.starts_on&&!x.due_millimes)) (by[k]=by[k]||[]).push(x); if(!inD[k]) ng[x.member_id]=1; });
       Object.keys(by).forEach(function(k){ var a=by[k]; for(var i=0;i<a.length;i++) for(var j=i+1;j<a.length;j++){ if(a[i].starts_on<=a[j].ends_on&&a[j].starts_on<=a[i].ends_on&&Math.abs((Date.parse(a[i].starts_on)-Date.parse(a[j].starts_on))/86400000)<=7) dp[k]=1; } });
       d.ng=Object.keys(ng).length; d.dup=Object.keys(dp).length; S.bellIds={ng:ng,dup:{}}; Object.keys(dp).forEach(function(k){ S.bellIds.dup[k.split('|')[0]]=1; }); }catch(eB){ d.ng=0; d.dup=0; }
     try{ d.cd=(await q(sb.from('coach_deductions').select('id').eq('status','proposed'))).length; }catch(eC){ d.cd=0; }
@@ -1753,7 +1756,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.4</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.12.5</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -1771,7 +1774,7 @@ function bindShell(){
 async function loadStats(){
   var td=todayStr(), ms=monthStart(), canMoney=S.profile.role!=='coach', errs=[], o={};
   var mr=await sb.from('members').select('*').is('deleted_at',null);
-  var sr=await sb.from('subscriptions').select('*');
+  var sr=await sb.from('subscriptions').select('*'); if(sr.data) sr.data=liveSubs(sr.data);
   var ar=await sb.from('attendance').select('*');
   [mr,sr,ar].forEach(function(x){ if(x.error) errs.push(x.error.message); });
   await loadCatalog();
@@ -1936,7 +1939,7 @@ function bindDash(){
 async function loadMembers(){
   var r=await sb.from('members').select('*').is('deleted_at',null).order('last_name').limit(1000);
   S.members=r.data||[]; S.membersErr=r.error?r.error.message:'';
-  var sr=await sb.from('subscriptions').select('*'); S.lastEnd={};
+  var sr=await sb.from('subscriptions').select('*'); S.lastEnd={}; if(sr.data) sr.data=liveSubs(sr.data);
   (sr.data||[]).forEach(function(x){ if(!S.lastEnd[x.member_id]||x.ends_on>S.lastEnd[x.member_id]) S.lastEnd[x.member_id]=x.ends_on; });
   S.msubs=sr.data||[];
   await loadCatalog();
@@ -2184,7 +2187,7 @@ function seasonStartAt(d){ var sm=(S.cfg&&S.cfg.smonth)||9, p=d.split('-').map(N
 async function openRenew(){
   await loadCatalog();
   S.lhAll=(await sb.from('level_history').select('*')).data||[];
-  S.allSubs=(await sb.from('subscriptions').select('*')).data||[];
+  S.allSubs=liveSubs((await sb.from('subscriptions').select('*')).data);
   S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[];
   if(S.rnW==null) S.rnW=15; S.rnD=S.rnD||''; S.rnSel={}; S.rnMsg=''; S.modal='renew'; render();
 }
@@ -2530,11 +2533,11 @@ async function ensureFreePlans(){
 async function loadMember(){
   await loadCatalog();
   var m=await sb.from('members').select('*').eq('id',S.memberId).maybeSingle(); S.member=m.data; S.memErr=m.error?m.error.message:'';
-  var s2=await sb.from('subscriptions').select('*').eq('member_id',S.memberId).order('ends_on'); S.msubs=(s2.data||[]).slice().reverse();
+  var s2=await sb.from('subscriptions').select('*').eq('member_id',S.memberId).order('ends_on'); S.msubsAll=(s2.data||[]).slice().reverse(); S.msubs=liveSubs(S.msubsAll);
   var canPay=S.profile.role!=='coach'; S.mpays=[];
   if(canPay){ var p=await sb.from('payments').select('*').eq('member_id',S.memberId).order('paid_on'); S.mpays=(p.data||[]).slice().reverse(); }
   var fr=await sb.from('member_files').select('*').eq('member_id',S.memberId); S.mfiles=fr.data||[];
-  S.levels=(await sb.from('levels').select('*').order('position')).data||[]; S.lh=(await sb.from('level_history').select('*').eq('member_id',S.memberId)).data||[]; S.lhAll=(await sb.from('level_history').select('*')).data||[]; S.allSubs=(await sb.from('subscriptions').select('*')).data||[]; S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[];
+  S.levels=(await sb.from('levels').select('*').order('position')).data||[]; S.lh=(await sb.from('level_history').select('*').eq('member_id',S.memberId)).data||[]; S.lhAll=(await sb.from('level_history').select('*')).data||[]; S.allSubs=liveSubs((await sb.from('subscriptions').select('*')).data); S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[];
   S.cps=(await sb.from('competitions').select('*')).data||[]; S.mcr=(await sb.from('competition_results').select('*').eq('member_id',S.memberId)).data||[];
   var gmr=await sb.from('group_members').select('*').eq('member_id',S.memberId), gall=await sb.from('groups').select('*'), ids=(gmr.data||[]).map(function(x){return x.group_id;});
   S.mgroups=(gall.data||[]).filter(function(g){ return ids.indexOf(g.id)>-1; }).map(function(g){ return g.name; }).join(', ');
@@ -2542,9 +2545,9 @@ async function loadMember(){
 function infoRow(l,v){ return v?'<div><div class="who">'+l+'</div><b>'+esc(v)+'</b></div>':''; }
 async function openTransfer(){ await ensureFreePlans(); S.trGroups=(await sb.from('groups').select('*')).data||[]; S.trMine=(await sb.from('group_members').select('*').eq('member_id',S.memberId)).data||[]; S.modal='transfer'; render(); }
 function subHistHtml(m){
-  var subs=(S.msubs||[]).filter(function(x){ return x.member_id===m.id; }).sort(function(a,b){ return a.starts_on<b.starts_on?1:-1; });
+  var subs=(S.msubsAll||S.msubs||[]).filter(function(x){ return x.member_id===m.id; }).sort(function(a,b){ return a.starts_on<b.starts_on?1:-1; });
   if(subs.length<2) return '';
-  var shell=function(x){ return x.ends_on<=x.starts_on&&!x.due_millimes; };
+  var shell=function(x){ return x.ends_on<=x.starts_on; };
   var dsc=function(x){ var p=planOf(x.plan_id); return p&&p.discipline_id; };
   var rows=subs.map(function(x){
     var pl=planOf(x.plan_id), dup=!shell(x)&&subs.some(function(y){ return y.id!==x.id&&!shell(y)&&dsc(y)===dsc(x)&&y.starts_on<=x.ends_on&&x.starts_on<=y.ends_on; });
@@ -2657,7 +2660,7 @@ function bindMember(){
   if($('bNewSub')) $('bNewSub').onclick=async function(){ await ensureFreePlans(); S.showSub=true; render(); };
   if($('bTransfer')) $('bTransfer').onclick=openTransfer;
   document.querySelectorAll('[data-delsub]').forEach(function(b){ b.onclick=async function(){
-    var id=b.getAttribute('data-delsub'), sb0=(S.msubs||[]).filter(function(x){ return x.id===id; })[0]; if(!sb0) return; var pl0=planOf(sb0.plan_id);
+    var id=b.getAttribute('data-delsub'), sb0=(S.msubsAll||S.msubs||[]).filter(function(x){ return x.id===id; })[0]; if(!sb0) return; var pl0=planOf(sb0.plan_id);
     if(!await uiConfirm(GL('Annuler cet abonnement ?\n'+(pl0?planLabel(pl0):'')+' · '+sb0.starts_on+' → '+sb0.ends_on+'\n\nAucun paiement n\'est enregistré dessus. Il disparaît des sommes dues. Il reste visible dans l\'historique (marqué « annulé »).','هل تريد إلغاء هذا الاشتراك؟\n'+(pl0?planLabel(pl0):'')+' · '+sb0.starts_on+' → '+sb0.ends_on+'\n\nلا توجد أي دفعة عليه. سيختفي من المبالغ المستحقة، ويبقى في السجل بعلامة «ملغى».'),{title:GL('Annuler l\'abonnement','إلغاء الاشتراك'),danger:true,icon:'x',ok:GL('Oui, annuler','نعم، ألغِه'),cancel:GL('Non, garder','لا، أبقِه')})) return;
     var chk=await sb.from('payments').select('id').eq('subscription_id',id).limit(1); if(chk.data&&chk.data.length){ uiAlert(GL('Un paiement existe sur cet abonnement.','توجد دفعة على هذا الاشتراك.')); return; }
     var r=await sb.from('subscriptions').update({due_millimes:0,reg_millimes:0,ins_millimes:0,discount_millimes:0,ends_on:sb0.starts_on}).eq('id',id); if(r.error){ uiAlert(r.error.message); return; }
@@ -2821,7 +2824,7 @@ function socAllModal(){
     '<p class="who" style="margin-top:8px">'+GL('La valeur ne compte que les remises sur la cotisation ; les exonérations d\'inscription/assurance ne sont pas chiffrées.','القيمة تحسب تخفيضات الاشتراك فقط؛ إعفاءات التسجيل والتأمين لا تُحتسب مالياً.')+'</p><div class="mf"><button class="btn" type="button" data-close>'+t('close')+'</button></div>';
   return modal(GL('Aides sociales','المساعدات الاجتماعية'),body).replace('class="modal"','class="modal" style="max-width:920px"');
 }
-async function openSocAll(){ await loadCatalog(); S.allSubs=(await sb.from('subscriptions').select('*')).data||[]; S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[]; S.modal='socall'; render(); }
+async function openSocAll(){ await loadCatalog(); S.allSubs=liveSubs((await sb.from('subscriptions').select('*')).data); S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[]; S.modal='socall'; render(); }
 function bindSoc(){
   if($('bSocAll')) $('bSocAll').onclick=openSocAll;
   if($('bSoc')) $('bSoc').onclick=function(){ S.socMsg=''; S.modal='soc'; render(); };
@@ -2985,7 +2988,7 @@ function bindSettings(){
 async function loadPayments(){
   var p=await sb.from('payments').select('*').order('paid_on'); S.pays=(p.data||[]).slice().reverse(); S.payErr=p.error?p.error.message:'';
   var m=await sb.from('members').select('*').is('deleted_at',null).order('last_name'); S.pmembers=m.data||[];
-  var sbs=await sb.from('subscriptions').select('*'); S.psubs=sbs.data||[];
+  var sbs=await sb.from('subscriptions').select('*'); S.psubs=liveSubs(sbs.data);
   S.pnames={}; S.pmembers.forEach(function(x){ S.pnames[x.id]=x.last_name+' '+x.first_name; });
   var cl=await sb.from('cash_closings').select('*'); S.closings=cl.data||[];
   var pfl=await sb.from('pay_files').select('id,ref_type,ref_id,name,mime'); S.pfiles={}; (pfl.data||[]).forEach(function(x){ var k=x.ref_type+':'+x.ref_id; S.pfiles[k]=(S.pfiles[k]||0)+1; });
@@ -3216,7 +3219,7 @@ async function loadGroups(){
   var g=await sb.from('groups').select('*').order('name'); S.groups=g.data||[]; S.gErr=g.error?g.error.message:'';
   var gm=await sb.from('group_members').select('*'); S.gm=gm.data||[];
   var m=await sb.from('members').select('*').is('deleted_at',null).order('last_name'); S.gmembers=m.data||[];
-  var sr=await sb.from('subscriptions').select('*'); S.asubs=sr.data||[];
+  var sr=await sb.from('subscriptions').select('*'); S.asubs=liveSubs(sr.data);
 }
 function memberById(id){ return (S.gmembers||[]).filter(function(x){return x.id===id;})[0]; }
 function groupCount(gid){ return (S.gm||[]).filter(function(x){return x.group_id===gid;}).length; }
@@ -3807,7 +3810,7 @@ async function doScan(raw){
   var code=parseInt(v.replace(/^GM/,''),10), m=isNaN(code)?null:(S.gmembers||[]).filter(function(x){ return x.code===code; })[0];
   var today=todayStr();
   if(!m){ S.last={ok:false,msg:t('unknownCode')+' : '+v}; return finishScan(); }
-  var sr=await sb.from('subscriptions').select('*').eq('member_id',m.id), subs=sr.data||[];
+  var sr=await sb.from('subscriptions').select('*').eq('member_id',m.id), subs=liveSubs(sr.data);
   var cur=subs.filter(function(x){ return x.starts_on<=today&&x.ends_on>=today; }).sort(function(a,b){ return b.ends_on.localeCompare(a.ends_on); })[0];
   if(m.status==='suspended'){ S.last={ok:false,m:m,msg:t('suspendedM')}; return finishScan(); }
   if(m.status==='left'){ S.last={ok:false,m:m,msg:t('leftM')}; return finishScan(); }
@@ -5245,7 +5248,7 @@ function sxPages(rows,per){ var o=[]; for(var i=0;i<rows.length;i+=per) o.push(r
 async function printFinMonth(ym){
   ym=ym||todayStr().slice(0,7); var a=ym+'-01', b=monthEnd(ym), pr=ymd(Number(ym.slice(0,4)),Number(ym.slice(5,7))-2,1).slice(0,7);
   await loadCatalog();
-  if(!S.psubs){ try{ S.psubs=(await sb.from('subscriptions').select('*')).data||[]; }catch(e){ S.psubs=[]; } }
+  if(!S.psubs){ try{ S.psubs=liveSubs((await sb.from('subscriptions').select('*')).data); }catch(e){ S.psubs=[]; } }
   var MM={}; try{ ((await sb.from('members').select('*')).data||[]).forEach(function(x){ MM[x.id]=x; }); }catch(e){}
   var A=sxAgg(a,b), P=sxAgg(pr+'-01',monthEnd(pr)), per=sxMonthName(ym);
   var T0=sxTrsAt(addD(a,-1)), T1=sxTrsAt(b), inC=0,inB=0,outC=0,outB=0;
@@ -5298,7 +5301,7 @@ function sxChart12(keys,inc,out){
 }
 async function printBilan(v){
   await loadCatalog(); var rg=ybRange(v), a=rg[0], b=rg[1];
-  if(!S.psubs){ try{ S.psubs=(await sb.from('subscriptions').select('*')).data||[]; }catch(e){ S.psubs=[]; } }
+  if(!S.psubs){ try{ S.psubs=liveSubs((await sb.from('subscriptions').select('*')).data); }catch(e){ S.psubs=[]; } }
   var cps=(await sb.from('competitions').select('*')).data||[], crs=(await sb.from('competition_results').select('*')).data||[], mems=(await sb.from('members').select('*').is('deleted_at',null)).data||[];
   var lh=[]; try{ lh=(await sb.from('level_history').select('*')).data||[]; }catch(e){}
   try{ if(!S.groups||!S.groups.length) S.groups=(await sb.from('groups').select('*')).data||[]; if(!S.coaches||!S.coaches.length) S.coaches=(await sb.from('coaches').select('*')).data||[]; }catch(e){}
@@ -6191,7 +6194,7 @@ async function loadParents(){
   var bad=q.filter(function(r){ return r.error; })[0];
   if(bad){ S.parErr=/sx_parent_overview|function/i.test(bad.error.message)?GL('Exécutez d\'abord le fichier 011 dans Supabase.','شغّل أولاً الملف 011 في Supabase.'):bad.error.message; S.par={rows:[]}; return; }
   var mem=(q[0].data||[]).filter(function(m){ return !m.status||m.status==='active'; });
-  var bal=calcBal(q[1].data||[],q[2].data||[]), last={}, inGroup={}, ov={};
+  var bal=calcBal(liveSubs(q[1].data),q[2].data||[]), last={}, inGroup={}, ov={};
   (q[3].data||[]).forEach(function(a){ if(!last[a.member_id]||a.att_date>last[a.member_id]) last[a.member_id]=a.att_date; });
   (q[4].data||[]).forEach(function(g){ inGroup[g.member_id]=1; });
   (q[5].data||[]).forEach(function(o){ ov[o.member_id]=o; });
@@ -6620,7 +6623,7 @@ function payById(id){ return (S.pays||[]).filter(function(p){ return p.id===id; 
 /* ---------- رسوم التسجيل والتأمين / Frais d'inscription & assurance ---------- */
 async function loadFees(){
   await loadCatalog();
-  var a=await sb.from('subscriptions').select('*'); S.fsubs=a.data||[];
+  var a=await sb.from('subscriptions').select('*'); S.fsubs=liveSubs(a.data);
   var b=await sb.from('payments').select('*'); S.fpays=b.data||[];
   var c=await sb.from('members').select('*').order('last_name'); S.gmembers=c.data||[];
   if(!S.plansAll||!S.plansAll.length){ var pl=await sb.from('plans').select('*'); S.plansAll=pl.data||[]; }
