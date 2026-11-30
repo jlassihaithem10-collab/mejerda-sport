@@ -1759,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.3</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.4</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3273,7 +3273,13 @@ function coachOfG(g){ var m=coachOf(g.coach_id); if(!gCo(g).length) return m; va
 function gCoList(g){ return g?gCo(g):[]; }
 function gCoRowHtml(x){
   x=x||{}; var isS=x.sal!=null, opts='<option value="">—</option>'+S.coaches.filter(function(c){return c.active||c.id===x.id;}).map(function(c){ return '<option value="'+c.id+'"'+(x.id===c.id?' selected':'')+'>'+esc(c.full_name)+'</option>'; }).join('');
-  return '<div class="gcor" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><select class="gcoC" style="flex:1;min-width:150px">'+opts+'</select><select class="gcoK" style="width:auto"><option value="pct"'+(isS?'':' selected')+'>'+GL('Part %','نسبة %')+'</option><option value="sal"'+(isS?' selected':'')+'>'+GL('Salaire (DT)','راتب (دت)')+'</option></select><input class="gcoV" type="number" min="0" step="any" style="width:100px" value="'+(isS?esc((Number(x.sal)||0)/1000):(x.pct!=null?esc(x.pct):50))+'"><label class="who" style="display:flex;align-items:center;gap:4px">'+GL('Début','البداية')+' <input type="date" class="gcoF" value="'+esc(x.from||'')+'" style="width:auto"></label><label class="who" style="display:flex;align-items:center;gap:4px">'+GL('Fin','النهاية')+' <input type="date" class="gcoT" value="'+esc(x.to||'')+'" style="width:auto"></label><button type="button" class="btn sm gcoX" aria-label="'+GL('Retirer','حذف')+'">×</button></div>';
+  return '<div class="gcor" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,.5fr) 38px;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px">'+
+   '<select class="gcoC">'+opts+'</select>'+
+   '<select class="gcoK"><option value="pct"'+(isS?'':' selected')+'>'+GL('Part %','نسبة %')+'</option><option value="sal"'+(isS?' selected':'')+'>'+GL('Salaire (DT)','راتب (دت)')+'</option></select>'+
+   '<input class="gcoV" type="number" min="0" step="any" value="'+(isS?esc((Number(x.sal)||0)/1000):(x.pct!=null?esc(x.pct):50))+'">'+
+   '<button type="button" class="btn sm gcoX" aria-label="'+GL('Retirer','حذف')+'">×</button>'+
+   '<label class="who" style="grid-column:1/3;display:flex;flex-direction:column;gap:3px">'+GL('Début le','يبدأ في')+'<input type="date" class="gcoF" value="'+esc(x.from||'')+'"></label>'+
+   '<label class="who" style="grid-column:3/5;display:flex;flex-direction:column;gap:3px">'+GL('Fin le (facultatif)','ينتهي في (اختياري)')+'<input type="date" class="gcoT" value="'+esc(x.to||'')+'"></label></div>';
 }
 function gPool(g,mc){ var P=gPay(g); if(P.type==='percent') return Number(P.v)||0; if((P.type||'default')==='default'&&mc&&(mc.pay_type||'monthly')==='percent') return Number(mc.pay_percent)||0; return null; }
 function gPayLabel(c,g){
