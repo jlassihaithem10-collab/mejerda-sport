@@ -1759,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.1</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.2</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3614,7 +3614,7 @@ function groupFormModal(){
   return modal(g?t('editGroup'):t('newGroup'),'<form id="fGroup" novalidate><div class="grid2">'+
    '<div class="field"><label for="gDiscSel">'+t('disc')+'</label><select id="gDiscSel">'+dopts+'</select></div>'+
    '<div class="field"><label for="gCoachSel">'+t('coach')+'</label><select id="gCoachSel">'+copts+'</select></div>'+
-   '<div class="field" style="grid-column:1/-1"><label>'+GL('Coachs associés','المدربون المشاركون')+'</label><div id="gCoRows">'+gCoList(g).map(gCoRowHtml).join('')+'</div><button type="button" class="btn sm" id="gCoAdd">+ '+GL('Ajouter un coach associé','إضافة مدرب مشارك')+'</button><div class="who" style="margin-top:4px">'+GL('Au choix : un % de la part des coachs (le coach principal reçoit le reste), ou un salaire fixe versé par l\'association.','يمكنك اختيار نسبة % من حصة المدربين (والأساسي يأخذ الباقي) أو راتب ثابت تدفعه الجمعية.')+'</div></div>'+
+   '<div class="field" style="grid-column:1/-1"><label>'+GL('Coachs associés','المدربون المشاركون')+'</label><div id="gCoRows">'+gCoList(g).map(gCoRowHtml).join('')+'</div><button type="button" class="btn sm" id="gCoAdd">+ '+GL('Ajouter un coach associé','إضافة مدرب مشارك')+'</button><div class="who" style="margin-top:4px">'+GL('Au choix : un % de la part des coachs (le coach principal reçoit le reste), ou un salaire fixe versé par l\'association.','يمكنك اختيار نسبة % من حصة المدربين (والأساسي يأخذ الباقي) أو راتب ثابت تدفعه الجمعية.')+'</div><div id="gCoSum" class="who" style="margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;line-height:1.9"></div></div>'+
    f('gCap',t('capacity'),'number',v('capacity'))+f('gAmin',t('amin'),'number',v('age_min'))+f('gAmax',t('amax'),'number',v('age_max'))+'</div>'+
    '<div class="field" style="margin-top:12px"><label>'+GL('Créneaux (jours et horaires)','المواعيد (الأيام والساعات)')+'</label><div id="gSlots">'+slotsH+'</div><button type="button" class="btn sm" id="gSlotAdd" style="margin-top:8px">+ '+GL('Ajouter un créneau','إضافة موعد')+'</button></div>'+
    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gSoon"'+((g&&g.schedule&&g.schedule.soon)?' checked':'')+'> '+GL('Groupe à venir (créneau réservé, pas encore ouvert)','مجموعة قادمة (موعد محجوز ولم تفتح بعد)')+'</label>'+
@@ -3663,6 +3663,21 @@ function bindGroups(){
     };
     bindSlots();
     var gcoBind=function(){ document.querySelectorAll('.gcoX').forEach(function(b){ b.onclick=function(){ b.closest('.gcor').remove(); }; }); };
+    var gcoSum=function(){
+      var box=$('gCoSum'); if(!box) return;
+      var mc=coachOf($('gCoachSel').value), pool=gPool({schedule:{pay:readGPay()}},mc), rows=[], sal=[], sp=0;
+      document.querySelectorAll('#gCoRows .gcor').forEach(function(rw){ var c=coachOf(rw.querySelector('.gcoC').value), k=rw.querySelector('.gcoK').value, v=parseFloat(rw.querySelector('.gcoV').value); if(!c||isNaN(v)) return; if(k==='sal') sal.push(c.full_name+' : <b>'+v+' DT</b> '+GL('par mois (payé par l\'association)','شهرياً (تدفعه الجمعية)')); else { rows.push([c.full_name,v]); sp+=v; } });
+      if(!mc){ box.innerHTML=GL('Choisissez le coach principal pour voir la répartition.','اختر المدرب الأساسي لتظهر لك القسمة.'); return; }
+      var f2=function(x){ return (Math.round(x*100)/100)+' %'; };
+      if(pool==null){ box.innerHTML=GL('Répartition : le groupe n\'est pas payé au pourcentage (voir Options avancées).','القسمة: المجموعة غير مدفوعة بالنسبة (انظر الخيارات المتقدمة).')+(sal.length?'<br>'+sal.join('<br>'):''); return; }
+      var h='<b>'+GL('Répartition des encaissements du groupe','توزيع مقبوضات المجموعة')+'</b><br>'+GL('Association','الجمعية')+' : <b>'+f2(100-pool)+'</b><br>'+esc(mc.full_name)+' ('+GL('principal','أساسي')+') : <b>'+f2(pool*Math.max(0,100-sp)/100)+'</b>';
+      rows.forEach(function(r){ h+='<br>'+esc(r[0])+' : <b>'+f2(pool*r[1]/100)+'</b>'; });
+      sal.forEach(function(x){ h+='<br>'+esc(x).replace(/&lt;b&gt;|&lt;\/b&gt;/g,''); });
+      if(sp>99) h+='<br><span style="color:var(--bad)">'+GL('Le total des parts dépasse 99 %.','مجموع النسب يتجاوز 99 %.')+'</span>';
+      box.innerHTML=h;
+    };
+    ['input','change','click'].forEach(function(ev){ $('fGroup').addEventListener(ev,function(){ setTimeout(gcoSum,0); }); });
+    gcoSum();
     gcoBind(); if($('gCoAdd')) $('gCoAdd').onclick=function(){ $('gCoRows').insertAdjacentHTML('beforeend',gCoRowHtml({})); gcoBind(); };
     $('fGroup').onsubmit=async function(e){
       e.preventDefault(); var name=$('gName').value.trim();
