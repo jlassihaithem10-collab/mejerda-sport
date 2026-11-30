@@ -1759,7 +1759,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.2</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.3</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3263,6 +3263,9 @@ function gPay(g){ return (g&&g.schedule&&g.schedule.pay)||{type:'default'}; }
 function gCo(g){ var a=g&&g.schedule&&g.schedule.co; return Array.isArray(a)?a.filter(function(x){ return x&&x.id; }):[]; }
 function gShare(g,c){ var co=gCo(g).filter(gCoPct), sum=co.reduce(function(a,x){ return a+(Number(x.pct)||0); },0); if(g.coach_id===c.id) return Math.max(0,100-sum); var x=co.filter(function(y){ return y.id===c.id; })[0]; return x?(Number(x.pct)||0):0; }
 function gCoPct(x){ return x.sal==null; }
+function gCoOn(x,d){ return (!x.from||d>=x.from)&&(!x.to||d<=x.to); }
+function gCoOver(x,a,b){ return (!x.from||x.from<=b)&&(!x.to||x.to>=a); }
+function gShareAt(g,c,d){ var co=gCo(g).filter(gCoPct).filter(function(x){ return gCoOn(x,d); }), sum=co.reduce(function(a,x){ return a+(Number(x.pct)||0); },0); if(g.coach_id===c.id) return Math.max(0,100-sum); var x=co.filter(function(y){ return y.id===c.id; })[0]; return x?(Number(x.pct)||0):0; }
 function gCoSal(g,c){ var x=gCo(g).filter(function(y){ return y.id===c.id&&y.sal!=null; })[0]; return x?(Number(x.sal)||0):null; }
 function coGroups(c){ return (S.groups||[]).filter(function(g){ return g.coach_id===c.id||gCo(g).some(function(x){ return x.id===c.id; }); }); }
 function gCoachNames(g){ var n=[], m=coachOf(g.coach_id); if(m) n.push(m.full_name); gCo(g).forEach(function(x){ var c=coachOf(x.id); if(c) n.push(c.full_name); }); return n.join(' + '); }
@@ -3270,7 +3273,7 @@ function coachOfG(g){ var m=coachOf(g.coach_id); if(!gCo(g).length) return m; va
 function gCoList(g){ return g?gCo(g):[]; }
 function gCoRowHtml(x){
   x=x||{}; var isS=x.sal!=null, opts='<option value="">—</option>'+S.coaches.filter(function(c){return c.active||c.id===x.id;}).map(function(c){ return '<option value="'+c.id+'"'+(x.id===c.id?' selected':'')+'>'+esc(c.full_name)+'</option>'; }).join('');
-  return '<div class="gcor" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><select class="gcoC" style="flex:1;min-width:150px">'+opts+'</select><select class="gcoK" style="width:auto"><option value="pct"'+(isS?'':' selected')+'>'+GL('Part %','نسبة %')+'</option><option value="sal"'+(isS?' selected':'')+'>'+GL('Salaire (DT)','راتب (دت)')+'</option></select><input class="gcoV" type="number" min="0" step="any" style="width:100px" value="'+(isS?esc((Number(x.sal)||0)/1000):(x.pct!=null?esc(x.pct):50))+'"><button type="button" class="btn sm gcoX" aria-label="'+GL('Retirer','حذف')+'">×</button></div>';
+  return '<div class="gcor" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><select class="gcoC" style="flex:1;min-width:150px">'+opts+'</select><select class="gcoK" style="width:auto"><option value="pct"'+(isS?'':' selected')+'>'+GL('Part %','نسبة %')+'</option><option value="sal"'+(isS?' selected':'')+'>'+GL('Salaire (DT)','راتب (دت)')+'</option></select><input class="gcoV" type="number" min="0" step="any" style="width:100px" value="'+(isS?esc((Number(x.sal)||0)/1000):(x.pct!=null?esc(x.pct):50))+'"><label class="who" style="display:flex;align-items:center;gap:4px">'+GL('Début','البداية')+' <input type="date" class="gcoF" value="'+esc(x.from||'')+'" style="width:auto"></label><label class="who" style="display:flex;align-items:center;gap:4px">'+GL('Fin','النهاية')+' <input type="date" class="gcoT" value="'+esc(x.to||'')+'" style="width:auto"></label><button type="button" class="btn sm gcoX" aria-label="'+GL('Retirer','حذف')+'">×</button></div>';
 }
 function gPool(g,mc){ var P=gPay(g); if(P.type==='percent') return Number(P.v)||0; if((P.type||'default')==='default'&&mc&&(mc.pay_type||'monthly')==='percent') return Number(mc.pay_percent)||0; return null; }
 function gPayLabel(c,g){
@@ -3295,9 +3298,9 @@ function coGroupStats(g,ym){
   var subs=(S.asubs||[]).filter(function(x){ var pl=plan[x.plan_id]; return pl&&pl.discipline_id===disc; });
   var pays=(S.cpays||[]).filter(function(p){ return p.direction==='in'&&p.kind==='member'&&validPay(p); });
   var paidSub={}; pays.forEach(function(p){ if(p.subscription_id) paidSub[p.subscription_id]=(paidSub[p.subscription_id]||0)+Number(p.amount_millimes); });
-  var pm={}, unpaid=[], nPaid=0, nCov=0, rev=0;
+  var pm={}, unpaid=[], nPaid=0, nCov=0, rev=0, pl0=[];
   var subOf={}; subs.forEach(function(x){ subOf[x.id]=x; });
-  pays.forEach(function(p){ var sb0=subOf[p.subscription_id]; if(sb0&&p.paid_on>=a&&p.paid_on<=b&&mem.indexOf(sb0.member_id)>-1&&ownerGroup(sb0.member_id,disc)===g.id){ pm[sb0.member_id]=(pm[sb0.member_id]||0)+coachAmt(p); rev+=coachAmt(p); } });
+  pays.forEach(function(p){ var sb0=subOf[p.subscription_id]; if(sb0&&p.paid_on>=a&&p.paid_on<=b&&mem.indexOf(sb0.member_id)>-1&&ownerGroup(sb0.member_id,disc)===g.id){ pm[sb0.member_id]=(pm[sb0.member_id]||0)+coachAmt(p); rev+=coachAmt(p); (pl0=pl0||[]).push({d:p.paid_on,a:coachAmt(p)}); } });
   mem.forEach(function(id){
     var m=memberById(id), nm0=m?(m.last_name+' '+m.first_name):'?';
     if(pm[id]){ nPaid++; return; }
@@ -3311,7 +3314,7 @@ function coGroupStats(g,ym){
   for(var d=a; d<=up; d=addD(d,1)){ var wd=new Date(d+'T12:00:00Z').getUTCDay(); slotsOf(g).forEach(function(sl){ if((sl.days||[]).indexOf(wd)>-1) sched++; }); }
   var abs=Math.max(0,held*mem.length-pres), since=((g.created_at||(coachOf(g.coach_id)||{}).hired_on)||'').slice(0,10);
   var sm=since?Math.max(0,Math.floor(dayDiff(todayStr(),since)/30.44)):null;
-  return {n:mem.length,nPaid:nPaid,nCov:nCov,unpaid:unpaid,rev:rev,held:held,sched:sched,pres:pres,abs:abs,rate:held&&mem.length?Math.round(pres/(held*mem.length)*100):null,since:since,sm:sm};
+  return {n:mem.length,nPaid:nPaid,nCov:nCov,unpaid:unpaid,rev:rev,pays:pl0,held:held,sched:sched,pres:pres,abs:abs,rate:held&&mem.length?Math.round(pres/(held*mem.length)*100):null,since:since,sm:sm};
 }
 var _own={};
 function ownerGroup(mid,disc){ var k=mid+'|'+disc; if(_own[k]!==undefined) return _own[k]; return null; }
@@ -3395,10 +3398,12 @@ function coPay(c,ym){
   var gs=coGroups(c), useFixed=false;
   gs.forEach(function(g){
     var P=gPay(g), t0=P.type||'default', v=P.v, st=coGroupStats(g,ym), amt=0, how='';
+    var mo=gCo(g).filter(function(x){ return x.id===c.id; })[0];
+    if(mo&&g.coach_id!==c.id&&!gCoOver(mo,ym+'-01',monthEnd(ym))) return;
     var sal=gCoSal(g,c);
     if(sal!=null){ base+=sal; secs.push({g:g,st:st,type:'monthly',amt:sal,how:GL('Salaire fixe pour ce groupe (payé par l\'association)','أجر ثابت عن هذه المجموعة (تدفعه الجمعية)')}); return; }
     var pool=gCo(g).some(gCoPct)?gPool(g,coachOf(g.coach_id)):null;
-    if(pool!=null){ var sh=gShare(g,c); amt=Math.round(st.rev*pool/100*sh/100/1000)*1000; how=pool+' % × '+money(st.rev)+' × '+sh+' % ('+GL('part partagée','حصة مشتركة')+')'; base+=amt; secs.push({g:g,st:st,type:'percent',amt:amt,how:how,pool:pool,share:sh}); return; }
+    if(pool!=null){ var raw=(st.pays||[]).reduce(function(a,y){ return a+y.a*pool/100*gShareAt(g,c,y.d)/100; },0), sh=st.rev&&pool?Math.round(raw/(st.rev*pool/100)*10000)/100:gShareAt(g,c,monthEnd(ym)); amt=Math.round(raw/1000)*1000; how=pool+' % × '+money(st.rev)+' × '+sh+' % ('+GL('part partagée','حصة مشتركة')+')'; base+=amt; secs.push({g:g,st:st,type:'percent',amt:amt,how:how,pool:pool,share:sh}); return; }
     if(t0==='default'){ if(ty==='monthly'){ useFixed=true; secs.push({g:g,st:st,type:'fixed',amt:0,how:GL('Inclus dans le salaire fixe','مشمول في الأجر الثابت')}); return; } t0=ty; v=ty==='percent'?c.pay_percent:c.session_rate_millimes; }
     if(t0==='monthly'){ amt=v||0; how=GL('Forfait mensuel','أجر شهري'); }
     else if(t0==='percent'){ amt=Math.round(st.rev*(v||0)/100/1000)*1000; how=(v||0)+' % × '+money(st.rev); }
@@ -3691,8 +3696,11 @@ function bindGroups(){
         if(!id) return;
         if(id===row.coach_id){ coErr=GL('Le coach associé doit être différent du coach principal.','المدرب المشارك يجب أن يختلف عن المدرب الأساسي.'); return; }
         if(seen[id]){ coErr=GL('Un même coach ne peut figurer qu\'une fois.','لا يمكن تكرار نفس المدرب.'); return; } seen[id]=1;
-        if(kind==='sal'){ if(isNaN(val)||val<=0){ coErr=GL('Indiquez le salaire (DT) du coach associé.','أدخل راتب المدرب المشارك (دت).'); return; } coArr.push({id:id,sal:Math.round(val*1000)}); }
-        else { if(isNaN(val)||val<1||val>99){ coErr=GL('La part du coach associé doit être entre 1 et 99 %.','نصيب المدرب المشارك يجب أن يكون بين 1 و99 %.'); return; } coArr.push({id:id,pct:val}); }
+        var dF=rw.querySelector('.gcoF').value, dT=rw.querySelector('.gcoT').value, ent;
+        if(dF&&dT&&dT<dF){ coErr=GL('La date de fin précède la date de début.','تاريخ النهاية قبل تاريخ البداية.'); return; }
+        if(kind==='sal'){ if(isNaN(val)||val<=0){ coErr=GL('Indiquez le salaire (DT) du coach associé.','أدخل راتب المدرب المشارك (دت).'); return; } ent={id:id,sal:Math.round(val*1000)}; }
+        else { if(isNaN(val)||val<1||val>99){ coErr=GL('La part du coach associé doit être entre 1 et 99 %.','نصيب المدرب المشارك يجب أن يكون بين 1 و99 %.'); return; } ent={id:id,pct:val}; }
+        if(dF) ent.from=dF; if(dT) ent.to=dT; coArr.push(ent);
       });
       if(!coErr&&coArr.length&&!row.coach_id) coErr=GL('Choisissez d\'abord le coach principal.','اختر المدرب الأساسي أولاً.');
       var sumP=coArr.filter(gCoPct).reduce(function(a,x){ return a+x.pct; },0);
