@@ -1089,6 +1089,7 @@ function addMonths(d,n){ var p=d.split('-').map(Number); var x=new Date(Date.UTC
 function dayDiff(a,b){ return Math.round((new Date(a+'T00:00:00Z')-new Date(b+'T00:00:00Z'))/864e5); }
 function subState(ends){ if(!ends) return 'none'; var d=dayDiff(ends,todayStr()); return d<0?'expired':(d<=7?'soon':'active'); }
 function nm(o){ return S.lang==='ar'?o.name_ar:o.name_fr; }
+function subPrice(sb_,p){ if(sb_&&sb_.price_millimes!=null) return Number(sb_.price_millimes); return p?p.price_millimes:0; }
 function subDue(sb_,p){ if(sb_&&sb_.due_millimes!=null) return Number(sb_.due_millimes); return p?p.price_millimes:0; }
 function graceDays(){ var g=parseInt(((S.cfg&&S.cfg.print)||{}).grace,10); return g>0?g:20; }
 function feesCfg(){ var f=(S.cfg&&S.cfg.fees)||{}; return {reg:+f.reg||0, ins:+f.ins||0, regWhen:f.regWhen||'first', insWhen:f.insWhen||'season', sibOn:f.sibOn!==false, sibType:f.sibType||'pct', sib:f.sib||{2:10,3:20,4:30}, free:f.free||[], freeScope:f.freeScope||{}, secondPct:(f.secondPct!=null?+f.secondPct:50)}; }
@@ -1760,7 +1761,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.6</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.7</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2984,7 +2985,7 @@ function bindSettings(){
     if(!fr||!ar||!$('pDisc').value) return;
     var r=await sb.from('plans').insert({discipline_id:$('pDisc').value,name_fr:fr,name_ar:ar,duration_months:parseInt($('pMonths').value,10)||1,price_millimes:pr,active:true});
     S.setErr=r.error?r.error.message:''; S.modal=''; await loadCatalog(); render(); };
-  document.querySelectorAll('[data-pprice]').forEach(function(el){ el.onchange=async function(){ var r=await sb.from('plans').update({price_millimes:Math.round(parseFloat(el.value||'0')*1000)}).eq('id',el.getAttribute('data-pprice')); S.setErr=r.error?r.error.message:''; await loadCatalog(); render(); }; });
+  document.querySelectorAll('[data-pprice]').forEach(function(el){ el.onchange=async function(){ if(!await uiConfirm(GL('Le nouveau prix s\'applique aux NOUVEAUX abonnements seulement.\nLes abonnements déjà créés gardent l\'ancien prix.','السعر الجديد يسري على الاشتراكات الجديدة فقط.\nالاشتراكات المنشأة سابقاً تحتفظ بالسعر القديم.'),{title:GL('Changer le prix','تغيير السعر'),ok:GL('Changer','غيّر'),cancel:GL('Annuler','إلغاء')})){ await loadCatalog(); render(); return; } var r=await sb.from('plans').update({price_millimes:Math.round(parseFloat(el.value||'0')*1000)}).eq('id',el.getAttribute('data-pprice')); S.setErr=r.error?r.error.message:''; await loadCatalog(); render(); }; });
   document.querySelectorAll('[data-pact]').forEach(function(el){ el.onchange=async function(){ var r=await sb.from('plans').update({active:el.checked}).eq('id',el.getAttribute('data-pact')); S.setErr=r.error?r.error.message:''; await loadCatalog(); render(); }; });
 }
 
@@ -5147,13 +5148,13 @@ async function printReceipt(id){
   var rest=null, due=null; if(sub&&plan){ due=subDue(sub,plan); var ap=(await sb.from('payments').select('*').eq('subscription_id',sub.id)).data||[]; rest=Math.max(0,due-ap.filter(function(x){ return x.status!=='cancelled'&&x.status!=='bounced'; }).reduce(function(s,x){ return s+Number(x.amount_millimes); },0)); }
   try{ await _rawFrom('receipt_prints').insert({payment_id:p.id}); }catch(e){}
   var c=catShow(m); var opName=sxOp(p); try{ var cr=p.created_by?(await sb.from('profiles').select('full_name').eq('id',p.created_by).maybeSingle()).data:null; opName=(cr&&cr.full_name)||(S.profile&&S.profile.full_name)||opName; }catch(e){}
-  var items=[]; if(sub&&plan){ items.push(['Cotisation / Abonnement',sxM(plan.price_millimes)]); if(sub.discount_millimes>0) items.push(['Réduction',sxM(sub.discount_millimes),1]); if(sub.reg_millimes>0) items.push(['Droits d\'inscription',sxM(sub.reg_millimes)]); if(sub.ins_millimes>0) items.push(['Assurance (saison)',sxM(sub.ins_millimes)]); }
+  var items=[]; if(sub&&plan){ items.push(['Cotisation / Abonnement',sxM(subPrice(sub,plan))]); if(sub.discount_millimes>0) items.push(['Réduction',sxM(sub.discount_millimes),1]); if(sub.reg_millimes>0) items.push(['Droits d\'inscription',sxM(sub.reg_millimes)]); if(sub.ins_millimes>0) items.push(['Assurance (saison)',sxM(sub.ins_millimes)]); }
   var d={items:items,no:sxNo(p),date:sxD(p.paid_on),nom:((m.last_name||'')+' '+(m.first_name||'')).trim(),par:String(m.guardian_name||'').trim(),adh:codeStr(m),
     cat:[c?catLabel(c):'',disc?nm(disc):'',plan?nm(plan):''].filter(Boolean).join(' · '),salle:rooms.join(' · ')||(grs[0]?grs[0].name:''),
     per:sub?sxD(sub.starts_on)+' → '+sxD(sub.ends_on):'',due:due!=null?sxM(due):sxM(p.amount_millimes),rest:rest!=null?sxM(rest):'0.000',
     mode:p.method,chq:p.method==='cheque'?('N° '+(p.cheque_number||'')+' '+(p.cheque_bank||'')).trim():(p.method==='transfer'&&p.transfer_ref?'Réf. '+p.transfer_ref:''),
     paid:sxM(p.amount_millimes),words:sxWords(Number(p.amount_millimes)),next:sub?sxD(addD(sub.ends_on,1)):'',season:sxSeason(),opc:opName,
-    disc:(sub&&plan&&sub.discount_millimes>0?'−'+Math.round(sub.discount_millimes*100/plan.price_millimes)+' %':''),void:p.status==='cancelled'?'<div class="sxvoid">ANNULÉ · ملغى</div>':''};
+    disc:(sub&&plan&&sub.discount_millimes>0?'−'+Math.round(sub.discount_millimes*100/subPrice(sub,plan))+' %':''),void:p.status==='cancelled'?'<div class="sxvoid">ANNULÉ · ملغى</div>':''};
   var rh='<div class="sxr p5"><div class="lp5">'+sxStrip('COPIE · PARENT',d)+'<div class="cutv"><span>✂</span></div>'+sxStub(d)+'</div></div>';
   if(PCFG().pdf){ try{ await sxPdf(rh,'Recu-'+String(d.adh||'').replace(/[^\w-]/g,'')+'-'+String(d.no||'').replace(/[^\w-]/g,'')+'.pdf',{a5:1}); return; }catch(e){ try{ uiToast(GL('PDF indisponible, impression normale','تعذّر إنشاء PDF، سنستعمل الطباعة العادية')); }catch(_){} } }
   sxPrint(rh,'A5 landscape');
@@ -5911,7 +5912,7 @@ async function printReceipt_v1(id){
      '<div class="rt-tag">'+(stub?GL('SOUCHE · CLUB','سوش · النادي'):GL('COPIE · PARENT','نسخة · الولي'))+'</div>'+
      '<div class="rt-b"><div class="rt-ath"><small>'+GL('ATHLÈTE','اللاعب')+'</small><h2>'+esc((m.last_name||'')+' '+(m.first_name||''))+'</h2>'+
        '<div class="chips"><span dir="ltr">'+esc(codeStr(m))+'</span>'+(c?'<span>'+esc(catLabel(c))+'</span>':'')+(disc?'<span>'+esc(nm(disc)+(plan?' · '+nm(plan):''))+'</span>':'')+(grp?'<span>'+esc(grp.name)+'</span>':'')+(room?'<span>'+esc(room)+'</span>':'')+'</div></div>'+
-       '<div class="rt-amt"><small>'+GL('MONTANT PAYÉ','المبلغ المدفوع')+'</small><big>'+esc(money(p.amount_millimes))+'</big>'+(sub&&plan&&sub.discount_millimes>0?'<em>'+GL('Prix ','السعر ')+esc(money(plan.price_millimes))+' − '+GL('remise ','تخفيض ')+esc(money(sub.discount_millimes))+' ('+Math.round(sub.discount_millimes*100/plan.price_millimes)+' %)</em>':'')+(rest!=null?'<em>'+GL('Reste à payer','المتبقي')+' : '+esc(money(rest))+'</em>':'')+'</div></div>'+
+       '<div class="rt-amt"><small>'+GL('MONTANT PAYÉ','المبلغ المدفوع')+'</small><big>'+esc(money(p.amount_millimes))+'</big>'+(sub&&plan&&sub.discount_millimes>0?'<em>'+GL('Prix ','السعر ')+esc(money(subPrice(sub,plan)))+' − '+GL('remise ','تخفيض ')+esc(money(sub.discount_millimes))+' ('+Math.round(sub.discount_millimes*100/subPrice(sub,plan))+' %)</em>':'')+(rest!=null?'<em>'+GL('Reste à payer','المتبقي')+' : '+esc(money(rest))+'</em>':'')+'</div></div>'+
      '<div class="rt-g">'+cell(GL('Date de paiement','تاريخ الدفع'),p.paid_on+(tm?'  '+tm:''))+cell(GL('Mode','الطريقة'),t('m')[p.method]+(payDetail(p)?' · '+payDetail(p):''))+cell(GL('Période couverte','فترة الاشتراك'),sub?sub.starts_on+' → '+sub.ends_on:'')+cell(GL('Prochain paiement','الدفعة القادمة'),next,1)+'</div>'+
      '<footer class="rt-f"><div class="qr" id="'+qid+'"></div><div class="op"><small>'+GL('Opérateur','المشغّل')+'</small><b>'+esc(S.profile.full_name||'')+'</b><small>'+GL('Copie n°','نسخة رقم')+' '+copies+'</small></div>'+
      '<div class="sg"><small>'+(stub?GL('Signature du parent','توقيع الولي'):GL('Cachet et signature','الختم والتوقيع'))+'</small>'+(!stub&&a.stamp?'<img src="'+esc(a.stamp)+'" alt="">':'')+'</div></footer>'+
