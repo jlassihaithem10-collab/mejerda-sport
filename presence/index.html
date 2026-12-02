@@ -1761,7 +1761,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.10</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.13.11</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2055,6 +2055,7 @@ function memFiltered0(q,skip){
     if(q && (m.first_name+' '+m.last_name+' '+(m.phone||'')+' '+(m.guardian_phone||'')+' '+(m.city||'')+' '+codeStr(m)).toLowerCase().indexOf(q)<0) return false;
     if(S.fFam||S.fDisc){ var md=memDiscs(m); if(S.fDisc){ if(!md[S.fDisc]) return false; } else { var okF=Object.keys(md).some(function(did){ var f=famOfDisc(did); return f&&f.id===S.fFam; }); if(!okF) return false; } } if(S.fCat){ var c=catShow(m); if(!c||c.n!==S.fCat) return false; }
     if(S.fDoc && !docIssues(m)) return false;
+    if(S.fCoach){ var hc=memCoachNames(m).length>0; if(S.fCoach==='no'&&hc) return false; if(S.fCoach==='yes'&&!hc) return false; }
     if(!advOk(m)) return false;
     return true;
   });
@@ -2100,11 +2101,14 @@ function sibBadge(m){
   var links=sb.slice(0,2).map(function(x){ return '<button type="button" class="link" data-open="'+x.id+'" title="'+esc(x.last_name+' '+x.first_name)+'" style="font-size:12px;padding:0 3px;text-decoration:underline">'+esc(x.first_name)+'</button>'; }).join('·');
   return '<div style="margin-top:3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="pill" style="font-size:11px;padding:1px 7px" title="'+esc(GL('Frères / sœurs (même téléphone)','إخوة (نفس رقم الهاتف)'))+'">👫 '+GL('Fratrie','إخوة')+' '+(sb.length+1)+'</span>'+links+(sb.length>2?'<span class="who" style="font-size:12px">+'+(sb.length-2)+'</span>':'')+'</div>';
 }
+function memCoachNames(m){
+  var gi={}; (S.groups||[]).forEach(function(g){ gi[g.id]=g; });
+  var names=[]; (S.gm||[]).forEach(function(x){ var g=gi[x.group_id]; if(x.member_id===m.id&&g&&g.coach_id){ var n=gCoachNames(g); if(n&&names.indexOf(n)<0) names.push(n); } });
+  return names;
+}
 function coachBadge(m){
   if(m.status==='left') return '';
-  var gi={}; (S.groups||[]).forEach(function(g){ gi[g.id]=g; });
-  var gs=(S.gm||[]).filter(function(x){ return x.member_id===m.id&&gi[x.group_id]; }).map(function(x){ return gi[x.group_id]; });
-  var names=[]; gs.forEach(function(g){ if(g.coach_id){ var n=gCoachNames(g); if(n&&names.indexOf(n)<0) names.push(n); } });
+  var names=memCoachNames(m);
   return names.length?'<div class="who" style="color:var(--ok)">🧑‍🏫 '+esc(names.join(' · '))+'</div>':'<div><span class="pill s" style="margin-top:3px">'+GL('Sans coach','بدون مدرب')+'</span></div>';
 }
 function rowsHtml(q){
@@ -2258,7 +2262,7 @@ function membersHtml(){
   var copt='<option value="">'+t('allCats')+'</option>'+(function(){ var dcs=S.cfg.dcats||{}, src=(S.fDisc&&dcs[S.fDisc]&&dcs[S.fDisc].length)?dcs[S.fDisc]:cats().concat(Object.keys(dcs).reduce(function(a,k){ return a.concat(dcs[k]||[]); },[])), seen={}; return src.filter(function(c){ if(seen[c.n]) return false; seen[c.n]=1; return true; }); })().map(function(c){ return '<option value="'+esc(c.n)+'"'+(S.fCat===c.n?' selected':'')+'>'+esc(catLabel(c))+'</option>'; }).join('');
   return (S.membersErr?'<div class="err">'+esc(t('loadErr')+S.membersErr)+'</div>':'')+(imd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+imd+' '+GL('membres importés.','عضو تم استيراده.')+'</div>':'')+(rnd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+rnd+' '+GL('abonnement(s) renouvelé(s). Encaissez-les depuis la fiche du membre ou « Impayés ».','اشتراك تم تجديده. حصّلها من ملف العضو أو من «غير المسدَّدين».')+'</div>':'')+form+
    '<div class="panel"><div class="bar"><input type="search" id="qMem" placeholder="'+t('search')+'" aria-label="'+t('search')+'">'+
-   famDiscSel()+'<select id="fCat" aria-label="'+t('cat')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+copt+'</select>'+
+   famDiscSel()+'<select id="fCoach" aria-label="'+GL('Coach','المدرب')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Avec / sans coach','مع / بدون مدرب')+'</option><option value="yes"'+(S.fCoach==='yes'?' selected':'')+'>'+GL('Avec coach','مع مدرب')+'</option><option value="no"'+(S.fCoach==='no'?' selected':'')+'>'+GL('Sans coach','بدون مدرب')+'</option></select><select id="fCat" aria-label="'+t('cat')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+copt+'</select>'+
    '<button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
    '<button class="btn" id="bMemXls">Excel</button>'+(canEditMembers()?'<button class="btn" id="bImp">'+di('upload','currentColor',16)+' '+GL('Importer','استيراد')+'</button><button class="btn" id="bCards">'+di('idcard','currentColor',16)+' '+GL('Cartes','البطاقات')+'</button>':'')+(socRole()?'<button class="btn" id="bSocAll">'+GL('Aides sociales','المساعدات الاجتماعية')+'</button>':'')+(canEditMembers()?'<button class="btn pri" id="bAdd">'+t('add')+'</button>':'')+'</div>'+
    chipsHtml()+'<div class="who" id="mCount" style="margin:-4px 0 8px"></div>'+
@@ -2472,6 +2476,7 @@ function bindMembers(){
   bindRenew(); bindSoc();
   cfPopClose(); bindHead();
   var q=$('qMem'); if(q) q.oninput=function(){ $('tbMem').innerHTML=rowsHtml(q.value); $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو'); bindDel(); bindOpen(); };
+  if($('fCoach')) $('fCoach').onchange=function(){ S.fCoach=$('fCoach').value; $('tbMem').innerHTML=rowsHtml(q.value); $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو'); bindDel(); bindOpen(); };
   if($('fFam')) $('fFam').onchange=function(){ S.fFam=$('fFam').value; if(S.fDisc){ var f=famOfDisc(S.fDisc); if(S.fFam&&(!f||f.id!==S.fFam)) S.fDisc=''; } render(); }; if($('fDisc')) $('fDisc').onchange=function(){ S.fDisc=$('fDisc').value; $('tbMem').innerHTML=rowsHtml(q.value); $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو'); bindDel(); bindOpen(); }; if($('fCat')) $('fCat').onchange=function(){ S.fCat=$('fCat').value; $('tbMem').innerHTML=rowsHtml(q.value); $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو'); bindDel(); bindOpen(); };
   if($('fDocCk')) $('fDocCk').onchange=function(){ S.fDoc=$('fDocCk').checked; $('tbMem').innerHTML=rowsHtml(q.value); $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو'); bindDel(); bindOpen(); };
   if($('bAdd')) $('bAdd').onclick=function(){ S.showForm=true; render(); };
@@ -4368,6 +4373,8 @@ function analyticsHtml(){
   var amin=ages.length?Math.min.apply(null,ages):0, amax=ages.length?Math.min(18,Math.max.apply(null,ages)):0, agRows=[]; for(var a=amin;a<=amax;a++) agRows.push([a+(a>=18?'+':''),histM[a]||0,histF[a]||0]);
   var discRows=(S.discs||[]).map(function(x){ var ms=list.filter(function(m){ return memDiscs(m)[x.id]; }); return {n:nm(x),t:ms.length,b:ms.filter(function(m){ return m.gender==='M'; }).length,g:ms.filter(function(m){ return m.gender==='F'; }).length}; }).filter(function(r){ return r.t; }).sort(function(a,b){ return b.t-a.t; });
   var wk=[], now=new Date(); for(var i=11;i>=0;i--){ var e=addD(todayStr(),-7*i), b=addD(e,-6); wk.push([b.slice(5),list.filter(function(m){ var c=(m.created_at||'').slice(0,10); return c>=b&&c<=e; }).length]); }
+  var OPN={tt:'Tunisie Telecom',oo:'Ooredoo',or:'Orange',ot:GL('Autre / fixe','أخرى / ثابت')}, opc={tt:0,oo:0,or:0,ot:0}, opNo=0; list.forEach(function(m){ var k=phKeys(m)[0]; if(!k){ opNo++; return; } var f=k.charAt(0); opc[(f==='9'||f==='4')?'tt':f==='2'?'oo':f==='5'?'or':'ot']++; });
+  var opRows=[['Tunisie Telecom',opc.tt,'#1E6FD9'],['Ooredoo',opc.oo,'#E3001B'],['Orange',opc.or,'#FF7900']].concat(opc.ot?[[OPN.ot,opc.ot,'#94A3B8']]:[]), opN=n-opNo;
   var fam={}; list.forEach(function(m){ var k=phKeys(m)[0]; if(k){ fam[k]=(fam[k]||0)+1; } });
   var fams=Object.keys(fam).length, multi=Object.keys(fam).filter(function(k){ return fam[k]>1; }).length, multiKids=Object.keys(fam).reduce(function(a,k){ return a+(fam[k]>1?fam[k]:0); },0);
   var expired=list.filter(function(m){ return d.ever[m.id]&&!d.cur[m.id]; }).length, never=list.filter(function(m){ return !d.ever[m.id]; }).length;
@@ -4381,6 +4388,7 @@ function analyticsHtml(){
    pn(GL('Élèves par établissement','التلاميذ حسب المؤسسة'),anBars(scRows.slice(0,12),{tot:n}),(scRows.length>12?GL('Les 12 premiers sur ','أول 12 من ')+scRows.length+'. ':'')+GL('Établissement non renseigné : ','دون مؤسسة مسجّلة: ')+(n-scN)+' '+GL('(sur ','(من ')+n+')')+
    pn(GL('Par niveau scolaire','حسب المرحلة الدراسية'),anDonut(tyRows.map(function(r,i){ return [r[0],r[1],AN_COL[i%AN_COL.length]]; }),scN,GL('élèves','تلميذ')))+
    pn(GL('Garçons et filles','الأولاد والبنات'),anDonut([[GL('Garçons','أولاد'),boys,'#3B82F6'],[GL('Filles','بنات'),girls,'#EC4899']],n,GL('membres','عضو')))+
+   pn(GL('Opérateurs télécom','مشغّلو الاتصالات'),anDonut(opRows,opN,GL('numéros','رقم')),GL('Selon le préfixe du numéro du parent (sinon du membre) : 9x et 4x Tunisie Telecom · 2x Ooredoo · 5x Orange. Un numéro porté vers un autre opérateur peut être mal classé. Sans numéro : ','حسب بادئة رقم الولي (وإلا رقم العضو): 9x و4x اتصالات تونس · 2x أوريدو · 5x أورنج. الرقم المنقول إلى مشغّل آخر قد يُصنّف خطأً. بلا رقم: ')+opNo)+
    pn(GL('Pyramide des âges','هرم الأعمار'),anPyr(agRows),GL('Âge de la saison (selon la règle de catégories des réglages).','عمر الموسم (حسب قاعدة الفئات في الإعدادات).'))+
    '</div>'+
    pn(GL('Par discipline et par sexe','حسب الاختصاص والجنس'),anStack(discRows),GL('Un membre dans deux disciplines est compté dans chacune.','العضو في اختصاصين يُحسب في كليهما.'))+
