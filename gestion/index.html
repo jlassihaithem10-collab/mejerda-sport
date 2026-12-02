@@ -1761,7 +1761,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.14.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.14.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2642,7 +2642,7 @@ function memberHtml(){
   var dl=docList(m);
   var dossier='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('dossier')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bDoc">'+t('editDossier')+'</button>':'')+'</div>'+
    dl.map(function(x){ var nf=(S.mfiles||[]).filter(function(f){return f.doc_type===x.d.id;}).length;
-     return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(docName(x.d))+(nf?' <span class="who">· '+nf+' '+t('files')+'</span>':'')+'</span><span class="who">'+esc(x.txt)+'</span><span class="pill'+(x.st==='ok'?'':x.st==='soon'?' s':' l')+'">'+t('dS')[x.st]+'</span></div>'; }).join('')+'</div>';
+     return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(docName(x.d))+(nf?' <span class="who">· '+nf+' '+t('files')+'</span>':'')+'</span>'+(nf?'<button class="btn sm noprint" data-fview="'+x.d.id+'">👁 '+GL('Voir','عرض')+'</button>':'')+'<span class="who">'+esc(x.txt)+'</span><span class="pill'+(x.st==='ok'?'':x.st==='soon'?' s':' l')+'">'+t('dS')[x.st]+'</span></div>'; }).join('')+'</div>';
   var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn pri sm" id="bNewSub">'+t('newSub')+'</button>':'')+'</div>'+
    (last?'<div><b>'+(plan?esc(planLabel(plan)):'—')+'</b></div><div class="who">'+last.starts_on+' → '+last.ends_on+' · '+(lbal>0&&left>=0? '<b style="color:var(--bad)">'+GL('Non payé · reste ','غير مدفوع · المتبقي ')+money(lbal)+'</b> '+(canFin()||canEditMembers()?'<button class="btn sm pri" data-encsub="'+last.id+'">'+GL('Encaisser','قبض')+'</button>':'') : (left>=0? left+' '+t('daysLeft') : t('daysAgo')+' '+(-left)))+'</div>':'<div class="who">'+t('noSub')+'</div>')+activeSubsBox()+'</div>';
   subBox+=subHistHtml(m);
@@ -2745,6 +2745,12 @@ function bindMember(){
   document.querySelectorAll('[data-rc]').forEach(function(b){ b.onclick=function(){ printReceipt(b.getAttribute('data-rc')); }; });
   if($('bEdit')) $('bEdit').onclick=function(){ S.modal='memedit'; render(); };
   if($('bDoc')) $('bDoc').onclick=function(){ S.docMsg=''; S.modal='doc'; render(); };
+  document.querySelectorAll('[data-fview]').forEach(function(b){ b.onclick=function(){
+    var dt=b.getAttribute('data-fview'), mm=S.member||(S.members||[]).filter(function(x){ return x.id===S.memberId; })[0]||{};
+    var fs=(S.mfiles||[]).filter(function(f){ return f.doc_type===dt; }).sort(function(a,c){ return String(c.created_at||'').localeCompare(String(a.created_at||'')); });
+    var d=DOCTYPES.filter(function(x){ return x.id===dt; })[0];
+    docViewer(fs.map(function(f){ return {src:f.data,title:d?docName(d):dt,sub:(f.name||'')+(f.created_at?' · '+String(f.created_at).slice(0,10):'')}; }),0,((mm.last_name||'')+' '+(mm.first_name||'')).trim()||GL('Membre','العضو'));
+  }; });
   bindMemberForm(S.memberId);
   if($('fDoc')){
     $('fDoc').onsubmit=async function(e){
@@ -6332,6 +6338,26 @@ function usersHtml(){
 /* ------------ 009: حسابات المستخدمين ورمز تفعيل الولي (من برنامج الحاسوب) ------------ */
 var SX_APP_URL='https://mejerdasport.com/app/';
 var SX_STAFF=['manager','reception','treasurer','president','coach'];
+function docViewer(items,i0,heading){
+  var i=i0||0;
+  function draw(){
+    var it=items[i], isImg=/^data:image\//.test(it.src||'');
+    var body='<div style="text-align:center">'+(isImg?'<img src="'+it.src+'" alt="" style="max-width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#fff">':'<div class="who" style="padding:30px">'+esc(GL('Aperçu indisponible pour ce type de fichier.','المعاينة غير متاحة لهذا النوع من الملفات.'))+'</div>')+'</div>'+
+      '<div class="who" style="text-align:center;margin-top:8px">'+esc(it.sub||'')+(items.length>1?' · '+(i+1)+' / '+items.length:'')+'</div>'+
+      '<div class="mf" style="justify-content:center;flex-wrap:wrap">'+(items.length>1?'<button class="btn" type="button" id="dvPrev">‹</button>':'')+'<button class="btn pri" type="button" id="dvPrint">'+esc(GL('Imprimer','طباعة'))+'</button><button class="btn" type="button" id="dvTab">'+esc(GL('Ouvrir dans un onglet','فتح في تبويب'))+'</button><button class="btn" type="button" data-close>'+esc(GL('Fermer','إغلاق'))+'</button>'+(items.length>1?'<button class="btn" type="button" id="dvNext">›</button>':'')+'</div>';
+    var ov=sxOv(heading+' — '+(it.title||''),body);
+    var go=function(d){ i=(i+d+items.length)%items.length; draw(); };
+    if($('dvPrev')) $('dvPrev').onclick=function(){ go(-1); };
+    if($('dvNext')) $('dvNext').onclick=function(){ go(1); };
+    $('dvTab').onclick=function(){ try{ window.open(URL.createObjectURL(d2blob(it.src)),'_blank'); }catch(e){ uiAlert(GL('Impossible d\'ouvrir le fichier.','تعذّر فتح الملف.')); } };
+    $('dvPrint').onclick=function(){
+      var h='<div style="background:#fff;color:#000;font-family:Arial,sans-serif;padding:14mm;min-height:270mm;box-sizing:border-box"><div style="font-size:16px;font-weight:700;margin-bottom:4px">'+esc(heading)+'</div><div style="font-size:12px;color:#444;margin-bottom:12px">'+esc((it.title||'')+(it.sub?' · '+it.sub:''))+'</div>'+(isImg?'<img src="'+it.src+'" style="max-width:100%;max-height:235mm;display:block;margin:0 auto">':'')+'</div>';
+      ov.remove(); sxPrint(h,'A4 portrait',false);
+    };
+    ov.tabIndex=-1; ov.focus&&ov.focus();
+  }
+  draw();
+}
 function sxOv(title,inner){
   var old=document.getElementById('sxov'); if(old) old.remove();
   var d=document.createElement('div'); d.innerHTML=modal(title,inner); var ov=d.firstElementChild; ov.id='sxov'; ov.style.zIndex=150;
@@ -6468,11 +6494,11 @@ function pdocsHtml(){
     var nm=((x.last_name||'')+' '+(x.first_name||'')).trim(), code=x.code!=null?'GM'+String(x.code).padStart(5,'0'):'';
     var cur=x.cur&&x.cur.ok?'<span class="pill s">'+esc(GL('Déjà valide','صالحة سابقاً'))+'</span>':'';
     return '<div class="panel" data-pdid="'+x.id+'" style="padding:12px;display:flex;flex-direction:column;gap:8px">'+
-      '<div style="height:220px;border-radius:12px;background:var(--bg2,#f1f5f9);display:flex;align-items:center;justify-content:center;overflow:hidden"><img data-pdimg="'+x.id+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain;display:none"><span class="who" data-pdload="'+x.id+'">'+esc(GL('Chargement de l\'image…','جارٍ تحميل الصورة…'))+'</span></div>'+
+      '<div style="height:220px;border-radius:12px;background:var(--bg2,#f1f5f9);display:flex;align-items:center;justify-content:center;overflow:hidden"><img data-pdimg="'+x.id+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain;display:none;cursor:zoom-in" title="'+esc(GL('Agrandir','تكبير'))+'"><span class="who" data-pdload="'+x.id+'">'+esc(GL('Chargement de l\'image…','جارٍ تحميل الصورة…'))+'</span></div>'+
       '<div><b>'+esc(nm)+'</b> <span class="who">'+esc(code)+'</span></div>'+
       '<div class="who">'+esc(pdTypeName(x.doc_type))+' · '+esc(String(x.at||'').slice(0,10))+' '+cur+'</div>'+
       '<div style="display:flex;gap:8px;margin-top:auto"><button class="btn pri sm" data-pdok="'+x.id+'" style="flex:1">'+esc(GL('Accepter','قبول'))+'</button><button class="btn sm" data-pdno="'+x.id+'" style="flex:1;color:var(--bad)">'+esc(GL('Refuser','رفض'))+'</button></div>'+
-      '<button class="btn sm" data-pdm="'+x.member_id+'">'+esc(GL('Ouvrir la fiche du membre','افتح ملف العضو'))+'</button></div>';
+      '<div style="display:flex;gap:8px"><button class="btn sm" data-pdbig="'+x.id+'" style="flex:1">🔍 '+esc(GL('Agrandir / imprimer','تكبير / طباعة'))+'</button><button class="btn sm" data-pdm="'+x.member_id+'" style="flex:1">'+esc(GL('Fiche du membre','ملف العضو'))+'</button></div></div>';
   }).join('')+'</div>';
 }
 function bindPdocs(){
@@ -6481,6 +6507,9 @@ function bindPdocs(){
     if(S.pdImg[x.id]) return show(S.pdImg[x.id]);
     sb.rpc('sx_doc_image',{uid:x.id}).then(function(r){ if(r.data){ S.pdImg[x.id]=r.data; } show(r.data||''); },function(){ show(''); });
   });
+  var bigOf=function(id){ var x=S.pdocs.filter(function(y){ return y.id===id; })[0]; if(!x||!S.pdImg[id]) return; docViewer([{src:S.pdImg[id],title:pdTypeName(x.doc_type),sub:String(x.at||'').slice(0,10)}],0,((x.last_name||'')+' '+(x.first_name||'')).trim()); };
+  document.querySelectorAll('[data-pdbig]').forEach(function(b){ b.onclick=function(){ bigOf(b.getAttribute('data-pdbig')); }; });
+  document.querySelectorAll('[data-pdimg]').forEach(function(im){ im.onclick=function(){ bigOf(im.getAttribute('data-pdimg')); }; });
   document.querySelectorAll('[data-pdm]').forEach(function(b){ b.onclick=function(){ S.memberId=b.getAttribute('data-pdm'); S.view='member'; loadView(); }; });
   var done=async function(id,ok,exp,why){
     var r=await sb.rpc('sx_doc_review',{uid:id,ok:ok,exp_d:exp||null,why:why||null});
