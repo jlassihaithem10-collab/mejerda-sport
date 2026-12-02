@@ -948,12 +948,12 @@ function upcoming(c,days){var out=[],ty=todayY(),now=new Date(),nowM=now.getHour
 function approvedReq(gid,date){return ((S.feed&&S.feed.requests)||[]).filter(function(q){return q.group_id===gid&&q.sess_date===date})[0]||null}
 function myNotice(mid,date){return ((S.feed&&S.feed.absences)||[]).filter(function(a){return a.member_id===mid&&a.date===date&&a.source==='parent'})[0]||null}
 function balance(c){var s=c&&c.subscription;if(!s)return null;var paid=(c.payments||[]).filter(function(p){return p.subscription_id===s.id&&p.status!=='cancelled'&&p.status!=='bounced'}).reduce(function(a,p){return a+Number(p.amount_millimes||0)},0);return Math.max(0,Number(s.due_millimes||0)-paid)}
-function docState(c,dt){var x=(c.docs||{})[dt[0]]||{},ok=x.ok===true||x.ok==='true',exp=x.exp||'';if(!ok)return 'missing';if(dt[3]&&exp){if(exp<todayY())return 'expired';if(exp<=addDays(todayY(),30))return 'soon'}return 'ok'}
+function docState(c,dt){var x=(c.docs||{})[dt[0]]||{},ok=x.ok===true||x.ok==='true',exp=x.exp||'';if(!ok&&dt[0]==='ph'&&((S.photo&&S.photo[c.id])||((S.prog&&S.prog[c.id])||{}).has_photo))ok=true;if(!ok){var pu=upOf(c,dt[0]);return pu&&pu.status==='pending'?'pending':'missing'}if(dt[3]&&exp){if(exp<todayY())return 'expired';if(exp<=addDays(todayY(),30))return 'soon'}return 'ok'}
 function notifs(){
   var out=[],cs=S.children||[],byId={};cs.forEach(function(c){byId[c.id]=c});
   ((S.feed&&S.feed.absences)||[]).forEach(function(a){var c=byId[a.member_id];if(!c||a.source==='parent'||a.kind!=='absent')return;out.push({id:'abs_'+a.id,c:c,date:a.date,tone:'bad',view:'pa-att',text:esc(pname(c))+' '+t('nAbsent')+' '+esc(fmtDate(a.date,DF))+'.'})});
   ((S.feed&&S.feed.requests)||[]).forEach(function(q){cs.forEach(function(c){if(!childGroups(c).some(function(g){return g.id===q.group_id}))return;out.push({id:'rq_'+q.id+'_'+c.id,c:c,date:String(q.decided_at||q.requested_at||'').slice(0,10),tone:'info',view:'pa-home',text:(q.kind==='cancel'?t('nCancel'):t('nMoved'))+' '+esc(fmtDate(q.sess_date,DF))+(q.kind==='postpone'?(L()?' → ':' ← ')+esc(fmtDate(q.new_date,DF))+' <span class="num ltr">'+esc(String(q.new_time||'').slice(0,5))+'</span>':'')+' · '+esc(pname(c))+(q.reason?'<br><span class="small muted">'+esc(q.reason)+'</span>':'')})})});
-  cs.forEach(function(c){DOCTYPES.forEach(function(dt){var st=docState(c,dt);if(st==='ok'||(st==='missing'&&!dt[3]))return;out.push({id:'doc_'+c.id+'_'+dt[0]+'_'+st,c:c,date:todayY(),tone:'accent',view:'pa-docs',text:(L()?dt[2]:dt[1])+' · '+esc(pname(c))+': '+t('ds_'+st)})});
+  cs.forEach(function(c){DOCTYPES.forEach(function(dt){var st=docState(c,dt);if(st==='ok'||st==='pending'||(st==='missing'&&!dt[3]))return;out.push({id:'doc_'+c.id+'_'+dt[0]+'_'+st,c:c,date:todayY(),tone:'accent',view:'pa-docs',text:(L()?dt[2]:dt[1])+' · '+esc(pname(c))+': '+t('ds_'+st)})});
     (c.payments||[]).forEach(function(p){if(!p.paid_on||String(p.paid_on).slice(0,10)<addDays(todayY(),-45)||!(Number(p.amount_millimes)>0))return;var bad=p.status==='cancelled'||p.status==='bounced',rc=p.doc_no?' · <span class="num ltr">'+esc(p.doc_no)+'</span>':p.receipt?' · '+t('nPayRc')+' <span class="num">'+esc(p.receipt)+'</span>':'';
       out.push({id:'pay_'+p.id+'_'+(p.status||'ok'),c:c,date:String(p.paid_on).slice(0,10),tone:bad?'bad':'ok',view:'pa-sub',text:'<b>'+t(bad?(p.status==='bounced'?'nPayBounced':'nPayCancelled'):'nPayOk')+'</b> '+money(p.amount_millimes)+' · '+esc(pname(c))+'<br><span class="small">'+t(p.method||'cash')+rc+'</span>'})});
     var b=balance(c);if(b)out.push({id:'debt_'+c.id+'_'+b,c:c,date:todayY(),tone:'warn',view:'pa-sub',text:t('subDue')+' · '+esc(pname(c))+': '+money(b)})});
@@ -1114,8 +1114,8 @@ function vPaSub(){
 }
 function vPaDocs(){
   var gd=parentGuard('pa-home');if(gd)return gd;var c=child(),h='<div class="row">'+backBtn('pa-home')+'<h1 style="flex:1">'+t('navDocs')+'</h1></div>'+childPills()+'<div class="small muted">'+t('docHint')+'</div>';
-  var pc={ok:'ok',missing:'bad',expired:'bad',soon:'warn'};
-  DOCTYPES.forEach(function(dt){var st=docState(c,dt),x=(c.docs||{})[dt[0]]||{};h+='<div class="card tight'+(st!=='ok'&&dt[3]?' hot':'')+'"><div class="between"><h3>'+(L()?dt[2]:dt[1])+'</h3><span class="pill '+pc[st]+'">'+t('ds_'+st)+'</span></div>'+(x.exp?'<div class="small muted">'+esc(fmtDate(x.exp,{day:'numeric',month:'long',year:'numeric'}))+'</div>':'')+'<div class="col" style="gap:6px;margin-top:6px">'+docUpBlock(c,dt)+'</div></div>'});
+  var pc={ok:'ok',missing:'bad',expired:'bad',soon:'warn',pending:'warn'};
+  DOCTYPES.forEach(function(dt){var st=docState(c,dt),x=(c.docs||{})[dt[0]]||{};h+='<div class="card tight'+((st==='missing'||st==='expired')&&dt[3]?' hot':'')+'"><div class="between"><h3>'+(L()?dt[2]:dt[1])+'</h3><span class="pill '+pc[st]+'">'+t('ds_'+st)+'</span></div>'+(x.exp?'<div class="small muted">'+esc(fmtDate(x.exp,{day:'numeric',month:'long',year:'numeric'}))+'</div>':'')+'<div class="col" style="gap:6px;margin-top:6px">'+docUpBlock(c,dt)+'</div></div>'});
   h+='<div class="small muted">'+t('docPriv')+'</div>';
   return wrap(h)+tabs('pa-home');
 }
@@ -1247,8 +1247,10 @@ function vPaConv(){
 }
 function docUpBlock(c,dt){
   var u=upOf(c,dt[0]),st=docState(c,dt),busy=S.upBusy===dt[0];
-  var pill=u&&u.status==='pending'?'<span class="pill warn">'+I.clock+t('docPending')+'</span>':u&&u.status==='rejected'&&st!=='ok'?'<span class="pill bad">'+t('docRejected')+'</span>':'';
-  var need=st!=='ok'||(u&&u.status==='pending');if(!need)return '';
+  var pill=u&&u.status==='rejected'&&st!=='ok'?'<span class="pill bad">'+t('docRejected')+'</span>':'';
+  if(st==='ok')return '';
+  if(st==='pending'||(u&&u.status==='pending'&&st!=='missing'))return '<div class="small muted">'+I.clock+' '+t('docSentAt')+' '+esc(fmtDate(String(u.at).slice(0,10),{day:'numeric',month:'long'}))+'</div>';
+  var need=true;
   var h='';if(u&&u.status==='rejected'&&st!=='ok'&&u.reason)h+='<div class="small" style="color:var(--bad-text)">'+esc(u.reason)+'</div>';
   if(u&&u.status==='pending')h+='<div class="small muted">'+t('docSentAt')+' '+esc(fmtDate(String(u.at).slice(0,10),{day:'numeric',month:'long'}))+'</div>';
   if(busy)return pill+h+'<div class="small muted">'+t('docSending')+'</div>';
@@ -1890,6 +1892,7 @@ async function act21(a,el,id,v){
 
 
 /* ---------- 022: لاعبون بلا مجموعة + السجل ---------- */
+Object.assign(T,{ds_pending:['قيد المراجعة','En vérification']});
 Object.assign(T,{lgDisc:['تخفيض في اشتراك','Remise sur abonnement'],lgOther:['عملية','Opération'],
  ngT:['لاعبون بلا مجموعة','Joueurs sans groupe'],ngTx:['لهم اشتراك ساري لكنهم ليسوا في أي مجموعة، فلا يظهرون في حضور المدرب. أضفهم إلى مجموعة من برنامج الحاسوب.','Abonnement en cours mais aucun groupe : absents de l’appel du coach. Ajoutez-les à un groupe depuis le programme.'],ngSee:['عرض الأسماء','Voir les noms']});
 function uniqJ(a){var o=[];a.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)});return o.join(' · ')}
