@@ -842,6 +842,19 @@ html[dir=rtl] #pa .v2 .fx{transform:scaleX(-1)}
 #pa .sxd .cl .ko2{color:#9b1c1c;font-weight:700}
 #pa .sxd .cl .two{gap:.2cm}
 .nbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;line-height:1;margin-inline-start:auto}.side .nav .nbd{margin-inline-start:auto}.shell.mini .side .nav .nbd{position:absolute;top:4px;inset-inline-end:6px}.side .nav{position:relative}
+.dfh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dfch{display:inline-block;transition:transform .35s ease}
+.dfh button[aria-expanded=true] .dfch{transform:rotate(180deg)}
+.dfc{max-height:0;opacity:0;transform:translateY(-8px);overflow:hidden;margin-top:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease,transform .35s ease,margin-top .3s ease}
+.dfc.open{max-height:520px;opacity:1;transform:none;margin-top:14px}
+.dfc.open .btn,.dfc.open label{animation:dfIn .4s both}
+.dfc.open .btn:nth-child(2),.dfc.open label:nth-child(2){animation-delay:.04s}
+.dfc.open .btn:nth-child(3),.dfc.open label:nth-child(3){animation-delay:.08s}
+.dfc.open .btn:nth-child(4),.dfc.open label:nth-child(4){animation-delay:.12s}
+.dfc.open .btn:nth-child(5),.dfc.open label:nth-child(5){animation-delay:.16s}
+.dfc.open .btn:nth-child(6){animation-delay:.2s}.dfc.open .btn:nth-child(7){animation-delay:.24s}.dfc.open .btn:nth-child(8){animation-delay:.28s}
+@keyframes dfIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dfc,.dfch{transition:none}.dfc.open .btn,.dfc.open label{animation:none}}
 </style>
 </head>
 <body>
@@ -1761,7 +1774,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.16.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.16.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -1919,11 +1932,13 @@ function dashFilterHtml(){
   var P=[['today',GL('Aujourd\'hui','اليوم')],['7d',GL('7 jours','7 أيام')],['month',GL('Ce mois','هذا الشهر')],['lastmonth',GL('Mois dernier','الشهر الماضي')],['quarter',GL('Trimestre','الثلاثي')],['season',GL('Saison','الموسم')],['year',GL('Année','السنة')],['all',GL('Tout','الكل')]];
   var inp='background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:8px 10px';
   var gl=(R.groups||[]).filter(function(g){ return !f.disc||g.discipline_id===f.disc; });
-  return '<div class="panel" style="margin-bottom:14px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+P.map(function(x){ return '<button class="btn sm'+((f.preset||'month')===x[0]?' pri':'')+'" data-dfp="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>'+
+  var dnm=(S.discs||[]).filter(function(d){ return d.id===f.disc; })[0], gnm=(R.groups||[]).filter(function(g){ return g.id===f.grp; })[0];
+  var sum=(f.preset==='all'?GL('Tout','الكل'):rg[0]===rg[1]?rg[0]:rg[0]+' → '+rg[1])+(dnm?' · '+nm(dnm):'')+(gnm?' · '+gnm.name:'');
+  return '<div class="panel" style="margin-bottom:14px"><div class="dfh"><button class="btn sm'+(f.disc||f.grp||(f.preset&&f.preset!=='month')?' pri':'')+'" id="dfToggle" aria-expanded="'+(S.dfOpen?'true':'false')+'" aria-controls="dfBody">'+di('calendar','currentColor',16)+' '+GL('Filtres','تصفية')+' <span class="dfch">▾</span></button><span class="who">'+esc(sum)+'</span></div><div class="dfc'+(S.dfOpen?' open':'')+'" id="dfBody"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+P.map(function(x){ return '<button class="btn sm'+((f.preset||'month')===x[0]?' pri':'')+'" data-dfp="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>'+
    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="who">'+GL('Du','من')+'<br><input type="date" id="dfFrom" value="'+rg[0]+'" style="'+inp+'"></label><label class="who">'+GL('Au','إلى')+'<br><input type="date" id="dfTo" value="'+rg[1]+'" style="'+inp+'"></label>'+
    '<label class="who">'+GL('Discipline','الاختصاص')+'<br><select id="dfDisc" style="'+inp+'"><option value="">'+GL('Toutes','الكل')+'</option>'+(S.discs||[]).map(function(d){ return '<option value="'+d.id+'"'+(f.disc===d.id?' selected':'')+'>'+esc(nm(d))+'</option>'; }).join('')+'</select></label>'+
    '<label class="who">'+GL('Groupe','المجموعة')+'<br><select id="dfGrp" style="'+inp+'"><option value="">'+GL('Tous','الكل')+'</option>'+gl.map(function(g){ return '<option value="'+g.id+'"'+(f.grp===g.id?' selected':'')+'>'+esc(g.name)+'</option>'; }).join('')+'</select></label>'+
-   (f.disc||f.grp||(f.preset&&f.preset!=='month')?'<button class="btn sm" id="dfReset">'+GL('Réinitialiser','إعادة ضبط')+'</button>':'')+'</div></div>';
+   (f.disc||f.grp||(f.preset&&f.preset!=='month')?'<button class="btn sm" id="dfReset">'+GL('Réinitialiser','إعادة ضبط')+'</button>':'')+'</div></div></div>';
 }
 function dfBreakdownHtml(c){
   if(!c) return '';
@@ -1981,6 +1996,7 @@ function attQuickHtml(){
 }
 function bindDash(){
   if(S.modal==='attq'){ bindAttendance(); }
+  if($('dfToggle')) $('dfToggle').onclick=function(){ S.dfOpen=!S.dfOpen; $('dfBody').classList.toggle('open',S.dfOpen); $('dfToggle').setAttribute('aria-expanded',S.dfOpen?'true':'false'); };
   document.querySelectorAll('[data-dfp]').forEach(function(b){ b.onclick=function(){ S.df=S.df||{}; S.df.preset=b.getAttribute('data-dfp'); S.df.from=S.df.to=null; render(); }; });
   var dfc=function(id,k,custom){ if($(id)) $(id).onchange=function(){ S.df=S.df||{preset:'month'}; S.df[k]=$(id).value||''; if(k==='disc') S.df.grp=''; if(custom){ S.df.preset='custom'; S.df.from=$('dfFrom').value; S.df.to=$('dfTo').value; } render(); }; };
   dfc('dfFrom','from',true); dfc('dfTo','to',true); dfc('dfDisc','disc'); dfc('dfGrp','grp');
