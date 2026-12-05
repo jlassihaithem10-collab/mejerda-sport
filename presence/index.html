@@ -1761,7 +1761,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.15.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.15.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2644,7 +2644,7 @@ function memberHtml(){
    dl.map(function(x){ var nf=(S.mfiles||[]).filter(function(f){return f.doc_type===x.d.id;}).length;
      return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(docName(x.d))+(nf?' <span class="who">· '+nf+' '+t('files')+'</span>':'')+'</span>'+(nf?'<button class="btn sm noprint" data-fview="'+x.d.id+'">👁 '+GL('Voir','عرض')+'</button>':'')+'<span class="who">'+esc(x.txt)+'</span><span class="pill'+(x.st==='ok'?'':x.st==='soon'?' s':' l')+'">'+t('dS')[x.st]+'</span></div>'; }).join('')+'</div>';
   var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn pri sm" id="bNewSub">'+t('newSub')+'</button>':'')+'</div>'+
-   (last?'<div><b>'+(plan?esc(planLabel(plan)):'—')+'</b></div><div class="who">'+last.starts_on+' → '+last.ends_on+' · '+(lbal>0&&left>=0? '<b style="color:var(--bad)">'+GL('Non payé · reste ','غير مدفوع · المتبقي ')+money(lbal)+'</b> '+(canFin()||canEditMembers()?'<button class="btn sm pri" data-encsub="'+last.id+'">'+GL('Encaisser','قبض')+'</button>':'') : (left>=0? left+' '+t('daysLeft') : t('daysAgo')+' '+(-left)))+'</div>':'<div class="who">'+t('noSub')+'</div>')+activeSubsBox()+'</div>';
+   (last?'<div><b>'+(plan?esc(planLabel(plan)):'—')+'</b></div><div class="who">'+last.starts_on+' → '+last.ends_on+' · '+(lbal>0&&left>=0? '<b style="color:var(--bad)">'+GL('Non payé · reste ','غير مدفوع · المتبقي ')+money(lbal)+'</b> '+(canFin()||canEditMembers()?'<button class="btn sm pri" data-encsub="'+last.id+'">'+GL('Encaisser','قبض')+'</button> '+(lbal>=subDue(last,plan)?'<button class="btn sm" data-cansub="'+last.id+'" style="color:var(--bad)">'+GL('Annuler l\'abonnement','إلغاء الاشتراك')+'</button>':''):'') : (left>=0? left+' '+t('daysLeft') : t('daysAgo')+' '+(-left)))+'</div>':'<div class="who">'+t('noSub')+'</div>')+activeSubsBox()+'</div>';
   subBox+=subHistHtml(m);
   var modals='';
   if(S.modal==='memedit') modals=memberFormModal(m);
@@ -2735,6 +2735,9 @@ function bindMember(){
       S.modal=''; await loadMember(); render();
       if(c.due>0&&r.data&&await uiConfirm(GL('Encaisser maintenant le nouvel abonnement ?','هل تريد قبض ثمن الاشتراك الجديد الآن؟'),{title:GL('Paiement','الدفع'),ok:GL('Oui, encaisser','نعم، اقبض'),cancel:GL('Plus tard','لاحقاً')})) await sxEncaisser(r.data.id); };
   }
+  document.querySelectorAll('[data-cansub]').forEach(function(b){ b.onclick=async function(){
+    if(!await uiConfirm(GL('L\'abonnement non payé sera annulé : le montant dû disparaît et le membre n\'apparaît plus « Non payé ». L\'historique reste visible dans le journal.','سيُلغى الاشتراك غير المدفوع: يختفي المبلغ المستحق ولا يظهر العضو «غير مدفوع». يبقى الأثر في السجل.'),{title:GL('Annuler cet abonnement ?','إلغاء هذا الاشتراك؟'),ok:GL('Oui, annuler','نعم، ألغِ'),cancel:GL('Non','لا'),danger:true})) return;
+    var e=await cancelSubDo(b.getAttribute('data-cansub')); if(e){ uiAlert(e); return; } await loadMember(); render(); }; });
   document.querySelectorAll('[data-encsub]').forEach(function(b){ b.onclick=function(){ sxEncaisser(b.getAttribute('data-encsub')); }; });
   document.querySelectorAll('[data-endsub]').forEach(function(b){ b.onclick=async function(){ var id=b.getAttribute('data-endsub'), x=(S.msubs||[]).filter(function(y){return y.id===id;})[0]; if(!x) return;
     if(!confirm(GL('Terminer cet abonnement maintenant ? (le membre ne sera plus compté dans cette discipline ; les montants dus restent inchangés)','إنهاء هذا الاشتراك الآن؟ (لن يُحسب اللاعب في هذا الاختصاص، وتبقى المبالغ المستحقة كما هي)'))) return;
@@ -3112,6 +3115,19 @@ function cxModal(){
   var no=S.cxMode==='no';
   return modal(no?GL('Refuser l\'annulation','رفض الإلغاء'):GL('Demande d\'annulation du reçu','طلب إلغاء الوصل'),'<form id="fCx" novalidate><p class="who">'+(no?GL('Indiquez le motif du refus (obligatoire).','اكتب سبب الرفض (إلزامي).'):GL('Un reçu n\'est jamais supprimé : l\'annulation exige un motif écrit et l\'approbation du président.','لا يُحذف الوصل أبداً: الإلغاء يتطلب سبباً مكتوباً وموافقة الرئيس.'))+'</p><div class="field"><label for="cxR">'+GL('Motif','السبب')+'</label><textarea id="cxR" rows="3"></textarea></div><div class="err" id="cxM" role="alert"></div><div class="mf"><button class="btn" type="button" data-close>'+t('cancel')+'</button><button class="btn pri" type="submit">'+(no?GL('Refuser','رفض'):GL('Envoyer la demande','إرسال الطلب'))+'</button></div></form>');
 }
+async function cancelSubDo(sid){
+  var sr=await sb.from('subscriptions').select('*').eq('id',sid).maybeSingle(), x=sr.data; if(!x) return 'introuvable';
+  var r=await sb.from('subscriptions').update({due_millimes:0,reg_millimes:0,ins_millimes:0,discount_millimes:0,ends_on:x.starts_on}).eq('id',sid);
+  if(!r.error) logAct('update','subscriptions',{cancelled:true},'id='+sid,{due_millimes:x.due_millimes,ends_on:x.ends_on});
+  return r.error?r.error.message:'';
+}
+async function offerCancelSub(sid){
+  var sr=await sb.from('subscriptions').select('*').eq('id',sid).maybeSingle(), x=sr.data; if(!x||x.ends_on<=x.starts_on) return;
+  var pr=await sb.from('payments').select('*').eq('subscription_id',sid), paid=(pr.data||[]).filter(function(y){ return validPay(y)&&y.direction!=='out'; }).reduce(function(a,y){ return a+Number(y.amount_millimes||0); },0);
+  if(paid>0) return;
+  if(!await uiConfirm(GL('Le paiement est annulé, mais l\'abonnement ('+x.starts_on+' → '+x.ends_on+', '+money(x.due_millimes)+') reste dû et le membre apparaît « Non payé ».\n\nAnnuler aussi l\'abonnement ? (à choisir si le membre ne vient plus ou s\'est trompé de formule)','تم إلغاء الدفع، لكن الاشتراك ('+x.starts_on+' ← '+x.ends_on+'، '+money(x.due_millimes)+') يبقى مستحقاً ويظهر العضو «غير مدفوع».\n\nهل تلغي الاشتراك أيضاً؟ (اختر نعم إذا لم يعد العضو يأتي أو أخطأت في الصيغة)'),{title:GL('Annuler aussi l\'abonnement ?','إلغاء الاشتراك أيضاً؟'),ok:GL('Oui, annuler l\'abonnement','نعم، ألغِ الاشتراك'),cancel:GL('Non, le garder impayé','لا، يبقى غير مدفوع'),danger:true})) return;
+  var e=await cancelSubDo(sid); uiToast(e?e:GL('Abonnement annulé','تم إلغاء الاشتراك'),e?'err':'ok');
+}
 async function payCtl(id,patch){
   var old=await fetchOld('payments',[['id',id]]); var r=await _rawFrom('payments').update(patch).eq('id',id);
   if(!r.error) logAct('update','payments',patch,'id='+id,pickOld(old,patch)); return r;
@@ -3197,7 +3213,10 @@ function bindPayments(){
   document.querySelectorAll('[data-aok]').forEach(function(b){ b.onclick=async function(){ var ap=(S.pays||[]).filter(function(x){ return x.id===b.getAttribute('data-aok'); })[0]; if(!await uiConfirm('',{title:GL('Valider cette dépense ?','الموافقة على هذا المصروف؟'),icon:'check',tone:'var(--ok)',html:ap?payHtmlSum(ap):'',ok:GL('Valider','موافقة')})) return; var r=await payCtl(b.getAttribute('data-aok'),{approval_state:'approved',approval_by:S.profile.full_name||S.profile.email||''}); S.payErr=r.error?r.error.message:''; uiToast(r.error?r.error.message:GL('Dépense validée','تمت الموافقة على المصروف'),r.error?'err':'ok'); await loadPayments(); render(); }; });
   document.querySelectorAll('[data-ano]').forEach(function(b){ b.onclick=async function(){ var rs=await uiPrompt(GL('Le motif sera visible par le trésorier et dans le journal.','سيظهر السبب لأمين المال وفي السجل.'),{title:GL('Refuser cette dépense','رفض هذا المصروف'),danger:true,icon:'x',input:{multi:true,min:5,label:GL('Motif du refus','سبب الرفض')},ok:GL('Refuser','رفض')}); if(rs==null) return; var r=await payCtl(b.getAttribute('data-ano'),{approval_state:'rejected',approval_by:S.profile.full_name||S.profile.email||'',approval_note:rs}); S.payErr=r.error?r.error.message:''; uiToast(r.error?r.error.message:GL('Dépense refusée','تم رفض المصروف'),r.error?'err':'info'); await loadPayments(); render(); }; });
   document.querySelectorAll('[data-cok]').forEach(function(b){ b.onclick=async function(){ if(!await uiConfirm(GL('Le reçu restera visible, marqué ANNULÉ, et sortira des totaux. Cette décision est définitive.','سيبقى الوصل ظاهراً بعلامة «ملغى» ويخرج من المجاميع. هذا القرار نهائي.'),{title:GL('Approuver l\'annulation ?','الموافقة على الإلغاء؟'),danger:true,ok:GL('Approuver l\'annulation','الموافقة على الإلغاء')})) return;
-    var r=await payCtl(b.getAttribute('data-cok'),{status:'cancelled',cancel_state:'approved',cancel_decided_by:S.profile.full_name||'',cancel_decided_at:new Date().toISOString()}); S.payErr=r.error?r.error.message:''; await loadPayments(); render(); }; });
+    var pid=b.getAttribute('data-cok'), pp=(S.pays||[]).filter(function(x){ return x.id===pid; })[0];
+    var r=await payCtl(pid,{status:'cancelled',cancel_state:'approved',cancel_decided_by:S.profile.full_name||'',cancel_decided_at:new Date().toISOString()}); S.payErr=r.error?r.error.message:'';
+    if(!r.error&&pp&&pp.subscription_id&&pp.kind==='member') await offerCancelSub(pp.subscription_id);
+    await loadPayments(); render(); }; });
   if($('fCx')) $('fCx').onsubmit=async function(e){ e.preventDefault(); var rs=$('cxR').value.trim(); if(rs.length<5){ $('cxM').textContent=GL('Motif trop court (5 caractères minimum).','السبب قصير جداً (5 أحرف على الأقل).'); return; }
     var patch=S.cxMode==='no'?{cancel_state:'rejected',cancel_reject_reason:rs,cancel_decided_by:S.profile.full_name||'',cancel_decided_at:new Date().toISOString()}:{cancel_state:'pending',cancel_reason:rs,cancel_by:S.profile.full_name||'',cancel_at:new Date().toISOString(),cancel_reject_reason:null};
     var r=await payCtl(S.cxId,patch); if(r.error){ $('cxM').textContent=r.error.message; return; } S.modal=''; await loadPayments(); render(); };
