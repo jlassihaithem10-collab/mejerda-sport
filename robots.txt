@@ -3,5 +3,6 @@ Allow: /
 Disallow: /app/
 Disallow: /gestion/
 Disallow: /presence/
+Disallow: /pub/
 
 Sitemap: https://mejerdasport.com/sitemap.xml
