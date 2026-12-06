@@ -22,8 +22,8 @@ input[type=text],input[type=email],input[type=password],input[type=date],select{
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#111214}.btn.bad{color:var(--bad)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.on{background:var(--fg);color:var(--sf)}
 .btn:disabled{opacity:.5;cursor:default}
 .muted{color:var(--mu);font-size:13.5px}.err{color:var(--bad);font-size:14px;min-height:20px}.okm{color:var(--ok);font-size:14px}
-.ad{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}
-.ad img{width:110px;border-radius:12px;display:block;background:var(--s2)}
+.sprow{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}
+.sprow img{width:110px;border-radius:12px;display:block;background:var(--s2)}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--s2)}
 .pill.on{background:rgba(30,142,85,.15);color:var(--ok)}.pill.off{color:var(--mu)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -123,7 +123,7 @@ function load(){a("/rest/v1/site_ads?select=*&order=active.desc,starts_on.desc")
 function live(x){var t=today();return x.active&&x.starts_on<=t&&(!x.ends_on||x.ends_on>=t)}
 function renderList(){if(!ADS.length){$("list").innerHTML='<div class="card muted">لا إعلانات بعد.</div>';return}
   $("list").innerHTML=ADS.map(function(x){var s=TOT[x.id]||{},lv=live(x);
-   return '<div class="card ad"><img src="'+esc(x.image_url)+'" alt=""><div><div class="row" style="justify-content:space-between"><b style="font-size:17px">'+esc(x.advertiser)+'</b><span class="pill '+(lv?'on':'off')+'">'+(lv?'يظهر الآن':(!x.active?'موقوف':(x.starts_on>today()?'لم يبدأ':'انتهى')))+'</span></div>'+
+   return '<div class="card sprow"><img src="'+esc(x.image_url)+'" alt=""><div><div class="row" style="justify-content:space-between"><b style="font-size:17px">'+esc(x.advertiser)+'</b><span class="pill '+(lv?'on':'off')+'">'+(lv?'يظهر الآن':(!x.active?'موقوف':(x.starts_on>today()?'لم يبدأ':'انتهى')))+'</span></div>'+
    '<div class="muted">'+esc(PLC[x.placement]||x.placement)+' · من '+esc(x.starts_on)+(x.ends_on?' إلى '+esc(x.ends_on):' · بلا تاريخ نهاية')+(x.image_wide?' · صورة أفقية ✓':'')+'</div>'+
    '<div class="row" style="margin:6px 0;gap:16px"><span><b>'+(s.views||0)+'</b> ظهور</span><span><b>'+(s.clicks||0)+'</b> ضغط</span><span><b>'+(s.people||0)+'</b> أشخاص</span><span class="muted">نسبة الضغط '+pct(s.clicks||0,s.views||0)+'</span></div>'+
    '<div class="row"><button class="btn sm pri" data-st="'+x.id+'">الإحصائيات</button><button class="btn sm" data-ed="'+x.id+'">تعديل</button><button class="btn sm" data-tg="'+x.id+'">'+(x.active?'إيقاف':'تشغيل')+'</button><button class="btn sm bad" data-del="'+x.id+'">حذف</button></div></div></div>'}).join("")}
@@ -144,7 +144,7 @@ function statsHtml(R,ui){var x=R.x,r=R.r,b=r.by||{},g=function(k){return b[k]||{
   '<h3 style="margin-top:14px">حسب المكان والجهاز</h3><table><thead><tr><th>المكان</th><th>ظهور</th><th>ضغط</th><th>أشخاص</th><th>نسبة الضغط</th></tr></thead><tbody>'+rows+'</tbody></table>'}
 function report(){var R=RPT;if(!R)return;
   $("report").innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h1 style="margin:0">تقرير الإعلان</h1><div class="muted">Mejerda Sport Medjez El Bab · mejerdasport.com</div></div><img src="/favicon-192.png" alt="" width="64" height="64" style="border-radius:50%"></div></div>'+
-   '<div class="card"><div class="ad" style="grid-template-columns:130px 1fr"><img src="'+esc(R.x.image_url)+'" alt="" style="width:130px"><div><h2>'+esc(R.x.advertiser)+'</h2><div class="muted">مكان الظهور: '+esc(PLC[R.x.placement]||'')+'</div><div class="muted">مدة الإعلان: '+fmt(R.x.starts_on)+(R.x.ends_on?' — '+fmt(R.x.ends_on):'')+'</div><div class="muted">فترة التقرير: '+fmt(R.d1)+' — '+fmt(R.d2)+'</div></div></div></div>'+
+   '<div class="card"><div class="sprow" style="grid-template-columns:130px 1fr"><img src="'+esc(R.x.image_url)+'" alt="" style="width:130px"><div><h2>'+esc(R.x.advertiser)+'</h2><div class="muted">مكان الظهور: '+esc(PLC[R.x.placement]||'')+'</div><div class="muted">مدة الإعلان: '+fmt(R.x.starts_on)+(R.x.ends_on?' — '+fmt(R.x.ends_on):'')+'</div><div class="muted">فترة التقرير: '+fmt(R.d1)+' — '+fmt(R.d2)+'</div></div></div></div>'+
    '<div class="card">'+statsHtml(R,false)+'</div>'+
    '<p class="muted">الأرقام محسوبة آلياً من تطبيق النادي وموقعه. «أشخاص مختلفون» = أجهزة مختلفة. لا تُجمع أي معلومة شخصية عن الزوار. تاريخ التقرير: '+fmt(today())+'.</p>';
   setTimeout(function(){window.print()},300)}
@@ -154,7 +154,7 @@ function src(k){return BLOB[k]?URL.createObjectURL(BLOB[k]):IMG[k]}
 function prev(){var p=src("p"),w=src("w");$("pImg").hidden=!p;$("pNone").hidden=!!p;if(p)$("pImg").src=p;$("pCta").hidden=!$("lnk").value.trim();
   $("iP").hidden=!p;if(p)$("iP").src=p;$("tP").textContent=p?"تغيير":"اختيار صورة";$("iW").hidden=!w;if(w)$("iW").src=w;$("tW").textContent=w?"تغيير":"اختيار صورة";$("bNoW").hidden=!w}
 function shrink(f,m){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},"image/jpeg",.85)};im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
-function upload(b){var n="ad-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+".jpg";return a("/storage/v1/object/site-media/"+n,{method:"POST",body:b,headers:{"Content-Type":"image/jpeg"}}).then(function(){return SB+"/storage/v1/object/public/site-media/"+n})}
+function upload(b){var n="sp-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+".jpg";return a("/storage/v1/object/site-media/"+n,{method:"POST",body:b,headers:{"Content-Type":"image/jpeg"}}).then(function(){return SB+"/storage/v1/object/public/site-media/"+n})}
 function okLink(v){return !v||/^(https?:\/\/|tel:)/i.test(v)}
 ["P","W"].forEach(function(K){var k=K.toLowerCase(),d=$("drop"+K),f=$("file"+K);d.onclick=function(){f.click()};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f.click()}};
   f.onchange=function(){var x=this.files[0];if(!x)return;shrink(x,k==="w"?1600:1350).then(function(b){BLOB[k]=b;prev()}).catch(function(){$("fErr").textContent="تعذّرت قراءة الصورة."});this.value=""}});
