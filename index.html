@@ -2740,9 +2740,9 @@ var RULES={"v":"2026-11","ar":{"title":"شروط التسجيل والنظام �
 /* إعلان الراعي عند فتح الموقع: مرة واحدة لكل زيارة (يُدار من /pub) */
 (function(){
   var SBU="https://zwaqrysuajepwuhuwcsl.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3YXFyeXN1YWplcHd1aHV3Y3NsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MzQ1NDIsImV4cCI6MjEwNzExMDU0Mn0.EeKXLZ01KtEjZ-i3jjRJ3w5-3006mlmVJM56BrCaDSs";
-  try{if(sessionStorage.getItem("mj_ad"))return;var ss=JSON.parse(localStorage.getItem("mejerda-sess")||"null");if(ss&&ss.refresh_token)return}catch(e){}
+  var ED=false;try{if(sessionStorage.getItem("mj_ad")&&!/[?&]ad=1/.test(location.search))return;var ss=JSON.parse(localStorage.getItem("mejerda-sess")||"null");ED=!!(ss&&ss.refresh_token)}catch(e){}
   if(/admin/i.test(location.hash)||!K)return;
-  function rpc(fn,b){return fetch(SBU+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.ok?r.json():null})}
+  function rpc(fn,b){if(ED&&fn==="site_ad_hit")return Promise.resolve(null);return fetch(SBU+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.ok?r.json():null})}
   function vid(){var v="";try{v=localStorage.getItem("mejerda-vid")||"";if(!/^[a-z0-9]{8,16}$/.test(v)){var ch="abcdefghijklmnopqrstuvwxyz0123456789";v="";for(var i=0;i<12;i++)v+=ch.charAt(Math.floor(Math.random()*36));localStorage.setItem("mejerda-vid",v)}}catch(e){v="anon"+Math.random().toString(36).slice(2,10)}return v}
   var T={ar:["راعٍ رسمي","اكتشف العرض","إغلاق الإعلان"],fr:["Sponsor officiel","Découvrir l’offre","Fermer la publicité"],en:["Official sponsor","See the offer","Close the ad"]};
   setTimeout(function(){
