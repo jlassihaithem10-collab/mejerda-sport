@@ -324,7 +324,7 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
 .ad-x{position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(17,18,20,.75);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 [dir=ltr] .ad-x{left:auto;right:6px}
 .ad-x svg{position:absolute;inset:2px}.ad-x span{font-size:14px;font-weight:700}
-.ad-ring{stroke-dashoffset:0;animation:adRing 5s linear forwards}
+.ad-ring{stroke-dashoffset:0;animation:adRing 30s linear forwards}
 @keyframes adRing{to{stroke-dashoffset:100}}
 .ad-cta{width:100%}
 @media (prefers-reduced-motion:reduce){.ad-box,.ad-dim{animation:none}}
@@ -1989,7 +1989,7 @@ async function act24(a){
 
 /* ---------- 026: إعلان الراعي عند فتح التطبيق (للأولياء) ---------- */
 Object.assign(T,{adTag:['راعٍ رسمي · Sponsor','Sponsor officiel'],adCta:['اكتشف العرض','Découvrir l’offre'],adClose:['إغلاق الإعلان','Fermer la publicité']});
-var AD_SECS=5,adShown=false;
+var AD_SECS=30,adShown=false;
 async function adLoad(){if(adShown||S.role!=='parent')return;adShown=true;var l;try{l=await rpc('sx_ads_active')}catch(e){return}if(!l||!l.length)return;
   var i=0;try{i=(+localStorage.getItem('sx_ad_i')||0)%l.length;localStorage.setItem('sx_ad_i',String(i+1))}catch(e){}
   var ad=l[i],im=new Image();im.onload=function(){var go=function(){if(S.iosTip){setTimeout(go,800);return}S.ad=ad;S.adT=Date.now();render();rpc('sx_ad_hit',{aid:ad.id,k:'view'}).catch(function(){});clearTimeout(S.adTm);S.adTm=setTimeout(function(){if(S.ad===ad){S.ad=null;render()}},AD_SECS*1000)};go()};im.src=ad.img}
