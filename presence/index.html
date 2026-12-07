@@ -2019,7 +2019,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.19.1</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.20.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3848,10 +3848,14 @@ function subSuggest(g,absent,date){
   if(sal&&tot) return {amt:Math.round(sal/tot/1000)*1000,how:money(sal)+' ÷ '+tot+' '+GL('séances du mois','حصة في الشهر')};
   return null;
 }
+function coDmy(d){ d=String(d||''); return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4); }
+function coFrac(c,ym){ if(!c.left_on) return null; var a=ym+'-01', b=monthEnd(ym), st=(c.hired_on&&c.hired_on>a)?c.hired_on:a, e=c.left_on<b?c.left_on:b; if(st===a&&e===b) return null; var d=Number(b.slice(8,10)); return {n:Math.min(d,Math.max(0,dayDiff(e,st)+1)),d:d}; }
+function coShow(c,ym){ return c.active||(c.left_on&&(String(c.left_on).slice(0,7)>=ym||coPay(c,ym).rest>0)); }
 function coPay(c,ym){
   var ty=c.pay_type||'monthly', lines=[], secs=[], b=monthEnd(ym), base=0; buildOwners();
   var tag=ym.slice(5)+'/'+ym.slice(0,4), paid=(S.cpays||[]).filter(function(p){ return p.kind==='salary'&&p.counterparty===c.full_name&&validPay(p)&&String(p.notes||'').indexOf('debt:')!==0&&(/\d\d\/\d{4}/.test(p.notes||'')?String(p.notes).indexOf(tag)>-1:(p.paid_on>=ym+'-01'&&p.paid_on<=b)); }).reduce(function(a,p){ return a+Number(p.amount_millimes); },0);
   if(c.hired_on&&c.hired_on>b) return {type:ty,base:0,bonus:0,ded:0,ded0:0,dlist:[],note:'',due:0,paid:paid,rest:0,lines:[[GL('Pas encore embauché','لم يلتحق بعد'),'']],secs:[]};
+  if(c.left_on&&String(c.left_on).slice(0,7)<ym) return {type:ty,base:0,bonus:0,ded:0,ded0:0,dlist:[],note:'',due:0,paid:paid,rest:0,lines:[[GL('A quitté l\'association le ','غادر الجمعية بتاريخ '),coDmy(c.left_on)]],secs:[]};
   var gs=coGroups(c), useFixed=false;
   gs.forEach(function(g){
     var P=gPay(g), t0=P.type||'default', v=P.v, st=coGroupStats(g,ym), amt=0, how='';
@@ -3867,7 +3871,7 @@ function coPay(c,ym){
     else { var n=st.held||st.sched; amt=n*(v||0); how=n+' '+(st.held?GL('séances tenues','حصة منجزة'):GL('séances prévues','حصة مبرمجة'))+' × '+money(v||0); }
     base+=amt; secs.push({g:g,st:st,type:t0,amt:amt,how:how});
   });
-  if(ty==='monthly'&&(useFixed||!gs.length)){ base+=c.salary_millimes||0; lines.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت'),money(c.salary_millimes||0)]); }
+  if(ty==='monthly'&&(useFixed||!gs.length)){ var fr=coFrac(c,ym), sal1=fr?Math.round((c.salary_millimes||0)*fr.n/fr.d):(c.salary_millimes||0); base+=sal1; lines.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت')+(fr?GL(' — prorata ',' — بالتناسب ')+fr.n+'/'+fr.d+GL(' jours',' يوماً'):''),money(sal1)]); }
   secs.forEach(function(x){ if(x.type!=='fixed') lines.push([x.g.name+' — '+x.how,money(x.amt)]); });
   var sl=[], subOut=0; csubsOf(c,ym).forEach(function(x){
     var g0=(S.groups||[]).filter(function(y){ return y.id===x.group_id; })[0], lb=GL('Remplacement ','تعويض ')+String(x.sess_date).slice(8,10)+'/'+String(x.sess_date).slice(5,7)+(g0?' — '+g0.name:''), f=Number(x.fee_millimes)||0;
@@ -3876,7 +3880,7 @@ function coPay(c,ym){
   });
   var adj=coAdj(c,ym), bonus=adj.bonus||0, ded0=adj.ded||0, dl=coDedOf(c,ym,'approved'), ded=ded0+subOut+dl.reduce(function(a,x){ return a+Number(x.amount_millimes); },0), due=Math.max(0,base+bonus-ded);
   var arr=debtsList().filter(function(d){ return d.coach_id===c.id; }).reduce(function(a,d){ return a+debtRest(d); },0); if(arr>0) lines.push([GL('Arriérés antérieurs restant dus (hors ce mois)','متأخرات سابقة متبقية (خارج هذا الشهر)'),money(arr)]);
-  if(bonus) lines.push([GL('Prime','منحة'),'+ '+money(bonus)]); if(ded0) lines.push([GL('Retenue','خصم')+(adj.note?' ('+adj.note+')':''),'− '+money(ded0)]); dl.forEach(function(x){ lines.push([GL('Retenue — ','خصم — ')+dedLabel(x),'− '+money(x.amount_millimes)]); });
+  if(bonus) lines.push([GL('Prime','منحة')+(adj.note&&!ded0?' ('+adj.note+')':''),'+ '+money(bonus)]); if(ded0) lines.push([GL('Retenue','خصم')+(adj.note?' ('+adj.note+')':''),'− '+money(ded0)]); dl.forEach(function(x){ lines.push([GL('Retenue — ','خصم — ')+dedLabel(x),'− '+money(x.amount_millimes)]); });
   return {type:ty,base:base,bonus:bonus,ded:ded,ded0:ded0,dlist:dl,note:adj.note||'',due:due,paid:paid,rest:Math.max(0,due-paid),lines:lines,secs:secs,sl:sl};
 }
 function coSecHtml(x){
@@ -4080,7 +4084,7 @@ function bindSubs(){
   }; });
 }
 function coPayPanel(){
-  var ym=cpMonth(), tot=0, paid=0, car0=0, rows=S.coaches.filter(function(c){ return c.active&&!(isExtCoach(c)&&!csubsOf(c,ym).length&&coCarry(c,ym).amt<=0); }).map(function(c){
+  var ym=cpMonth(), tot=0, paid=0, car0=0, rows=S.coaches.filter(function(c){ return coShow(c,ym)&&!(isExtCoach(c)&&!csubsOf(c,ym).length&&coCarry(c,ym).amt<=0); }).map(function(c){
     var q=coPay(c,ym), cy=coCarry(c,ym); tot+=q.due; paid+=q.paid; car0+=cy.amt;
     var ex=cy.amt>0&&(S.cexp||{})[c.id], m=ex?cy.first:ym, qq=ex?coPay(c,m):q, mp=m.split('-'), ml=new Date(mp[0],mp[1]-1,1).toLocaleDateString(S.lang==='ar'?'ar-TN':'fr-FR',{month:'long',year:'numeric'}), TD='<td class="num" style="text-align:end">';
     return '<tr'+(ex?' style="background:var(--inp)"':'')+'><td><b data-copen="'+c.id+'" style="cursor:pointer">'+esc(c.full_name)+'</b><div class="who">'+(ex?'<b style="color:var(--bad)">'+esc(ml)+'</b>':esc(CPT()[c.pay_type||'monthly'])+' · '+esc(coModel(c)))+'</div></td>'+TD+(cy.amt>0?'<a href="#" data-cexp="'+c.id+'" style="color:var(--bad);font-weight:700;text-decoration:none">'+(ex?'↩ '+esc(ym):money(cy.amt))+'</a><div class="who">'+(ex?GL('Revenir','رجوع'):cy.list.length+' '+GL('mois','شهر'))+'</div>':'—')+'</td>'+TD+money(qq.due)+'</td>'+TD+money(qq.paid)+'</td><td class="num" style="text-align:end;font-weight:700;color:'+(qq.rest>0?'var(--bad)':'var(--ok)')+'">'+money(qq.rest)+'</td><td style="white-space:nowrap">'+(S.view==='salaries'?'<button class="btn sm" data-cslip="'+c.id+'">'+di('printer','currentColor',14)+' '+GL('Fiche de paie','كشف الأجر')+'</button> ':'')+(qq.rest>0?'<button class="btn sm pri" data-cpaym="'+c.id+'|'+m+'">'+GL('Payer','دفع')+'</button>':'<span class="pill">✓</span>')+'</td></tr>'; }).join('');
@@ -4108,7 +4112,7 @@ function coachModal(){
   var h=function(x){ return '<h4 style="margin:16px 0 8px;color:var(--acc)">'+x+'</h4>'; };
   var money3=function(k){ return c&&c[k]?(c[k]/1000).toFixed(3):''; };
   return modal(c?t('editCoach'):t('newCoach'),'<form id="fCoach" novalidate>'+h(GL('Identité','الهوية'))+'<div class="grid2">'+f('cName',t('name'),'text',v('full_name'))+f('cCin','CIN','text',v('cin'))+f('cBirth',GL('Date de naissance','تاريخ الميلاد'),'date',v('birth_date'))+f('cPhone',t('phone'),'tel',v('phone'))+f('cEmail','Email','email',v('email'))+f('cAddr',GL('Adresse','العنوان'),'text',v('address'))+f('cEmerg',GL('Contact d\'urgence','رقم للطوارئ'),'tel',v('emergency'))+'</div>'+
-    h(GL('Poste','العمل'))+'<div class="grid2">'+f('cHired',GL('Date d\'embauche','تاريخ الالتحاق'),'date',v('hired_on'))+sel('cContr',GL('Contrat','نوع العقد'),CONTR(),v('contract')||'cdi')+f('cDipl',GL('Diplômes / qualifications','الشهادات والمؤهلات'),'text',v('diplomas'))+f('cCnss',GL('N° CNSS','رقم الضمان الاجتماعي'),'text',v('cnss'))+'</div>'+
+    h(GL('Poste','العمل'))+'<div class="grid2">'+f('cHired',GL('Date d\'embauche','تاريخ الالتحاق'),'date',v('hired_on'))+f('cLeft',GL('Date de départ','تاريخ المغادرة'),'date',v('left_on'))+sel('cContr',GL('Contrat','نوع العقد'),CONTR(),v('contract')||'cdi')+f('cDipl',GL('Diplômes / qualifications','الشهادات والمؤهلات'),'text',v('diplomas'))+f('cCnss',GL('N° CNSS','رقم الضمان الاجتماعي'),'text',v('cnss'))+'</div>'+
     '<div class="field" style="margin-top:12px"><label>'+t('discsTaught')+'</label><div style="display:flex;gap:16px;flex-wrap:wrap">'+dchk+'</div></div>'+
     h(GL('Rémunération','الأجر'))+'<div class="grid2">'+sel('cPT',GL('Mode de rémunération','طريقة الأجر'),CPT(),pt)+
     '<div id="xSal" '+(pt==='monthly'?'':'hidden')+'>'+f('cSal',t('salaryM')+' ('+t('tnd')+')','number',money3('salary_millimes'))+'</div>'+
@@ -4139,7 +4143,7 @@ function bindCoachForm(){
     e.preventDefault(); var name=$('cName').value.trim(); if(!name){ $('cMsg2').textContent=t('required'); return; }
     var ds=[]; document.querySelectorAll('[data-cdisc]').forEach(function(x){ if(x.checked) ds.push(x.getAttribute('data-cdisc')); });
     var ms=function(id){ return Math.round(parseFloat($(id).value||'0')*1000)||0; }, tx=function(id){ return $(id).value.trim()||null; };
-    var row={full_name:name,phone:tx('cPhone'),cin:tx('cCin'),birth_date:$('cBirth').value||null,email:tx('cEmail'),address:tx('cAddr'),emergency:tx('cEmerg'),hired_on:$('cHired').value||null,contract:$('cContr').value,diplomas:tx('cDipl'),cnss:tx('cCnss'),
+    var row={full_name:name,phone:tx('cPhone'),cin:tx('cCin'),birth_date:$('cBirth').value||null,email:tx('cEmail'),address:tx('cAddr'),emergency:tx('cEmerg'),hired_on:$('cHired').value||null,left_on:($('cLeft')&&$('cLeft').value)||null,contract:$('cContr').value,diplomas:tx('cDipl'),cnss:tx('cCnss'),
       pay_type:$('cPT').value,salary_millimes:ms('cSal'),pay_percent:parseFloat($('cPct').value||'0')||0,session_rate_millimes:ms('cSes'),bank_name:tx('cBank'),rib:tx('cRib'),notes:tx('cNotes'),disciplines:ds};
     var r;
     if(S.cedit){ row.active=$('cActive').checked; var oc=coachOf(S.cedit); if(oc&&oc.active&&!row.active&&!await uiConfirm(GL('Il n\'apparaîtra plus dans les groupes ni dans la rémunération du mois. Son historique est conservé et vous pourrez le réactiver.','لن يظهر في المجموعات ولا في أجور الشهر. يبقى تاريخه محفوظاً ويمكن إعادة تفعيله.'),{title:GL('Désactiver ce coach ?','إيقاف هذا المدرب؟'),danger:true,ok:GL('Désactiver','إيقاف')})) return; r=await sb.from('coaches').update(row).eq('id',S.cedit); }
@@ -4166,7 +4170,7 @@ function coachHtml0(){
    '<div style="flex:1;min-width:200px"><h2 style="font-size:20px">'+esc(c.full_name)+'</h2><div class="who">ID <b dir="ltr">'+coCode(c)+'</b>'+(c.contract?' · '+esc(CONTR()[c.contract]||''):'')+'</div><div style="margin-top:6px">'+ds+(c.active?'':' <span class="pill l">'+t('inactive')+'</span>')+'</div></div>'+
    '<button class="btn sm" id="bCFiche">'+GL('Imprimer la fiche','طباعة البطاقة')+'</button> <button class="btn sm" id="bCEdit">'+t('edit')+'</button></div>';
   var info='<div class="panel" style="margin-top:14px"><div class="grid2">'+infoRow('ID',coCode(c))+infoRow('CIN',c.cin)+infoRow(t('phone'),c.phone)+infoRow('Email',c.email)+infoRow(GL('Date de naissance','تاريخ الميلاد'),c.birth_date?c.birth_date+(ag!=null?' ('+ag+' '+t('years')+')':''):'')+infoRow(GL('Adresse','العنوان'),c.address)+infoRow(GL('Contact d\'urgence','رقم للطوارئ'),c.emergency)+
-   infoRow(GL('Date d\'embauche','تاريخ الالتحاق'),c.hired_on?c.hired_on+(sen!=null?' ('+(sen>=12?Math.floor(sen/12)+' '+GL('an(s)','سنة')+' ':'')+(sen%12)+' '+GL('mois','شهر')+')':''):'')+infoRow(GL('Diplômes','الشهادات'),c.diplomas)+infoRow(GL('N° CNSS','الضمان الاجتماعي'),c.cnss)+
+   infoRow(GL('Date d\'embauche','تاريخ الالتحاق'),c.hired_on?c.hired_on+(sen!=null?' ('+(sen>=12?Math.floor(sen/12)+' '+GL('an(s)','سنة')+' ':'')+(sen%12)+' '+GL('mois','شهر')+')':''):'')+(c.left_on?infoRow(GL('Date de départ','تاريخ المغادرة'),coDmy(c.left_on)):'')+infoRow(GL('Diplômes','الشهادات'),c.diplomas)+infoRow(GL('N° CNSS','الضمان الاجتماعي'),c.cnss)+
    infoRow(GL('Banque','البنك'),c.bank_name)+(c.rib?'<div><div class="who">RIB / IBAN</div><b dir="ltr">'+esc(c.rib)+'</b> <button class="btn sm" id="bCRib">'+GL('Copier','نسخ')+'</button></div>':'')+infoRow(t('notes'),c.notes)+'</div></div>';
   var pay='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+GL('Rémunération','الأجر')+' · '+esc(CPT()[c.pay_type||'monthly'])+' ('+esc(coModel(c))+')</h3><input type="month" id="cpMonth" value="'+ym+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"></div>'+
    q.secs.map(coSecHtml).join('')+(q.type==='monthly'&&(q.secs.some(function(x){return x.type==='fixed';})||!q.secs.length)?'<div style="display:flex;justify-content:space-between;padding:8px 2px;margin-top:6px"><span>'+GL('Salaire mensuel fixe','الأجر الشهري الثابت')+'</span><b class="num">'+money(c.salary_millimes||0)+'</b></div>':'')+
