@@ -2019,7 +2019,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.20.3</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.21.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -4099,11 +4099,17 @@ function coachesHtml(){
   var rows=S.coaches.filter(function(c){ return c.active||S.cShowIn; }).sort(function(x,y){ return (y.active?1:0)-(x.active?1:0)||(x.code||9999)-(y.code||9999); }).map(function(c){
     var ds=(c.disciplines||[]).map(function(id){ var d=discOf(id); return d?nm(d):''; }).filter(Boolean).join(', ');
     var ng=coGroups(c).length;
-    return '<tr><td class="num"><b>'+coCode(c)+'</b></td><td><b data-copen="'+c.id+'" style="cursor:pointer">'+esc(c.full_name)+'</b>'+(c.active?'':' <span class="pill l">'+t('inactive')+'</span>')+'</td><td class="num" dir="ltr">'+esc(c.phone||'—')+'</td><td>'+esc(ds||'—')+'</td><td class="num">'+ng+'</td><td>'+esc(CPT()[c.pay_type||'monthly'])+'<div class="who">'+esc(coModel(c))+'</div></td>'+
+    return '<tr><td class="num"><b>'+coCode(c)+'</b></td><td><div style="display:flex;align-items:center;gap:10px">'+coAv(c,36)+'<div><b data-copen="'+c.id+'" style="cursor:pointer">'+esc(c.full_name)+'</b>'+(c.active?'':' <span class="pill l">'+t('inactive')+'</span>')+'</div></div></td><td class="num" dir="ltr">'+esc(c.phone||'—')+'</td><td>'+esc(ds||'—')+'</td><td class="num">'+ng+'</td><td>'+esc(CPT()[c.pay_type||'monthly'])+'<div class="who">'+esc(coModel(c))+'</div></td>'+
       '<td style="white-space:nowrap"><button class="btn sm" data-copen="'+c.id+'">'+GL('Fiche','البطاقة')+'</button> <button class="btn sm" data-cedit="'+c.id+'">'+t('edit')+'</button></td></tr>';
   }).join('');
   return (S.gErr?'<div class="err">'+esc(S.gErr)+'</div>':'')+'<div class="panel"><div class="bar"><div style="flex:1">'+(nIn?'<label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" class="who"><input type="checkbox" id="cShowIn"'+(S.cShowIn?' checked':'')+'> '+GL('Afficher les inactifs','إظهار الموقوفين')+' ('+nIn+')</label>':'')+'</div><button class="btn pri" id="bCoach">'+t('newCoach')+'</button></div>'+
    '<div class="tw"><table><thead><tr><th>ID</th><th>'+t('name')+'</th><th>'+t('phone')+'</th><th>'+t('discsTaught')+'</th><th>'+t('groups')+'</th><th>'+GL('Rémunération','طريقة الأجر')+'</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="empty">'+t('noCoach')+'</td></tr>')+'</tbody></table></div></div>'+coPayPanel()+coachModal();
+}
+function coAv(c,sz){ var n=String(c.full_name||'?').trim().split(/\s+/); return avatarHtml({photo:c.photo,first_name:n[0]||'?',last_name:n[1]||''},sz); }
+function cPhotoBlock(c){
+  S.cphoto=c?(c.photo||''):'';
+  return '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img id="cPrev" alt="" '+(S.cphoto?'src="'+esc(S.cphoto)+'"':'')+' style="width:72px;height:72px;border-radius:18px;object-fit:cover;background:var(--inp);border:1px solid var(--line);'+(S.cphoto?'':'visibility:hidden')+'">'+
+   '<div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm" for="cPhoto" style="cursor:pointer">'+t('photo')+'</label><input type="file" id="cPhoto" accept="image/*" hidden><button type="button" class="btn sm" id="cCam">'+GL('📷 Prendre une photo','📷 التقاط صورة بالكاميرا')+'</button><input type="file" id="cCamIn" accept="image/*" capture="user" hidden><button type="button" class="link" id="cPhotoDel">'+t('removePhoto')+'</button></div></div>';
 }
 function coachModal(){
   if(S.modal!=='cform') return '';
@@ -4112,7 +4118,7 @@ function coachModal(){
   var sel=function(id,lab,opts,val){ return '<div class="field"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+Object.keys(opts).map(function(k){ return '<option value="'+k+'"'+(val===k?' selected':'')+'>'+esc(opts[k])+'</option>'; }).join('')+'</select></div>'; };
   var h=function(x){ return '<h4 style="margin:16px 0 8px;color:var(--acc)">'+x+'</h4>'; };
   var money3=function(k){ return c&&c[k]?(c[k]/1000).toFixed(3):''; };
-  return modal(c?t('editCoach'):t('newCoach'),'<form id="fCoach" novalidate>'+h(GL('Identité','الهوية'))+'<div class="grid2">'+f('cName',t('name'),'text',v('full_name'))+f('cCin','CIN','text',v('cin'))+f('cBirth',GL('Date de naissance','تاريخ الميلاد'),'date',v('birth_date'))+f('cPhone',t('phone'),'tel',v('phone'))+f('cEmail','Email','email',v('email'))+f('cAddr',GL('Adresse','العنوان'),'text',v('address'))+f('cEmerg',GL('Contact d\'urgence','رقم للطوارئ'),'tel',v('emergency'))+'</div>'+
+  return modal(c?t('editCoach'):t('newCoach'),'<form id="fCoach" novalidate>'+h(GL('Identité','الهوية'))+cPhotoBlock(c)+'<div class="grid2">'+f('cName',t('name'),'text',v('full_name'))+f('cCin','CIN','text',v('cin'))+f('cBirth',GL('Date de naissance','تاريخ الميلاد'),'date',v('birth_date'))+f('cPhone',t('phone'),'tel',v('phone'))+f('cEmail','Email','email',v('email'))+f('cAddr',GL('Adresse','العنوان'),'text',v('address'))+f('cEmerg',GL('Contact d\'urgence','رقم للطوارئ'),'tel',v('emergency'))+'</div>'+
     h(GL('Poste','العمل'))+'<div class="grid2">'+f('cHired',GL('Date d\'embauche','تاريخ الالتحاق'),'date',v('hired_on'))+f('cLeft',GL('Date de départ','تاريخ المغادرة'),'date',v('left_on'))+sel('cContr',GL('Contrat','نوع العقد'),CONTR(),v('contract')||'cdi')+f('cDipl',GL('Diplômes / qualifications','الشهادات والمؤهلات'),'text',v('diplomas'))+f('cCnss',GL('N° CNSS','رقم الضمان الاجتماعي'),'text',v('cnss'))+'</div>'+
     '<div class="field" style="margin-top:12px"><label>'+t('discsTaught')+'</label><div style="display:flex;gap:16px;flex-wrap:wrap">'+dchk+'</div></div>'+
     h(GL('Rémunération','الأجر'))+'<div class="grid2">'+sel('cPT',GL('Mode de rémunération','طريقة الأجر'),CPT(),pt)+
@@ -4139,13 +4145,18 @@ function bindCoaches(){
 }
 function bindCoachForm(){
   if(!$('fCoach')) return;
+  var setCP=async function(fl){ try{ S.cphoto=await shrinkImg(fl,360,.8); var pv=$('cPrev'); pv.src=S.cphoto; pv.style.visibility='visible'; }catch(e){ $('cMsg2').textContent=t('badImg'); } };
+  $('cPhoto').onchange=function(){ if(this.files[0]) setCP(this.files[0]); };
+  $('cCamIn').onchange=function(){ if(this.files[0]) setCP(this.files[0]); };
+  $('cCam').onclick=function(){ camShot(setCP,function(){ $('cCamIn').click(); }); };
+  $('cPhotoDel').onclick=function(){ S.cphoto=''; var pv=$('cPrev'); pv.removeAttribute('src'); pv.style.visibility='hidden'; };
   $('cPT').onchange=function(){ var v=$('cPT').value; $('xSal').hidden=v!=='monthly'; $('xPct').hidden=v!=='percent'; $('xSes').hidden=v!=='session'; };
   $('fCoach').onsubmit=async function(e){
     e.preventDefault(); var name=$('cName').value.trim(); if(!name){ $('cMsg2').textContent=t('required'); return; }
     var ds=[]; document.querySelectorAll('[data-cdisc]').forEach(function(x){ if(x.checked) ds.push(x.getAttribute('data-cdisc')); });
     var ms=function(id){ return Math.round(parseFloat($(id).value||'0')*1000)||0; }, tx=function(id){ return $(id).value.trim()||null; };
     var row={full_name:name,phone:tx('cPhone'),cin:tx('cCin'),birth_date:$('cBirth').value||null,email:tx('cEmail'),address:tx('cAddr'),emergency:tx('cEmerg'),hired_on:$('cHired').value||null,left_on:($('cLeft')&&$('cLeft').value)||null,contract:$('cContr').value,diplomas:tx('cDipl'),cnss:tx('cCnss'),
-      pay_type:$('cPT').value,salary_millimes:ms('cSal'),pay_percent:parseFloat($('cPct').value||'0')||0,session_rate_millimes:ms('cSes'),bank_name:tx('cBank'),rib:tx('cRib'),notes:tx('cNotes'),disciplines:ds};
+      pay_type:$('cPT').value,salary_millimes:ms('cSal'),pay_percent:parseFloat($('cPct').value||'0')||0,session_rate_millimes:ms('cSes'),bank_name:tx('cBank'),rib:tx('cRib'),notes:tx('cNotes'),disciplines:ds,photo:S.cphoto||null};
     var r;
     if(S.cedit){ row.active=$('cActive').checked; var oc=coachOf(S.cedit); if(oc&&oc.active&&!row.active&&!await uiConfirm(GL('Il n\'apparaîtra plus dans les groupes ni dans la rémunération du mois. Son historique est conservé et vous pourrez le réactiver.','لن يظهر في المجموعات ولا في أجور الشهر. يبقى تاريخه محفوظاً ويمكن إعادة تفعيله.'),{title:GL('Désactiver ce coach ?','إيقاف هذا المدرب؟'),danger:true,ok:GL('Désactiver','إيقاف')})) return; r=await sb.from('coaches').update(row).eq('id',S.cedit); }
     else {
@@ -4167,7 +4178,7 @@ function coachHtml0(){
   var mids={}; gs.forEach(function(g){ (S.gm||[]).forEach(function(x){ if(x.group_id===g.id) mids[x.member_id]=1; }); });
   var ag=c.birth_date?ageNow(c.birth_date):null, sen=c.hired_on?Math.floor(dayDiff(todayStr(),c.hired_on)/30.44):null;
   var head='<div class="panel" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="bCBack">'+t('back')+'</button>'+
-   '<div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800">'+esc(ini)+'</div>'+
+   (c.photo?'<img src="'+esc(c.photo)+'" alt="" style="width:72px;height:72px;border-radius:20px;object-fit:cover">':'<div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800">'+esc(ini)+'</div>')+
    '<div style="flex:1;min-width:200px"><h2 style="font-size:20px">'+esc(c.full_name)+'</h2><div class="who">ID <b dir="ltr">'+coCode(c)+'</b>'+(c.contract?' · '+esc(CONTR()[c.contract]||''):'')+'</div><div style="margin-top:6px">'+ds+(c.active?'':' <span class="pill l">'+t('inactive')+'</span>')+'</div></div>'+
    '<button class="btn sm" id="bCFiche">'+GL('Imprimer la fiche','طباعة البطاقة')+'</button> <button class="btn sm" id="bCEdit">'+t('edit')+'</button></div>';
   var info='<div class="panel" style="margin-top:14px"><div class="grid2">'+infoRow('ID',coCode(c))+infoRow('CIN',c.cin)+infoRow(t('phone'),c.phone)+infoRow('Email',c.email)+infoRow(GL('Date de naissance','تاريخ الميلاد'),c.birth_date?c.birth_date+(ag!=null?' ('+ag+' '+t('years')+')':''):'')+infoRow(GL('Adresse','العنوان'),c.address)+infoRow(GL('Contact d\'urgence','رقم للطوارئ'),c.emergency)+
