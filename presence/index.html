@@ -2019,7 +2019,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.20.2</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.20.3</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3848,6 +3848,7 @@ function subSuggest(g,absent,date){
   if(sal&&tot) return {amt:Math.round(sal/tot/1000)*1000,how:money(sal)+' ÷ '+tot+' '+GL('séances du mois','حصة في الشهر')};
   return null;
 }
+function coFixedSal(c,ym){ var sal=c.salary_millimes||0, fr=coFrac(c,ym); return {sal:sal,fr:fr,amt:fr?Math.ceil(sal*fr.n/fr.d/1000)*1000:sal}; }
 function coDmy(d){ d=String(d||''); return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4); }
 function coFrac(c,ym){ if(!c.left_on) return null; var a=ym+'-01', b=monthEnd(ym), st=(c.hired_on&&c.hired_on>a)?c.hired_on:a, e=c.left_on<b?c.left_on:b; if(st===a&&e===b) return null; var d=Number(b.slice(8,10)); return {n:Math.min(d,Math.max(0,dayDiff(e,st)+1)),d:d}; }
 function coShow(c,ym){ return c.active||(c.left_on&&(String(c.left_on).slice(0,7)>=ym||coPay(c,ym).rest>0)); }
@@ -3871,7 +3872,7 @@ function coPay(c,ym){
     else { var n=st.held||st.sched; amt=n*(v||0); how=n+' '+(st.held?GL('séances tenues','حصة منجزة'):GL('séances prévues','حصة مبرمجة'))+' × '+money(v||0); }
     base+=amt; secs.push({g:g,st:st,type:t0,amt:amt,how:how});
   });
-  if(ty==='monthly'&&(useFixed||!gs.length)){ var fr=coFrac(c,ym), sal1=fr?Math.ceil((c.salary_millimes||0)*fr.n/fr.d/1000)*1000:(c.salary_millimes||0); base+=sal1; lines.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت')+(fr?' ('+money(c.salary_millimes||0)+GL(') — prorata ',') — بالتناسب ')+fr.n+'/'+fr.d+GL(' jours, arrondi au dinar',' يوماً، مقرَّب إلى دينار'):''),money(sal1)]); }
+  if(ty==='monthly'&&(useFixed||!gs.length)){ var fx=coFixedSal(c,ym), fr=fx.fr, sal1=fx.amt; base+=sal1; lines.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت')+(fr?' ('+money(c.salary_millimes||0)+GL(') — prorata ',') — بالتناسب ')+fr.n+'/'+fr.d+GL(' jours, arrondi au dinar',' يوماً، مقرَّب إلى دينار'):''),money(sal1)]); }
   secs.forEach(function(x){ if(x.type!=='fixed') lines.push([x.g.name+' — '+x.how,money(x.amt)]); });
   var sl=[], subOut=0; csubsOf(c,ym).forEach(function(x){
     var g0=(S.groups||[]).filter(function(y){ return y.id===x.group_id; })[0], lb=GL('Remplacement ','تعويض ')+String(x.sess_date).slice(8,10)+'/'+String(x.sess_date).slice(5,7)+(g0?' — '+g0.name:''), f=Number(x.fee_millimes)||0;
@@ -5940,7 +5941,7 @@ async function printPayslip(c,ym){
   var ribM=c.rib?String(c.rib).replace(/\s/g,'').replace(/^(.{4})(.*)(.{2})$/,function(_,a,b,z){ return a+' '+b.slice(0,8).replace(/(.{4})/g,'$1 ')+'••• '+z; }):'—';
   var rows='';
   var fixedG=q.secs.filter(function(x){ return x.type==='fixed'; }).map(function(x){ return x.g.name; });
-  if(q.type==='monthly'&&(fixedG.length||!q.secs.length)) rows+='<tr><td><b>Salaire mensuel fixe</b>'+(fixedG.length?'<div class="sm">'+sxE(fixedG.join(' · '))+'</div>':'')+'</td><td>Forfait</td><td class="n">'+sxM(c.salary_millimes||0)+'</td></tr>';
+  if(q.type==='monthly'&&(fixedG.length||!q.secs.length)) rows+='<tr><td><b>Salaire mensuel fixe</b>'+(fixedG.length?'<div class="sm">'+sxE(fixedG.join(' · '))+'</div>':'')+'</td><td>'+(coFixedSal(c,ym).fr?'Prorata '+coFixedSal(c,ym).fr.n+'/'+coFixedSal(c,ym).fr.d+' jours de '+sxM(c.salary_millimes||0)+' DT, arrondi au dinar':'Forfait')+'</td><td class="n">'+sxM(coFixedSal(c,ym).amt)+'</td></tr>';
   q.secs.forEach(function(x){ if(x.type==='fixed') return; rows+='<tr><td><b>'+sxE(x.g.name)+'</b><div class="sm">'+x.st.n+' membres · '+sxE(D(x.g.discipline_id))+'</div></td><td>'+sxE(x.how)+'</td><td class="n">'+sxM(x.amt)+'</td></tr>'; });
   if(q.bonus) rows+='<tr><td>Prime'+(q.note?' — '+sxE(q.note):'')+'</td><td>Prime</td><td class="n">'+sxM(q.bonus)+'</td></tr>';
   if(q.ded) rows+='<tr class="neg"><td>Retenue / avance'+(q.note?' — '+sxE(q.note):'')+'</td><td>Retenue</td><td class="n">− '+sxM(q.ded)+'</td></tr>';
@@ -5951,7 +5952,7 @@ async function printPayslip(c,ym){
    '<div class="blk"><h3><span>IDENTITÉ DU COACH</span>'+sxAr('هوية المدرب')+'</h3><div class="g2">'+
    '<div><i>Nom et prénom</i><b>'+sxE(c.full_name)+'</b></div><div><i>Identifiant</i><b>'+sxE(coCode(c))+'</b></div>'+
    '<div><i>CIN</i><b>'+sxE(c.cin||'—')+'</b></div><div><i>N° CNSS</i><b>'+sxE(c.cnss||'—')+'</b></div>'+
-   '<div><i>Contrat · embauche</i><b>'+sxE((CONTR()[c.contract]||'—')+(c.hired_on?' · '+sxD(c.hired_on):''))+'</b></div><div><i>Disciplines</i><b>'+sxE(discs.join(' · ')||'—')+'</b></div>'+
+   '<div><i>Contrat · embauche</i><b>'+sxE((CONTR()[c.contract]||'—')+(c.hired_on?' · '+sxD(c.hired_on):'')+(c.left_on?' → '+sxD(c.left_on):''))+'</b></div><div><i>Disciplines</i><b>'+sxE(discs.join(' · ')||'—')+'</b></div>'+
    '<div><i>Banque</i><b>'+sxE(c.bank_name||'—')+'</b></div><div><i>RIB</i><b>'+sxE(ribM)+'</b></div></div></div>'+
    '<div class="blk"><h3><span>RÉMUNÉRATION</span>'+sxAr('تفاصيل الأجر')+'</h3><table class="t"><tr><th>Rubrique</th><th>Base</th><th class="n">Montant</th></tr>'+rows+'<tr class="tot"><td>Total</td><td></td><td class="n">'+sxM(q.due)+' DT</td></tr></table></div>'+
    (act?'<div class="blk"><h3><span>ACTIVITÉ DU MOIS PAR GROUPE</span>'+sxAr('النشاط حسب المجموعة')+'</h3><table class="t"><tr><th>Groupe</th><th class="n">Inscrits</th><th class="n">Ont payé</th><th class="n">Séances</th><th class="n">Présence</th></tr>'+act+'</table></div>':'')+
