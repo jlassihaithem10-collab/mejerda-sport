@@ -2019,7 +2019,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.21.1</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.22.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2446,7 +2446,7 @@ function rowsHtml(q){
   var rows=list.slice(0,lim).map(function(m){
     var c=catShow(m), di=docIssues(m), ph=m.phone||m.guardian_phone, w=waPhone(ph), sel=!!S.msel[m.id];
     var del=canEditMembers()?'<button class="btn sm bad" data-del="'+m.id+'">'+(S.pendingDel===m.id?t('sure'):t('del'))+'</button>':'';
-    var acts=(ph?'<a class="mact" href="tel:'+esc(String(ph).replace(/\s/g,''))+'" title="'+GL('Appeler','اتصال')+'" aria-label="'+GL('Appeler','اتصال')+'">'+ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')+'</a>':'')+(w?'<a class="mact" target="_blank" rel="noopener" href="https://wa.me/'+w+'" title="WhatsApp" aria-label="WhatsApp">'+ic('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>')+'</a>':'')+(canEditMembers()?'<button type="button" class="mact" data-card1="'+m.id+'" title="'+GL('Imprimer le badge','طباعة البادج')+'" aria-label="'+GL('Imprimer le badge','طباعة البادج')+'">'+ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.6 1.7-2.3 2.5-2.3s1.9.7 2.5 2.3M14 10h4M14 13h3"/>')+'</button>':'')+del;
+    var acts=(ph?'<a class="mact" href="tel:'+esc(String(ph).replace(/\s/g,''))+'" title="'+GL('Appeler','اتصال')+'" aria-label="'+GL('Appeler','اتصال')+'">'+ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')+'</a>':'')+(w?'<a class="mact" target="_blank" rel="noopener" href="https://wa.me/'+w+'" title="WhatsApp" aria-label="WhatsApp">'+ic('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>')+'</a>':'')+((canEditMembers()||canFin())?'<button type="button" class="mact" data-rnp="'+m.id+'" title="'+GL('Renouveler et encaisser','تجديد وقبض')+'" aria-label="'+GL('Renouveler et encaisser','تجديد وقبض')+'">'+ic('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')+'</button>':'')+(canEditMembers()?'<button type="button" class="mact" data-card1="'+m.id+'" title="'+GL('Imprimer le badge','طباعة البادج')+'" aria-label="'+GL('Imprimer le badge','طباعة البادج')+'">'+ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.6 1.7-2.3 2.5-2.3s1.9.7 2.5 2.3M14 10h4M14 13h3"/>')+'</button>':'')+del;
     return '<tr'+(sel?' class="msr"':'')+'><td class="mck"><input type="checkbox" data-sel="'+m.id+'"'+(sel?' checked':'')+' aria-label="'+GL('Sélectionner','تحديد')+'"></td>'+
       '<td><div style="display:flex;align-items:center;gap:10px"><span style="position:relative;display:inline-flex;flex:none">'+avatarHtml(m,36)+payDot(m)+'</span>'+'<div><button class="link" data-open="'+m.id+'" data-hov="'+m.id+'"><b>'+esc(m.last_name)+' '+esc(m.first_name)+'</b></button>'+medBadge(m)+'<div class="who">'+codeStr(m)+'</div>'+sibBadge(m)+coachBadge(m)+'</div></div></td>'+
       '<td>'+(c?esc(catLabel(c)):'—')+'</td>'+
@@ -2586,6 +2586,74 @@ function bindRenew(){
     S.renDone=ok; S.modal=''; S.rnSel=null; await loadView();
   };
 }
+
+/* ===== v1.22 : تجديد وقبض — فردي أو للإخوة معاً ===== */
+async function rnpLoad(){ await loadCatalog(); S.lhAll=(await sb.from('level_history').select('*')).data||[]; S.allSubs=liveSubs((await sb.from('subscriptions').select('*')).data); S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[]; }
+async function rnpPays(ids){ var rs=await Promise.all(ids.map(function(i){ return sb.from('payments').select('*').eq('member_id',i); })); return rs.reduce(function(a,r){ return a.concat(r.data||[]); },[]); }
+function rnpRows(mids){ var sv={w:S.rnW,d:S.rnD,ms:S.msubs}, rows=[]; S.rnW=3650; S.rnD=''; try{ rows=renewRows().filter(function(r){ return mids.indexOf(r.m.id)>-1; }); }finally{ S.rnW=sv.w; S.rnD=sv.d; S.msubs=sv.ms; } return rows; }
+function rnpItems(){
+  var P=S.rnp, out=[];
+  P.rows.forEach(function(r){
+    var pl=planOf(r.u.plan_id), paid=(P.pays||[]).filter(function(x){ return validPay(x)&&x.subscription_id===r.u.id&&x.direction!=='out'; }).reduce(function(t,x){ return t+Number(x.amount_millimes||0); },0), bal=Math.max(0,subDue(r.u,pl)-paid);
+    out.push(bal>0?{key:r.id,m:r.m,r:r,kind:'old',u:r.u,due:bal,from:r.u.starts_on,to:r.u.ends_on,lab:planLabel(pl||r.plan)}:{key:r.id,m:r.m,r:r,kind:'new',due:r.due,from:r.start,to:r.end,lab:planLabel(r.plan)});
+  });
+  return out;
+}
+function rnpVisible(){ var P=S.rnp, all=rnpItems(); return P.mode==='all'?all:all.filter(function(i){ return i.m.id===P.mid; }); }
+function rnpPicked(){ var P=S.rnp; return rnpVisible().filter(function(i){ return P.sel[i.key]!==false; }); }
+function rnpTotal(){ var P=S.rnp; return rnpPicked().reduce(function(a,i){ var v=Math.round(parseFloat(P.amt[i.key]!=null?P.amt[i.key]:i.due/1000)*1000); return a+(v>0?v:0); },0); }
+function rnpHtml(){
+  var P=S.rnp, m=(S.gmembers||[]).filter(function(x){ return x.id===P.mid; })[0], vis=rnpVisible(), sibs=P.ids.length>1;
+  var ss='style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:8px 10px"';
+  var mode=sibs?'<div class="panel" style="margin-bottom:10px"><b>'+GL('Frères / sœurs (même numéro de téléphone)','الإخوة (نفس رقم الهاتف)')+'</b><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="rnpMode" value="one"'+(P.mode==='one'?' checked':'')+'> '+GL('Paiement individuel (seulement '+esc(m?m.first_name:'')+')','دفع منفرد (فقط '+esc(m?m.first_name:'')+')')+'</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="rnpMode" value="all"'+(P.mode==='all'?' checked':'')+'> '+GL('Paiement pour tous les frères et sœurs','دفع للجميع (كل الإخوة)')+'</label></div></div>':'';
+  var rows=vis.length?'<div class="tw" style="max-height:44vh;overflow:auto"><table><thead><tr><th></th><th>'+GL('Membre','العضو')+'</th><th>'+GL('Sport · formule','الرياضة · الصيغة')+'</th><th>'+GL('Période','الفترة')+'</th><th>'+GL('Dû','المستحق')+'</th><th>'+GL('Encaissé (DT)','المقبوض (د)')+'</th></tr></thead><tbody>'+vis.map(function(i,ix){
+    var v=P.amt[i.key]!=null?P.amt[i.key]:String(i.due/1000);
+    return '<tr><td><input type="checkbox" data-rpk="'+ix+'"'+(P.sel[i.key]!==false?' checked':'')+'></td><td><b>'+esc(i.m.last_name+' '+i.m.first_name)+'</b>'+(i.kind==='old'?'<div class="who" style="color:var(--bad)">'+GL('Abonnement déjà créé, non payé','اشتراك أُنشئ مسبقاً وغير مدفوع')+'</div>':'<div class="who">'+GL('Fin actuelle','نهاية الحالي')+' '+esc(i.r.u.ends_on)+'</div>')+'</td><td>'+esc(i.lab)+'</td><td class="num">'+esc(i.from)+' → '+esc(i.to)+'</td><td class="num"><b>'+money(i.due)+'</b>'+(i.kind==='new'&&i.r.dm?'<div class="who">'+esc(i.r.why||GL('remise','تخفيض'))+' −'+money(i.r.dm)+'</div>':'')+(i.kind==='new'&&i.r.ins?'<div class="who">'+GL('assurance','تأمين')+' +'+money(i.r.ins)+'</div>':'')+'</td><td><input type="number" step="0.001" min="0" dir="ltr" data-rpa="'+ix+'" value="'+esc(v)+'" '+ss+' style="width:110px"></td></tr>'; }).join('')+'</tbody></table></div>':'<div class="empty">'+GL('Aucun abonnement à renouveler pour ce membre.','لا يوجد اشتراك لتجديده لهذا العضو.')+'</div>';
+  var meth='<select id="rnpMeth" '+ss+'><option value="cash"'+(P.method==='cash'?' selected':'')+'>'+((t('m')||{}).cash||'Espèces')+'</option><option value="transfer"'+(P.method==='transfer'?' selected':'')+'>'+((t('m')||{}).transfer||'Virement')+'</option></select>';
+  return '<div class="modal" role="dialog" aria-modal="true" style="max-width:900px"><div class="mh"><h3>'+GL('Renouveler et encaisser','تجديد وقبض')+(m?' · '+esc(m.first_name+' '+m.last_name):'')+'</h3><button class="x" type="button" id="rnpX" aria-label="Fermer">×</button></div>'+
+    '<p class="who" style="margin-bottom:10px">'+GL('Le nouvel abonnement est créé avec la même formule, puis le paiement est enregistré. Pour un chèque, utilisez la page Paiements.','يُنشأ الاشتراك الجديد بنفس الصيغة ثم تُسجَّل الدفعة. للشيك استعمل صفحة المدفوعات.')+'</p>'+mode+rows+
+    '<div class="bar" style="gap:10px;flex-wrap:wrap;margin-top:12px"><label class="who">'+GL('Mode de paiement','طريقة الدفع')+' '+meth+'</label><span style="flex:1"></span><span class="who">'+GL('Total encaissé : ','المجموع المقبوض: ')+'<b id="rnpTot">'+money(rnpTotal())+'</b></span></div>'+
+    '<div class="err" id="rnpMsg" role="alert">'+esc(P.msg||'')+'</div><div class="mf"><button class="btn" type="button" id="rnpCancel">'+GL('Fermer','إغلاق')+'</button><button class="btn" type="button" id="rnpNo"'+(rnpPicked().length&&!P.busy?'':' disabled')+'>'+GL('Renouveler sans encaisser','تجديد دون قبض')+'</button><button class="btn pri" type="button" id="rnpGo"'+(rnpPicked().length&&!P.busy?'':' disabled')+'>'+GL('Renouveler et encaisser','تجديد وقبض')+'</button></div></div>';
+}
+function rnpPaint(){
+  var ov=document.getElementById('rnpOv'); if(!ov) return; ov.innerHTML=rnpHtml();
+  var P=S.rnp, vis=rnpVisible(), close=function(){ var o=document.getElementById('rnpOv'); if(o) o.remove(); S.rnp=null; };
+  ov.onmousedown=function(e){ if(e.target===ov) close(); };
+  document.getElementById('rnpX').onclick=close; document.getElementById('rnpCancel').onclick=close;
+  ov.querySelectorAll('input[name=rnpMode]').forEach(function(r){ r.onchange=function(){ P.mode=r.value; rnpPaint(); }; });
+  ov.querySelectorAll('[data-rpk]').forEach(function(c){ c.onchange=function(){ P.sel[vis[Number(c.getAttribute('data-rpk'))].key]=c.checked; rnpPaint(); }; });
+  ov.querySelectorAll('[data-rpa]').forEach(function(c){ c.oninput=function(){ P.amt[vis[Number(c.getAttribute('data-rpa'))].key]=c.value; document.getElementById('rnpTot').textContent=money(rnpTotal()); }; });
+  document.getElementById('rnpMeth').onchange=function(){ P.method=this.value; };
+  document.getElementById('rnpGo').onclick=function(){ rnpGo(true); };
+  document.getElementById('rnpNo').onclick=function(){ rnpGo(false); };
+}
+async function rnpOpen(mid){
+  if(S._rnpBusy) return; S._rnpBusy=true;
+  try{
+    await rnpLoad();
+    var m=(S.gmembers||[]).filter(function(x){ return x.id===mid; })[0]; if(!m){ uiToast(GL('Membre introuvable.','العضو غير موجود.')); return; }
+    var ids=[m.id].concat(sibsOf(m).map(function(x){ return x.id; }));
+    var pays=await rnpPays(ids);
+    S.rnp={mid:m.id,ids:ids,rows:rnpRows(ids),pays:pays,mode:'one',sel:{},amt:{},method:'cash',msg:'',busy:false};
+    var old=document.getElementById('rnpOv'); if(old) old.remove();
+    var ov=document.createElement('div'); ov.className='ov'; ov.id='rnpOv'; document.body.appendChild(ov); rnpPaint();
+  } finally { S._rnpBusy=false; }
+}
+async function rnpGo(pay){
+  var P=S.rnp; if(!P||P.busy) return; var items=rnpPicked(); if(!items.length) return;
+  if(pay){ for(var k=0;k<items.length;k++){ var a=Math.round(parseFloat(P.amt[items[k].key]!=null?P.amt[items[k].key]:items[k].due/1000)*1000); if(a>items[k].due&&!await uiConfirm(GL('Le montant dépasse le dû pour '+items[k].m.first_name+' ('+money(items[k].due)+'). Continuer ?','المبلغ أكبر من المستحق لـ '+items[k].m.first_name+' ('+money(items[k].due)+'). متابعة؟'))) return; } }
+  P.busy=true; P.msg=''; rnpPaint(); var rec=[], ok=0, err='';
+  for(var i=0;i<items.length;i++){ var it=items[i], sid;
+    if(it.kind==='new'){ var r=it.r, q=await sb.from('subscriptions').insert({member_id:r.m.id,plan_id:r.plan.id,starts_on:r.start,ends_on:r.end,due_millimes:r.due,discount_millimes:r.dm,reg_millimes:0,ins_millimes:r.ins}).select().single(); if(q.error||!q.data){ err=(q.error&&q.error.message)||'?'; break; } sid=q.data.id; } else sid=it.u.id;
+    if(pay){ var amt=Math.round(parseFloat(P.amt[it.key]!=null?P.amt[it.key]:it.due/1000)*1000); if(amt>0){ var py=await sb.from('payments').insert({kind:'member',direction:'in',member_id:it.m.id,subscription_id:sid,amount_millimes:amt,method:P.method||'cash',status:'received',paid_on:todayStr()}).select().single(); if(py.error||!py.data){ err=GL('Abonnement créé mais paiement refusé : ','أُنشئ الاشتراك لكن الدفعة رُفضت: ')+((py.error&&py.error.message)||'?'); break; } rec.push(py.data.id); } }
+    ok++; }
+  if(err){ P.busy=false; P.msg=GL('Arrêté après '+ok+' opération(s) : ','توقّف بعد '+ok+' عملية: ')+err; try{ await rnpLoad(); P.rows=rnpRows(P.ids); P.pays=await rnpPays(P.ids); }catch(e){} rnpPaint(); return; }
+  var ov=document.getElementById('rnpOv'); if(ov) ov.remove(); S.rnp=null;
+  try{ if(S.view==='member'){ await loadMember(); } else { await loadView(); } }catch(e){ console.error(e); } render();
+  uiToast('✓ '+ok+' '+GL('abonnement(s) traité(s)','اشتراك تمت معالجته')+(rec.length?' · '+rec.length+' '+GL('paiement(s)','دفعة'):''));
+  if(rec.length&&await uiConfirm(GL('Voulez-vous imprimer le reçu de paiement ?','هل تريد طباعة وصل الدفع؟'),{title:GL('Reçu de paiement','وصل الدفع'),icon:'printer',ok:GL('Oui, imprimer','نعم، اطبع'),cancel:GL('Non','لا')})){ for(var j=0;j<rec.length;j++){ await printReceipt(rec[j]); } }
+}
+document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('[data-rnp]'); if(b){ e.preventDefault(); rnpOpen(b.getAttribute('data-rnp')); } });
 function membersHtml(){
   var imd=S.impDone; S.impDone=null; var rnd=S.renDone; S.renDone=null;
   var form=S.showForm?memberFormModal(null):(S.modal==='adv'?advModal():(S.modal==='imp'?impModal():(S.modal==='renew'?renewModal():(S.modal==='socall'?socAllModal():''))));
@@ -2594,7 +2662,7 @@ function membersHtml(){
    memTilesHtml()+'<div class="panel"><div class="bar"><input type="search" id="qMem" placeholder="'+t('search')+'" aria-label="'+t('search')+'">'+
    famDiscSel()+'<select id="fCoach" aria-label="'+GL('Coach','المدرب')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Avec / sans coach','مع / بدون مدرب')+'</option><option value="yes"'+(S.fCoach==='yes'?' selected':'')+'>'+GL('Avec coach','مع مدرب')+'</option><option value="no"'+(S.fCoach==='no'?' selected':'')+'>'+GL('Sans coach','بدون مدرب')+'</option></select><select id="fMed" aria-label="'+GL('Santé','الصحة')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Santé : tous','الصحة: الكل')+'</option><option value="yes"'+(S.fMed==='yes'?' selected':'')+'>⚕️ '+GL('Note médicale','لديه ملاحظة طبية')+'</option></select><select id="fCat" aria-label="'+t('cat')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+copt+'</select>'+
    '<button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
-   '<details class="mtools" id="mTools"><summary class="btn">⋯ '+GL('Outils','أدوات')+'</summary><div class="mtp"><button class="btn" id="bMemXls">Excel</button>'+(canEditMembers()?'<button class="btn" id="bImp">'+di('upload','currentColor',16)+' '+GL('Importer','استيراد')+'</button><button class="btn" id="bCards">'+di('idcard','currentColor',16)+' '+GL('Cartes (badges)','البطاقات (البادج)')+'</button>':'')+(socRole()?'<button class="btn" id="bSocAll">'+GL('Aides sociales','المساعدات الاجتماعية')+'</button>':'')+'</div></details>'+(canEditMembers()?'<button class="btn" id="bRenew" title="'+GL('Renouveler les abonnements du mois suivant','تجديد اشتراكات الشهر الموالي')+'">↻ '+GL('Renouveler','تجديد')+'</button><button class="btn pri" id="bAdd">'+t('add')+'</button>':'')+'</div>'+
+   '<details class="mtools" id="mTools"><summary class="btn">⋯ '+GL('Outils','أدوات')+'</summary><div class="mtp"><button class="btn" id="bMemXls">Excel</button>'+(canEditMembers()?'<button class="btn" id="bImp">'+di('upload','currentColor',16)+' '+GL('Importer','استيراد')+'</button><button class="btn" id="bCards">'+di('idcard','currentColor',16)+' '+GL('Cartes (badges)','البطاقات (البادج)')+'</button>':'')+(socRole()?'<button class="btn" id="bSocAll">'+GL('Aides sociales','المساعدات الاجتماعية')+'</button>':'')+'</div></details>'+(canEditMembers()?'<button class="btn pri" id="bAdd">'+t('add')+'</button>':'')+'</div>'+
    '<div id="mBulk" class="mbulk" hidden></div><div class="who" id="mCount" style="margin:-4px 0 8px"></div>'+
    '<div id="cfBar">'+cfBarInner()+'</div><div class="tw"><table><thead id="thMem">'+headInner()+'</thead><tbody id="tbMem">'+rowsHtml('')+'</tbody></table></div></div>';
 }
@@ -2971,7 +3039,7 @@ function memberHtml(){
   var dossier='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('dossier')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bDoc">'+t('editDossier')+'</button>':'')+'</div>'+
    dl.map(function(x){ var nf=(S.mfiles||[]).filter(function(f){return f.doc_type===x.d.id;}).length;
      return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(docName(x.d))+(nf?' <span class="who">· '+nf+' '+t('files')+'</span>':'')+'</span>'+(nf?'<button class="btn sm noprint" data-fview="'+x.d.id+'">👁 '+GL('Voir','عرض')+'</button>':'')+'<span class="who">'+esc(x.txt)+'</span><span class="pill'+(x.st==='ok'?'':x.st==='soon'?' s':' l')+'">'+t('dS')[x.st]+'</span></div>'; }).join('')+'</div>';
-  var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn pri sm" id="bNewSub">'+t('newSub')+'</button>':'')+'</div>'+
+  var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn sm" id="bNewSub">'+t('newSub')+'</button>':'')+((canEditMembers()||canFin())?'<button class="btn pri sm" data-rnp="'+m.id+'" style="margin-inline-start:6px">↻ '+GL('Renouveler et encaisser','تجديد وقبض')+'</button>':'')+'</div>'+
    (last?'<div><b>'+(plan?esc(planLabel(plan)):'—')+'</b></div><div class="who">'+last.starts_on+' → '+last.ends_on+' · '+(lbal>0&&left>=0? '<b style="color:var(--bad)">'+GL('Non payé · reste ','غير مدفوع · المتبقي ')+money(lbal)+'</b> '+(canFin()||canEditMembers()?'<button class="btn sm pri" data-encsub="'+last.id+'">'+GL('Encaisser','قبض')+'</button> '+(lbal>=subDue(last,plan)?'<button class="btn sm" data-cansub="'+last.id+'" style="color:var(--bad)">'+GL('Annuler l\'abonnement','إلغاء الاشتراك')+'</button>':''):'') : (left>=0? left+' '+t('daysLeft') : t('daysAgo')+' '+(-left)))+'</div>':'<div class="who">'+t('noSub')+'</div>')+activeSubsBox()+'</div>';
   subBox+=subHistHtml(m);
   var modals='';
