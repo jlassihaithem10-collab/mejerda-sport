@@ -540,6 +540,13 @@ function vActivate(){
 function vNoRole(){return wrap('<div class="card empty" style="margin-top:40px"><span>'+(S.role&&S.role!=='parent'&&S.role!=='coach'?t('staffPC'):t('noRole'))+'</span></div>'+(S.role?'':'<button class="btn ghost" data-a="go" data-v="activate">'+t('activate')+'</button>')+'<button class="btn danger" data-a="logout">'+t('logout')+'</button>')}
 function idToEmail(x){x=String(x||'').trim();if(x.indexOf('@')>=0)return x.toLowerCase();var g=x.replace(/\s/g,'').match(/^(?:gm)?0*(\d{1,7})$/i);if(g&&!(x.replace(/\D/g,'').length===8&&!/^gm/i.test(x)))return 'gm'+Number(g[1])+'@'+PARENT_DOMAIN;var d=digits8(x);return d.length===8?d+'@'+PARENT_DOMAIN:x}
 
+/* ---------- استعمال التطبيق (عدد الفتحات والمدة) ---------- */
+var USG={sid:null,tm:null};
+function usgDev(){var u=navigator.userAgent||'',k=/iPhone|iPad|iPod/i.test(u)?'ios':/Android/i.test(u)?'android':'web',pw=false;try{pw=matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(e){}return (pw?'pwa-':'')+k}
+async function usgPing(){if(!S.me||document.hidden||!isOnline())return;try{var r=await sb.rpc('sx_app_ping',{sid:USG.sid,pg:S.view||'',dev:usgDev()});if(!r.error&&r.data)USG.sid=r.data}catch(e){}}
+function usgStart(){usgStop();USG.sid=null;usgPing();USG.tm=setInterval(usgPing,30000)}
+function usgStop(){if(USG.tm){clearInterval(USG.tm);USG.tm=null}USG.sid=null}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&USG.tm)usgPing()});
 async function afterLogin(){
   S.err='';
   try{S.me=await rpc('sx_coach_me');}catch(e){S.me=null;var cc=coachCache();if(isNet(e)&&cc)S.me=cc.me}
@@ -552,6 +559,7 @@ async function afterLogin(){
   else if(S.role==='reception'){S.view='o-docs';await loadDocPend()}
   else if(S.role){S.view='account'}
   else S.view='norole';
+  if(S.me&&S.role)usgStart();else usgStop();
   render();flush();
 }
 
@@ -2122,7 +2130,7 @@ root.addEventListener('click',async function(e){
   else if(a==='cancelNotice'){try{await rpc('sx_parent_cancel_notice',{mid:S.childId,d:v});S.feed=await rpc('sx_parent_feed')}catch(err){toast(errMsg(err))}}
   else if(a==='notif'){var r=readIds();if(r.indexOf(id)<0){r.push(id);store('sxm-read',r)}S.childId=el.getAttribute('data-c')||S.childId;if(v!=='pa-notifs'){S.view=v;window.scrollTo(0,0)}}
   else if(a==='readAll'){var r4=readIds();notifs().forEach(function(n){if(r4.indexOf(n.id)<0)r4.push(n.id)});store('sxm-read',r4)}
-  else if(a==='logout'){await sb.auth.signOut();S={view:'login',me:null,role:null,groups:[],toast:'',busy:false,err:'',draft:null,modal:null,req:null,formErr:'',coachTab:'day',grp:null,hist:null,childId:null,children:null,feed:null,catt:{},pending:null,rejecting:null,code:null,od:null,dec:null,files:null,pm:null,rcv:null,chqDir:'in',bd:null,hd:null,bop:null,news:null,nf:null,cm:null,delNews:null,cachedAt:null,prog:{},photo:{},pym:null,todayInfo:{},weekReq:[]}}
+  else if(a==='logout'){usgStop();await sb.auth.signOut();S={view:'login',me:null,role:null,groups:[],toast:'',busy:false,err:'',draft:null,modal:null,req:null,formErr:'',coachTab:'day',grp:null,hist:null,childId:null,children:null,feed:null,catt:{},pending:null,rejecting:null,code:null,od:null,dec:null,files:null,pm:null,rcv:null,chqDir:'in',bd:null,hd:null,bop:null,news:null,nf:null,cm:null,delNews:null,cachedAt:null,prog:{},photo:{},pym:null,todayInfo:{},weekReq:[]}}
   render();
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.modal){S.modal=null;render()}});

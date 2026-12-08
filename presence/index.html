@@ -99,6 +99,14 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .top h1{font-size:24px;font-weight:800}
 .top .sp{flex:1}
 .who{font-size:12px;color:var(--mut)}
+/* ===== v1.29 : استعمال التطبيق ===== */
+.uch{display:flex;align-items:flex-end;gap:3px;height:110px;padding:4px 0}
+.ub{flex:1;height:100%;display:flex;align-items:flex-end;min-width:2px}
+.ub i{display:block;width:100%;background:linear-gradient(180deg,var(--acc),#6c63ff);border-radius:4px 4px 1px 1px;opacity:.9}
+.ub:hover i{opacity:1;filter:brightness(1.1)}
+.upl{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.upl.ok{color:#0f7a3a;background:#e6f7ec;border-color:#bfe6cc}.upl.wn{color:#a35a00;background:#fff3e0;border-color:#f3d9ad}
+.upl.ko{color:#a11d1d;background:#fdeaea;border-color:#f1c2c2}.upl.id{color:#555b7a;background:#eef0f7}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .akp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-height:104px}
@@ -1310,7 +1318,7 @@ fr:{
  catsT:'Catégories d\'âge', cmYear:'Âge de la saison (année de naissance)', cmExact:'Âge exact (aujourd\'hui)', cmode:'Calcul de l\'âge', smonth:'Début de saison (mois)', amin:'Âge min', amax:'Âge max', addRow:'+ Ajouter une catégorie', resetDef:'Valeurs par défaut',
  catErr1:'Chaque catégorie doit avoir un nom et un âge min ≤ âge max.', catErr2:'Deux catégories se chevauchent.',
  attendance:'Présences', noAtt:'Aucun membre abonné à cette discipline pour cette date.',
- training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents', analytics:'Analyses', pdocs:'Photos et documents', cstats:'Statistiques coachs',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
+ training:'Entraînement', progress:'Niveaux', achievements:'Palmarès', parents:'Parents', analytics:'Analyses', usage:'Usage de l\'appli', pdocs:'Photos et documents', cstats:'Statistiques coachs',  comms:'Communication', admin:'Administration', messages:'Messages', planning:'Planning', journal:'Journal d\'activité', reports:'Rapports', settings:'Réglages', back:'← Retour', sub:'Abonnement', noSub:'Aucun abonnement', newSub:'Nouvel abonnement', plan:'Formule', starts:'Début', ends:'Fin',
  payNow:'Enregistrer le paiement maintenant', amount:'Montant (TND)', method:'Mode', m:{cash:'Espèces',cheque:'Chèque',transfer:'Virement'},
  chq:'N° du chèque', bank:'Banque', due:'Date d\'encaissement', ref:'Référence du virement', ps:{received:'Reçu',pending:'En attente',cashed:'Encaissé',bounced:'Impayé',cancelled:'Annulé'},
  sS:{active:'En cours',soon:'Bientôt fini',expired:'Expiré',none:'Sans abonnement',unpaid:'Non payé'}, daysLeft:'jours restants', daysAgo:'expiré depuis (jours)',
@@ -1350,7 +1358,7 @@ ar:{
  catsT:'الفئات العمرية', cmYear:'عمر الموسم (حسب سنة الميلاد)', cmExact:'العمر الفعلي (اليوم)', cmode:'طريقة حساب العمر', smonth:'بداية الموسم (الشهر)', amin:'أدنى عمر', amax:'أقصى عمر', addRow:'+ إضافة فئة', resetDef:'القيم الافتراضية',
  catErr1:'لكل فئة اسم، والعمر الأدنى أقل من أو يساوي الأقصى.', catErr2:'فئتان متداخلتان.',
  attendance:'الحضور', noAtt:'لا يوجد أعضاء مشتركون في هذه الرياضة في هذا التاريخ.',
- training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء', analytics:'التحليلات', pdocs:'صور ووثائق الأولياء', cstats:'إحصاءات المدربين',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
+ training:'التدريب', progress:'المستويات والأحزمة', achievements:'الإنجازات والميداليات', parents:'الأولياء', analytics:'التحليلات', usage:'استعمال التطبيق', pdocs:'صور ووثائق الأولياء', cstats:'إحصاءات المدربين',  comms:'التواصل والتقارير', admin:'الإدارة', messages:'الرسائل', planning:'جدول الحصص', journal:'سجل النشاط', reports:'التقارير', settings:'الإعدادات', back:'→ رجوع', sub:'الاشتراك', noSub:'لا يوجد اشتراك', newSub:'اشتراك جديد', plan:'الصيغة', starts:'البداية', ends:'النهاية',
  payNow:'تسجيل الدفعة الآن', amount:'المبلغ (د.ت)', method:'الطريقة', m:{cash:'نقدًا',cheque:'شيك',transfer:'تحويل'},
  chq:'رقم الشيك', bank:'البنك', due:'تاريخ الصرف', ref:'مرجع التحويل', ps:{received:'مقبوض',pending:'معلّق',cashed:'مصروف',bounced:'مرتجع',cancelled:'ملغى'},
  sS:{active:'ساري',soon:'ينتهي قريبًا',expired:'منتهي',none:'بلا اشتراك',unpaid:'غير مدفوع'}, daysLeft:'يوم متبقٍّ', daysAgo:'منتهٍ منذ (يوم)',
@@ -1926,6 +1934,7 @@ var IC = {
  users:'<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
  messages:'<path d="M4 5h16v11H9l-5 4z"/>',
+ usage:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M9.5 16.5v-3M12 16.5v-6M14.5 16.5v-4.5"/>',
  planning:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  journal:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -2159,7 +2168,7 @@ function pwdDialog(){
 async function logout(){ qcDrop(); S._warm=false; await sb.auth.signOut(); S.user=null; S.profile=null; S.signupMode=false; renderAuth(); }
 
 IC.training=IC.groups; IC.comms=IC.messages; IC.admin=IC.users; IC.account=IC.users; IC.security=IC.users; IC.sports='<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M5.6 5.6c3 3 3 10.8 0 12.8M18.4 5.6c-3 3-3 10.8 0 12.8"/>'; D.fr.sports='Sports'; D.ar.sports='الرياضات'; D.fr.security='Sécurité et sauvegarde'; D.ar.security='الأمان والنسخ الاحتياطي'; D.fr.account='Mon compte'; D.ar.account='حسابي';
-var NAVG=[['dash',['dash']],['members',['members','parents','analytics','pdocs']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','cstats','planning','progress','achievements']],['finance',['payments','cashcount','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
+var NAVG=[['dash',['dash']],['members',['members','parents','analytics','pdocs','usage']],['sports',['sports']],['attendance',['attendance']],['training',['groups','coaches','cstats','planning','progress','achievements']],['finance',['payments','cashcount','expenses','treasury','salaries','unpaid','fees','compta','finrep']],['comms',['messages','reports']],['cfg',['settings']],['admin',['users','security','journal','account']]];
 S.lastTab={};
 function psl(p,x){ x=x||p.status; if(p.direction==='out'){ var m=S.lang==='ar'?{received:'مدفوع',pending:'معلّق',cashed:'مسحوب',bounced:'مرفوض'}:{received:'Payé',pending:'En attente',cashed:'Débité',bounced:'Rejeté'}; if(m[x]) return m[x]; } return t('ps')[x]; }
 function viewOk(v){
@@ -2174,6 +2183,7 @@ function viewOk(v){
   if(v==='expenses'||v==='treasury'||v==='finrep'||v==='compta'||v==='fees') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='salaries') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='parents') return r!=='coach'&&!DEMO;
+  if(v==='usage') return r==='manager'||r==='president';
   if(v==='analytics') return r!=='coach';
   if(v==='cstats') return r==='manager'||r==='treasurer'||r==='president';
   if(v==='pdocs') return (r==='manager'||r==='reception')&&!DEMO;
@@ -2213,7 +2223,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.28.2</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.29.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -7624,6 +7634,79 @@ function parentsHtml(){
     '<p class="who" style="margin-bottom:0">'+esc(GL('Absent = aucune présence enregistrée depuis 14 jours (membres inscrits dans un groupe depuis plus de 14 jours). Dossier = certificat médical et assurance, et autorisation parentale pour les mineurs.','منقطع = لا حضور مسجَّل منذ 14 يوماً (للأعضاء المسجلين في مجموعة منذ أكثر من 14 يوماً). الملف = الشهادة الطبية والتأمين، وترخيص الولي للقاصرين.'))+'</p></div>';
   return h;
 }
+
+/* ===== v1.29 : استعمال التطبيق (من فتح تطبيقه وكم دام) ===== */
+async function loadUsage(){
+  S.usgErr=''; var d=S.usgD||30; S.usgD=d;
+  if(DEMO){
+    var rs=[], i, nm=['حمامي','بن علي','الجلاصي','المثلوثي','الغربي','التريكي','بوزيد','الشابي'], now=Date.now();
+    for(i=0;i<24;i++){ var st=i%6, op=st===0?0:Math.round(3+((i*7)%19)), ls=(st===0||st===1)?null:new Date(now-((i*5)%40)*864e5-((i*37)%600)*6e4).toISOString();
+      rs.push({ph:String(58000000+i*1111),raw:String(58000000+i*1111),gname:'ولي '+nm[i%8],kids:['MEMBRE '+(i+1)],activated:st!==1,opens:op,secs:op*(70+(i*13)%160),adays:Math.min(op,1+(i%9)),last_seen:ls,first_seen:ls,dev:['pwa-ios','pwa-android','web','ios'][i%4]}); }
+    var dl=[]; for(i=d-1;i>=0;i--){ var dt=new Date(now-i*864e5).toISOString().slice(0,10); dl.push({dd:dt,opens:2+((i*5)%11),users:1+((i*3)%7),secs:0}); }
+    S.usg={days:d,rows:rs,daily:dl,avg_sec:132}; return;
+  }
+  var r=await sb.rpc('sx_app_usage',{days:d});
+  if(r.error){ S.usgErr=r.error.message; S.usg={days:d,rows:[],daily:[],avg_sec:0}; return; }
+  S.usg=r.data||{days:d,rows:[],daily:[],avg_sec:0};
+}
+function usgMin(sec){ sec=Math.round(sec||0); if(sec<60) return sec+' '+GL('s','ث'); var m=Math.floor(sec/60); if(m<60) return m+' '+GL('min','د'); return Math.floor(m/60)+GL(' h ',' س ')+(m%60)+GL(' min',' د'); }
+function usgDay(iso){ var d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function usgAgo(iso){ if(!iso) return '—'; var n=dayDiff(todayStr(),usgDay(iso)); return n<=0?GL('Aujourd\'hui','اليوم'):n===1?GL('Hier','أمس'):GL('Il y a '+n+' j','منذ '+n+' يوماً'); }
+function usgStatus(r){ if(!r.activated) return 'noacc'; if(!r.last_seen) return 'never'; return dayDiff(todayStr(),usgDay(r.last_seen))>(S.usgD||30)?'idle':'ok'; }
+function usgWa(r){
+  var ph=String(r.raw||r.ph||'').replace(/\D/g,'').slice(-8); if(ph.length<8) return '';
+  var kids=(r.kids||[]).join('، '), L=['السلام عليكم، معكم '+(assoc().nameAr||assoc().name||'النادي')+'.'];
+  L.push('نذكّركم بتطبيق النادي لمتابعة '+kids+' (الحضور والدفعات والبرنامج والإعلانات):');
+  L.push(SX_APP_URL);
+  if(!r.activated) L.push('لتفعيل حسابكم اطلبوا رمز التفعيل من إدارة النادي.');
+  L.push('شكراً لكم.');
+  return 'https://wa.me/216'+ph+'?text='+encodeURIComponent(L.join('\n'));
+}
+function usageHtml(){
+  var U=S.usg; if(!U) return '<div class="panel">'+esc(GL('Chargement…','جارٍ التحميل…'))+'</div>';
+  var R=U.rows||[], n=R.length, td=todayStr(), cnt=function(f){ return R.filter(f).length; };
+  var since=function(k){ return cnt(function(r){ return r.last_seen&&dayDiff(td,usgDay(r.last_seen))<k; }); };
+  var tToday=since(1), t7=since(7), t30=since(30), never=cnt(function(r){ return usgStatus(r)==='never'; }), noacc=cnt(function(r){ return usgStatus(r)==='noacc'; });
+  var totSec=R.reduce(function(a,r){ return a+(r.secs||0); },0), totOp=R.reduce(function(a,r){ return a+(r.opens||0); },0);
+  var pct=function(a){ return n?Math.round(a/n*100)+'%':'—'; };
+  var kp=function(l,v,sub,c){ return '<div class="kpi"><small>'+esc(l)+'</small><b style="color:'+(c||'inherit')+'">'+v+'</b>'+(sub?'<div class="who" style="margin-top:4px">'+sub+'</div>':'')+'</div>'; };
+  var h=(S.usgErr?'<div class="err">'+esc(/function|sx_app_usage/i.test(S.usgErr)?GL('Mise à jour de la base requise.','يلزم تحديث قاعدة البيانات.'):S.usgErr)+'</div>':'')+
+   '<div class="bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span class="who">'+esc(GL('Période','الفترة'))+' :</span>'+[7,30,90].map(function(k){ return '<button class="btn sm'+((S.usgD||30)===k?' pri':'')+'" data-usgd="'+k+'">'+k+' '+esc(GL('jours','يوماً'))+'</button>'; }).join('')+'</div>'+
+   '<div class="cards">'+
+    kp(GL('Ouvert aujourd\'hui','فتحوا اليوم'),tToday+' / '+n,esc(pct(tToday)),'var(--ok)')+
+    kp(GL('Cette semaine (7 j)','هذا الأسبوع (7 أيام)'),t7+' / '+n,esc(pct(t7)))+
+    kp(GL('Ce mois (30 j)','هذا الشهر (30 يوماً)'),t30+' / '+n,esc(pct(t30)))+
+    kp(GL('Jamais ouvert','لم يفتحوا أبداً'),never,esc(GL('+ sans compte : ','+ دون حساب: '))+noacc,'var(--acc)')+
+    kp(GL('Durée moyenne d\'une visite','متوسط مدة الزيارة'),usgMin(U.avg_sec),esc(totOp+' '+GL('ouvertures','فتحة'))+' · '+esc(GL('total ','المجموع '))+esc(usgMin(totSec)))+
+   '</div>';
+  var dl=U.daily||[], mx=Math.max.apply(null,[1].concat(dl.map(function(x){ return Number(x.opens)||0; })));
+  var byD={}; dl.forEach(function(x){ byD[String(x.dd).slice(0,10)]=x; });
+  var bars='', i, nd=U.days||30; for(i=nd-1;i>=0;i--){ var dt=addD(td,-i), x=byD[dt]||{opens:0,users:0}, hh=Math.max(x.opens?6:2,Math.round(x.opens/mx*100));
+    bars+='<div class="ub" title="'+esc(sxD(dt)+' : '+x.opens+' '+GL('ouvertures','فتحة')+' · '+x.users+' '+GL('parents','ولي'))+'"><i style="height:'+hh+'%"></i></div>'; }
+  h+='<div class="panel"><h3 style="margin:0 0 8px;font-size:14px">'+esc(GL('Ouvertures par jour','عدد الفتحات حسب اليوم'))+'</h3><div class="uch">'+bars+'</div><div class="who" style="display:flex;justify-content:space-between;margin-top:4px"><span>'+esc(sxD(addD(td,-(nd-1))))+'</span><span>'+esc(sxD(td))+'</span></div></div>';
+  var F=[['all',GL('Tous','الكل'),n],['ok',GL('Actifs','نشطون'),cnt(function(r){ return usgStatus(r)==='ok'; })],['never',GL('Jamais ouvert','لم يفتحوا أبداً'),never],['noacc',GL('Sans compte','دون حساب'),noacc],['idle',GL('Inactifs','منقطعون'),cnt(function(r){ return usgStatus(r)==='idle'; })]];
+  var f=S.usgF||'all';
+  h+='<div class="bar" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px">'+F.map(function(x){ return '<button class="btn sm'+(f===x[0]?' pri':'')+'" data-usgf="'+x[0]+'">'+esc(x[1])+' <b>'+x[2]+'</b></button>'; }).join('')+'</div>';
+  var st={ok:[GL('Actif','نشط'),'ok'],never:[GL('Jamais ouvert','لم يفتح أبداً'),'wn'],noacc:[GL('Sans compte','دون حساب'),'ko'],idle:[GL('Inactif','منقطع'),'id']};
+  var L=R.filter(function(r){ return f==='all'||usgStatus(r)===f; }).sort(function(a,b){ return String(b.last_seen||'').localeCompare(String(a.last_seen||''))||(b.opens-a.opens); });
+  var rows=L.slice(0,300).map(function(r){
+    var k=usgStatus(r), nm0=r.gname||(GL('Parent de ','ولي ')+((r.kids||[])[0]||'')), wa=(k==='ok')?'':usgWa(r);
+    return '<tr><td><b>'+esc(nm0)+'</b><div class="who" dir="ltr">'+esc(r.raw||r.ph||'')+'</div></td>'+
+      '<td>'+esc((r.kids||[]).join(' · '))+'</td>'+
+      '<td><span class="upl '+st[k][1]+'">'+esc(st[k][0])+'</span></td>'+
+      '<td>'+(r.last_seen?'<b>'+esc(usgAgo(r.last_seen))+'</b><div class="who num">'+esc(sxD(usgDay(r.last_seen)))+'</div>':'—')+'</td>'+
+      '<td class="num">'+(r.opens||0)+'</td><td class="num">'+esc(r.secs?usgMin(r.secs):'—')+'</td><td class="num">'+(r.adays||0)+'</td>'+
+      '<td class="who">'+esc(r.dev||'—')+'</td>'+
+      '<td style="white-space:nowrap">'+(wa?'<a class="btn sm" href="'+esc(wa)+'" target="_blank" rel="noopener">'+di('chat','currentColor',14)+' '+esc(GL('Rappeler','تذكير'))+'</a>':'')+'</td></tr>';
+  }).join('');
+  h+='<div class="panel"><div class="tw"><table><thead><tr><th>'+esc(GL('Parent','الولي'))+'</th><th>'+esc(GL('Enfants','الأبناء'))+'</th><th>'+esc(GL('État','الحالة'))+'</th><th>'+esc(GL('Dernière ouverture','آخر فتح'))+'</th><th>'+esc(GL('Ouvertures','الفتحات'))+'</th><th>'+esc(GL('Durée totale','المدة الكلية'))+'</th><th>'+esc(GL('Jours actifs','أيام النشاط'))+'</th><th>'+esc(GL('Appareil','الجهاز'))+'</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" class="who">—</td></tr>')+'</tbody></table></div>'+
+   '<p class="who" style="margin-bottom:0">'+esc(GL('Un « parent » = un numéro de téléphone (frères et sœurs groupés). Le comptage a commencé avec la mise à jour de l\'appli : « Jamais ouvert » concerne l\'après-mise à jour. La durée ne compte que les moments où l\'appli est visible à l\'écran. Rien d\'autre n\'est enregistré (ni contenu, ni position).','الولي = رقم هاتف واحد (يجمع الإخوة). بدأ العدّ مع تحديث التطبيق، فمن لم يفتح «أبداً» يعني بعد التحديث. المدة تحسب فقط وقت ظهور التطبيق على الشاشة. لا يُسجَّل شيء آخر (لا محتوى ولا موقع).'))+'</p></div>';
+  return h;
+}
+function bindUsage(){
+  document.querySelectorAll('[data-usgd]').forEach(function(b){ b.onclick=async function(){ S.usgD=Number(b.getAttribute('data-usgd')); await loadUsage(); render(); }; });
+  document.querySelectorAll('[data-usgf]').forEach(function(b){ b.onclick=function(){ S.usgF=b.getAttribute('data-usgf'); render(); }; });
+}
 function bindParents(){
   document.querySelectorAll('[data-parf]').forEach(function(b){ b.onclick=function(){ S.parF=b.getAttribute('data-parf'); render(); }; });
   document.querySelectorAll('[data-paracc]').forEach(function(b){ b.onclick=async function(){ var m=(S.par.rows.filter(function(r){ return r.m.id===b.getAttribute('data-paracc'); })[0]||{}).m; await sxParentAccount(m,true); await loadParents(); render(); }; });
@@ -8308,6 +8391,7 @@ async function loadView(){ qcWarm();
   if(S.view==='cashcount') await loadCashCounts();
   if(S.view==='members'||S.view==='analytics') await loadMembers();
   if(S.view==='pdocs') await loadPdocs();
+  if(S.view==='usage') await loadUsage();
   if(S.view==='parents') await loadParents(); if(S.view==='users') await loadUsers(); if(S.view==='account') await loadAccount();
   if(S.view==='member') await loadMember();
   if(isFinV(S.view)) await loadPayments();
@@ -8554,13 +8638,13 @@ function render(){
   if(!S.profile || !S.profile.active){ renderWait(); return; }
   if(STATION&&S.view==='attendance'){ renderStation(); return; }
   var title=S.view==='member'?(S.member?S.member.first_name+' '+S.member.last_name:t('members')):(S.view==='coach'?t('coaches'):vT(S.view));
-  var inner = S.view==='dash'?dashHtml(): S.view==='cashcount'?cashCountHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='analytics'?analyticsHtml(): S.view==='pdocs'?pdocsHtml(): S.view==='cstats'?cstatsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
+  var inner = S.view==='dash'?dashHtml(): S.view==='cashcount'?cashCountHtml(): S.view==='members'?membersHtml(): S.view==='users'?usersHtml(): S.view==='parents'?parentsHtml(): S.view==='usage'?usageHtml(): S.view==='analytics'?analyticsHtml(): S.view==='pdocs'?pdocsHtml(): S.view==='cstats'?cstatsHtml(): S.view==='account'?accountHtml(): S.view==='member'?memberHtml(): S.view==='settings'?settingsHtml(): S.view==='security'?securityHtml(): S.view==='sports'?sportsHtml(): S.view==='attendance'?attendanceHtml(): S.view==='groups'?groupsHtml(): S.view==='coaches'?coachesHtml(): S.view==='coach'?coachHtml(): S.view==='reports'?reportsHtml(): S.view==='journal'?journalHtml(): S.view==='planning'?planningHtml(): S.view==='progress'?progressHtml(): S.view==='achievements'?achHtml(): S.view==='messages'?messagesHtml(): paymentsHtml();
   $('app').innerHTML=shell(title,inner);
   try{ if(S._vw!==S.view){ S._vw=S.view; var mn0=document.querySelector('.main'); if(mn0) mn0.classList.add('vin'); } }catch(e){}
   bindShell();
   if($('demoRole')) $('demoRole').onchange=async function(){ await _rawFrom('profiles').update({role:$('demoRole').value}).eq('id',S.user.id); S.view='dash'; await boot(); };
   if(S.view==='members') bindMembers(); if(S.view==='analytics') bindAnalytics();
-  if(S.view==='pdocs') bindPdocs(); if(S.view==='parents') bindParents(); if(S.view==='users') bindUsers(); if(S.view==='account') bindAccount();
+  if(S.view==='pdocs') bindPdocs(); if(S.view==='parents') bindParents(); if(S.view==='usage') bindUsage(); if(S.view==='users') bindUsers(); if(S.view==='account') bindAccount();
   if(S.view==='member') bindMember();
   if(S.view==='settings'||S.view==='security'||S.view==='sports') bindSettings();
   if(S.view==='sports'){ if($('bSportNew')) $('bSportNew').onclick=function(){ S.setSubs=S.setSubs||{}; S.setSubs.sports='plans'; S.editDisc=null; S.modal='disc'; render(); }; document.querySelectorAll('[data-sgo]').forEach(function(b){ b.onclick=function(){ S.view=b.getAttribute('data-sgo'); S.modal=''; loadView(); }; }); document.querySelectorAll('[data-ssg]').forEach(function(b){ b.onclick=function(){ S.setSubs=S.setSubs||{}; S.setSubs.sports=b.getAttribute('data-ssg'); render(); }; }); }
