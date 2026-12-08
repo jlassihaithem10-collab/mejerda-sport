@@ -344,6 +344,40 @@ tr:last-child td{border-bottom:0}
 #pa .sxd .ev b{display:block;font-size:6pt;color:#111827}
 #pa .sxd .lg2{display:flex;gap:.35cm;font-size:6.2pt;color:#374151;margin-top:.12cm;flex-wrap:wrap}
 #pa .sxd .lg2 i{display:inline-block;width:.28cm;height:.28cm;border-radius:2px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);vertical-align:-1px;margin-right:.05cm}
+/* ===== v1.28 : بيان نشاط وتسوية مستحقات ===== */
+#pa .sxd .p2{padding:.7cm .75cm .5cm}
+#pa .sxd .p2 .ttl h1{font-size:11.5pt;line-height:1.25;max-width:9.2cm}
+#pa .sxd .p2 .ttl h1 .ar{font-size:10.5pt;color:#8a6d2b;direction:ltr;text-align:left;margin-top:.05cm}
+#pa .sxd .p2 .ttl .per{background:#f4f8f5}
+#pa .sxd .cc{display:flex;gap:.3cm;align-items:center;border:1px solid #d7e4db;background:linear-gradient(135deg,#f4f8f5,#fff);border-radius:.18cm;padding:.14cm .22cm;margin-top:.1cm}
+#pa .sxd .cc .av{width:1.5cm;height:1.5cm;border-radius:.3cm;object-fit:cover;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13pt;flex:none}
+#pa .sxd .cc .nm{flex:1;min-width:0}
+#pa .sxd .cc .nm b{display:block;font-size:12pt;color:#14532d;line-height:1.15}
+#pa .sxd .cc .nm span{display:block;font-size:6.8pt;color:#6b7280;margin-top:.04cm}
+#pa .sxd .cc .nm em{font-style:normal;display:inline-block;margin-top:.06cm;background:#14532d;color:#fff;border-radius:.3cm;padding:.01cm .22cm;font-size:6.4pt;font-weight:700}
+#pa .sxd .cc .rg{text-align:right;font-size:6.2pt;color:#6b7280;line-height:1.5}
+#pa .sxd .cc .rg b{display:block;font-size:7.4pt;color:#111827}
+#pa .sxd .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:.14cm;margin-top:.16cm}
+#pa .sxd .kp>div{border:1px solid #e5e7eb;border-radius:.14cm;padding:.09cm .15cm;border-top:2.5px solid #14532d}
+#pa .sxd .kp>div:nth-child(2){border-top-color:#b8923a}
+#pa .sxd .kp>div:nth-child(3){border-top-color:#2563eb}
+#pa .sxd .kp i{font-style:normal;display:flex;justify-content:space-between;font-size:6pt;color:#6b7280}
+#pa .sxd .kp b{display:block;font-size:11.5pt;color:#111827;margin-top:.03cm;font-variant-numeric:tabular-nums}
+#pa .sxd .kp b small{font-size:6.4pt;color:#6b7280;font-weight:600}
+#pa .sxd .p2 .blk{border-color:#e3e8e5}
+#pa .sxd .p2 .blk h3{color:#14532d;border-bottom:1px solid #eadfc3;padding-bottom:.05cm;margin-bottom:.07cm}
+#pa .sxd .p2 .t td .sm{font-size:6pt;color:#6b7280}
+#pa .sxd .p2 .t tr.tot td{background:#f4f8f5}
+#pa .sxd .hero{display:flex;justify-content:space-between;align-items:center;background:#14532d;color:#fff;border-radius:.2cm;padding:.15cm .3cm;margin-top:.18cm}
+#pa .sxd .hero i{font-style:normal;font-size:7pt;letter-spacing:1px;font-weight:700;color:#d9c48a;display:block}
+#pa .sxd .hero i .ar{display:inline-block;margin:0 .25cm;font-size:7.5pt;letter-spacing:0}
+#pa .sxd .hero b{display:block;font-size:19pt;line-height:1.15;font-variant-numeric:tabular-nums}
+#pa .sxd .hero .rs{text-align:right}
+#pa .sxd .hero .rs b{font-size:12pt;color:#fff}
+#pa .sxd .hero .rs b.ko{color:#ffd1d1}
+#pa .sxd .p2 .wd{margin-top:.1cm}
+#pa .sxd .p2 .sg div{height:1.75cm;font-size:6.2pt}
+#pa .sxd .p2 .sg .rc{display:block;color:#374151;font-size:6.2pt;line-height:1.45;margin:.03cm 0}
 #pa .sxd .t.k td,#pa .sxd .t.k th{font-size:6pt;padding:.025cm .05cm}
 #pa .sxd .t tr.ex td{color:#6b7280;font-style:italic}
 #pa .sxd .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:.12cm;margin-top:.14cm}
@@ -2161,7 +2195,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.27.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.28.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3781,7 +3815,7 @@ function paymentsHtml(){
     var cqr=cq.map(function(p){ var due=p.cheque_due_on||'', late=due&&due<=td; return '<tr><td class="num"'+(late?' style="color:var(--bad);font-weight:700"':'')+'>'+esc(due||'—')+'</td><td>'+(p.direction==='in'?'↓ '+GL('À encaisser','للتحصيل'):'↑ '+GL('À débiter','للصرف'))+'</td><td><b>'+esc(payWho(p))+'</b><div class="who">'+esc(payTypeL(p))+'</div></td><td class="num">'+esc(p.cheque_number||'—')+'<div class="who">'+esc(p.cheque_bank||'')+'</div></td><td class="num" style="font-weight:700">'+money(p.amount_millimes)+'</td><td>'+(isMgr&&!dayClosedSync(p.paid_on)?'<select data-pst="'+p.id+'">'+['pending','cashed','bounced'].map(function(x){ return '<option value="'+x+'"'+(p.status===x?' selected':'')+'>'+psl(p,x)+'</option>'; }).join('')+'</select>':'<span class="pill s">'+psl(p)+'</span>')+'</td></tr>'; }).join('');
     return err+treasuryHtml()+closeHtml()+'<div class="panel"><h3 style="margin-bottom:8px">'+GL('Suivi des chèques en attente','متابعة الشيكات المعلّقة')+'</h3>'+(cq.length?'<div class="tw"><table><thead><tr><th>'+GL('Échéance','الاستحقاق')+'</th><th>'+GL('Sens','الاتجاه')+'</th><th>'+t('who')+'</th><th>'+GL('N° · banque','الرقم · البنك')+'</th><th>'+t('amount')+'</th><th>'+t('status')+'</th></tr></thead><tbody>'+cqr+'</tbody></table></div><p class="who" style="margin-top:8px">'+GL('En rouge : échéance atteinte, à déposer ou à vérifier à la banque.','بالأحمر: حلّ أجله، يُودع أو يُتابع مع البنك.')+'</p>':'<div class="empty">'+GL('Aucun chèque en attente.','لا توجد شيكات معلّقة.')+'</div>')+'</div>'+form;
   }
-  if(V==='salaries') return err+'<p class="who" style="margin:0 0 10px">'+GL('Rémunération de tous les coachs pour le mois choisi. « Payer » ouvre un bon de paiement prérempli ; la fiche de paie s\'imprime pour signature.','أجور كل المدربين للشهر المختار. «دفع» يفتح سند صرف معبّأ مسبقاً، وكشف الأجر يُطبع للإمضاء.')+'</p>'+coPayPanel()+dedPanel()+form;
+  if(V==='salaries') return err+'<p class="who" style="margin:0 0 10px">'+GL('Rémunération de tous les coachs pour le mois choisi. « Payer » ouvre un bon de paiement prérempli ; le décompte de règlement s\'imprime pour signature.','أجور كل المدربين للشهر المختار. «دفع» يفتح سند صرف معبّأ مسبقاً، وبيان التسوية يُطبع للإمضاء.')+'</p>'+coPayPanel()+dedPanel()+form;
   if(V==='unpaid') return err+reportsHtml()+form;
   if(V==='fees') return err+feesHtml();
   if(V==='compta') return err+comptaHtml()+form;
@@ -3903,7 +3937,7 @@ function ageFits(m,g){ var a=ageYM(m.birth_date); if(!a) return true; return (!g
 S.cpm=''; S.coachId=null;
 function cpMonth(){ return S.cpm||todayStr().slice(0,7); }
 function coCode(c){ return c.code?'CO'+String(c.code).padStart(3,'0'):'—'; }
-function CPT(){ return {monthly:GL('Salaire mensuel fixe','أجر شهري ثابت'),percent:GL('Pourcentage des encaissements','نسبة من المقبوضات'),session:GL('Par séance','بالحصة')}; }
+function CPT(){ return {monthly:GL('Montant mensuel convenu','مبلغ شهري متفق عليه'),percent:GL('Pourcentage des encaissements','نسبة من المقبوضات'),session:GL('Par séance','بالحصة')}; }
 function CONTR(){ return {cdi:GL('CDI (permanent)','عقد دائم'),cdd:GL('CDD (durée déterminée)','عقد محدد المدة'),vac:GL('Vacataire / prestataire','متعاقد بالحصة'),vol:GL('Bénévole','متطوع')}; }
 function coModel(c){ var t0=c.pay_type||'monthly'; if(t0==='percent') return (c.pay_percent||0)+' %'; if(t0==='session') return money(c.session_rate_millimes||0)+' / '+GL('séance','حصة'); return money(c.salary_millimes||0)+' / '+GL('mois','شهر'); }
 function monthEnd(ym){ var p=ym.split('-').map(Number); return ymd(p[0],p[1],0); }
@@ -4012,7 +4046,7 @@ function dedDlg(c0,ym){
    '<div class="field" id="dSesW"><label>'+GL('Nombre de séances','عدد الحصص')+'</label><input id="dSes" type="number" min="1" max="20" value="1" style="'+sty+'"></div></div>'+
    '<div class="field" style="margin-top:8px"><label>'+GL('Montant (DT)','المبلغ (د.ت)')+'</label><input id="dAmt" type="number" min="0" step="0.5" style="'+sty+'" dir="ltr"><div class="who" id="dHow" style="margin-top:4px"></div></div>'+
    '<div class="field" style="margin-top:8px"><label>'+GL('Motif (obligatoire)','السبب (إلزامي)')+'</label><textarea id="dWhy" rows="2" style="'+sty+'" placeholder="'+esc(GL('Ex. : absent sans prévenir, séance non assurée','مثال: غاب دون إعلام، الحصة لم تُنجز'))+'"></textarea></div>'+
-   '<p class="who" style="margin-top:8px">'+GL('La retenue ne s\'applique qu\'après l\'approbation du président. Elle apparaît sur la fiche de paie.','لا يُطبَّق الاقتطاع إلا بعد موافقة الرئيس، ويظهر في كشف الأجر.')+'</p>'+
+   '<p class="who" style="margin-top:8px">'+GL('La retenue ne s\'applique qu\'après l\'approbation du président. Elle apparaît sur le décompte de règlement.','لا يُطبَّق الاقتطاع إلا بعد موافقة الرئيس، ويظهر في بيان التسوية.')+'</p>'+
    '<div class="err" id="dErr" role="alert"></div><div class="mf"><button class="btn" type="button" id="dNo">'+t('cancel')+'</button><button class="btn pri" type="button" id="dOk">'+GL('Proposer','اقتراح')+'</button></div></div>';
   document.body.appendChild(d);
   var dirty=false, g=function(i){ return d.querySelector('#'+i); };
@@ -4053,7 +4087,7 @@ function dedPanel(){
     return '<tr><td><b>'+esc(c.full_name)+'</b><div class="who">'+esc(dedKindL(x.kind))+(x.sessions?' · '+x.sessions+' '+GL('séance(s)','حصة'):'')+'</div></td><td class="num">'+esc(x.occurred_on)+'</td><td class="num" style="text-align:end;color:var(--bad);font-weight:700">− '+money(x.amount_millimes)+'</td><td>'+esc(x.reason||'')+(x.calc_note?'<div class="who">'+esc(x.calc_note)+'</div>':'')+(x.decision_note?'<div class="who">'+GL('Décision : ','القرار: ')+esc(x.decision_note)+'</div>':'')+'</td><td>'+pill(x.status)+'<div class="who">'+esc(x.proposed_by_name||'')+(x.decided_by_name?' → '+esc(x.decided_by_name):'')+'</div></td><td style="white-space:nowrap">'+act+'</td></tr>'; }).join('');
   return '<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+GL('Retenues sur salaire du mois','اقتطاعات الأجور لهذا الشهر')+'</h3>'+(canP?'<button class="btn pri" id="bDedNew">+ '+GL('Proposer une retenue','اقتراح اقتطاع')+'</button>':'')+'</div>'+
    (rows?'<div class="tw"><table><thead><tr><th>'+GL('Coach','المدرب')+'</th><th>'+GL('Séance','الحصة')+'</th><th style="text-align:end">'+GL('Montant','المبلغ')+'</th><th>'+GL('Motif','السبب')+'</th><th>'+GL('Statut','الحالة')+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="who">'+GL('Aucune retenue ce mois-ci.','لا اقتطاعات في هذا الشهر.')+'</p>')+
-   '<p class="who" style="margin-top:8px">'+GL('Absence non justifiée : prix de la séance = salaire fixe ÷ séances programmées du mois. Seules les retenues approuvées par le président sont déduites du salaire et imprimées sur la fiche de paie.','غياب غير مبرَّر: ثمن الحصة = الأجر الثابت ÷ حصص الشهر المبرمجة. لا يُخصم من الأجر ولا يظهر في كشف الأجر إلا ما وافق عليه الرئيس.')+'</p></div>';
+   '<p class="who" style="margin-top:8px">'+GL('Absence non justifiée : prix de la séance = salaire fixe ÷ séances programmées du mois. Seules les retenues approuvées par le président sont déduites du salaire et imprimées sur le décompte de règlement.','غياب غير مبرَّر: ثمن الحصة = الأجر الثابت ÷ حصص الشهر المبرمجة. لا يُخصم من الأجر ولا يظهر في بيان التسوية إلا ما وافق عليه الرئيس.')+'</p></div>';
 }
 function bindDed(){
   if($('bDedNew')) $('bDedNew').onclick=function(){ dedDlg(null,cpMonth()); };
@@ -4098,7 +4132,7 @@ function coPay(c,ym){
     else { var n=st.held||st.sched; amt=n*(v||0); how=n+' '+(st.held?GL('séances tenues','حصة منجزة'):GL('séances prévues','حصة مبرمجة'))+' × '+money(v||0); }
     base+=amt; secs.push({g:g,st:st,type:t0,amt:amt,how:how});
   });
-  if(ty==='monthly'&&(useFixed||!gs.length)){ var fx=coFixedSal(c,ym), fr=fx.fr, sal1=fx.amt; base+=sal1; lines.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت')+(fr?' ('+money(c.salary_millimes||0)+GL(') — prorata ',') — بالتناسب ')+fr.n+'/'+fr.d+GL(' jours, arrondi au dinar',' يوماً، مقرَّب إلى دينار'):''),money(sal1)]); }
+  if(ty==='monthly'&&(useFixed||!gs.length)){ var fx=coFixedSal(c,ym), fr=fx.fr, sal1=fx.amt; base+=sal1; lines.push([GL('Montant mensuel convenu','المبلغ الشهري المتفق عليه')+(fr?' ('+money(c.salary_millimes||0)+GL(') — prorata ',') — بالتناسب ')+fr.n+'/'+fr.d+GL(' jours, arrondi au dinar',' يوماً، مقرَّب إلى دينار'):''),money(sal1)]); }
   secs.forEach(function(x){ if(x.type!=='fixed') lines.push([x.g.name+' — '+x.how,money(x.amt)]); });
   var sl=[], subOut=0; csubsOf(c,ym).forEach(function(x){
     var g0=(S.groups||[]).filter(function(y){ return y.id===x.group_id; })[0], lb=GL('Remplacement ','تعويض ')+String(x.sess_date).slice(8,10)+'/'+String(x.sess_date).slice(5,7)+(g0?' — '+g0.name:''), f=Number(x.fee_millimes)||0;
@@ -4119,7 +4153,7 @@ function coSecHtml(x){
 function printPayslip_v1(c,ym){
   var q=coPay(c,ym), p=ym.split('-'), mth=new Date(p[0],p[1]-1,1).toLocaleDateString(S.lang==='ar'?'ar-TN':'fr-FR',{month:'long',year:'numeric'});
   var head=rs(GL('Identité','الهوية'),[[GL('Rubrique','البند'),'s'],[GL('Valeur','القيمة'),'s']],[[GL('Nom','الاسم'),c.full_name],[GL('Identifiant','المعرّف'),coCode(c)],['CIN',c.cin||'—'],[GL('N° CNSS','الضمان الاجتماعي'),c.cnss||'—'],[GL('Contrat','العقد'),(CONTR()[c.contract]||'—')+(c.hired_on?' · '+c.hired_on:'')],[GL('Banque','البنك'),c.bank_name||'—'],['RIB / IBAN',c.rib||'—']]);
-  var rows=[]; if(q.type==='monthly'&&(q.secs.some(function(x){return x.type==='fixed';})||!q.secs.length)) rows.push([GL('Salaire mensuel fixe','الأجر الشهري الثابت'),'',GL('Forfait','ثابت'),money(c.salary_millimes||0)]);
+  var rows=[]; if(q.type==='monthly'&&(q.secs.some(function(x){return x.type==='fixed';})||!q.secs.length)) rows.push([GL('Montant mensuel convenu','المبلغ الشهري المتفق عليه'),'',GL('Forfait','ثابت'),money(c.salary_millimes||0)]);
   q.secs.forEach(function(x){ if(x.type!=='fixed') rows.push([x.g.name,gPayLabel(c,x.g),x.how,money(x.amt)]); });
   var det=rs(GL('Détail de la rémunération','تفصيل الأجر'),[[GL('Groupe / rubrique','المجموعة / البند'),'s'],[GL('Mode','الطريقة'),'s'],[GL('Calcul','الحساب'),'s'],[GL('Montant','المبلغ'),'s']],rows);
   var act=rs(GL('Activité des groupes','نشاط المجموعات'),[[GL('Groupe','المجموعة'),'s'],[GL('Membres','الأعضاء'),'n'],[GL('Ont payé','دفعوا'),'n'],[GL('Impayés','لم يدفعوا'),'n'],[GL('Séances','الحصص'),'n'],[GL('Absences','الغيابات'),'n'],[GL('Présence','الحضور'),'s'],[GL('Depuis','منذ'),'s']],q.secs.map(function(x){ var st=x.st; return [x.g.name,st.n,st.nPaid+(st.nCov?'+'+st.nCov:''),st.unpaid.length,st.held,st.abs,st.rate!=null?st.rate+' %':'—',st.sm!=null?st.sm+' '+GL('mois','شهر'):'—']; }));
@@ -4133,10 +4167,10 @@ function printPayslip_v1(c,ym){
    '<tr><td style="padding:4px 6px">'+GL('Déjà versé','المدفوع')+'</td><td class="num" style="text-align:end;padding:4px 6px">'+money(q.paid)+'</td></tr>'+
    '<tr style="font-weight:700"><td style="padding:4px 6px">'+GL('Reste','الباقي')+'</td><td class="num" style="text-align:end;padding:4px 6px">'+money(q.rest)+'</td></tr></tbody></table>';
   var sig='<div style="display:flex;justify-content:space-between;gap:30px;margin-top:34px;font-size:12px"><div style="flex:1;border-top:1px solid #000;padding-top:4px;text-align:center">'+GL('Signature du coach','توقيع المدرب')+'</div><div style="flex:1;border-top:1px solid #000;padding-top:4px;text-align:center">'+GL('Cachet et signature de l\'association','ختم وإمضاء الجمعية')+'</div></div>';
-  printNode('<h1>'+assocHead()+'</h1><h2 style="border:0;font-size:17px;margin:2px 0">'+GL('FICHE DE PAIE','كشف الأجر')+' — '+esc(mth)+'</h2><div class="meta">'+GL('Édité le','صدر في')+' '+esc(new Date().toLocaleString())+'</div>'+secTable(head,1)+secTable(det,1)+(q.secs.length?secTable(act,1):'')+(unp?'<h2>'+GL('Membres n\'ayant pas payé ce mois','الأعضاء الذين لم يدفعوا هذا الشهر')+'</h2>'+unp:'')+tot+sig+'<div class="foot">SYNOX</div>');
+  printNode('<h1>'+assocHead()+'</h1><h2 style="border:0;font-size:17px;margin:2px 0">'+GL('DÉCOMPTE DE RÈGLEMENT','بيان التسوية')+' — '+esc(mth)+'</h2><div class="meta">'+GL('Édité le','صدر في')+' '+esc(new Date().toLocaleString())+'</div>'+secTable(head,1)+secTable(det,1)+(q.secs.length?secTable(act,1):'')+(unp?'<h2>'+GL('Membres n\'ayant pas payé ce mois','الأعضاء الذين لم يدفعوا هذا الشهر')+'</h2>'+unp:'')+tot+sig+'<div class="foot">SYNOX</div>');
 }
 function payslipText(c,ym){
-  var q=coPay(c,ym), t=GL('Bonjour ','مرحباً ')+c.full_name+',\n'+GL('Votre fiche de paie ','كشف أجرك لشهر ')+ym.slice(5)+'/'+ym.slice(0,4)+' :\n';
+  var q=coPay(c,ym), t=GL('Bonjour ','مرحباً ')+c.full_name+',\n'+GL('Votre décompte de règlement ','بيان تسوية مستحقاتك لشهر ')+ym.slice(5)+'/'+ym.slice(0,4)+' :\n';
   q.lines.forEach(function(l){ t+='• '+l[0]+' : '+l[1]+'\n'; });
   return (t+GL('Net à payer : ','الصافي: ')+money(q.due)).replace(/[⁦-⁩‎‏]/g,'');
 }
@@ -4314,7 +4348,7 @@ function coPayPanel(){
   var ym=cpMonth(), tot=0, paid=0, car0=0, rows=S.coaches.filter(function(c){ return coShow(c,ym)&&!(isExtCoach(c)&&!csubsOf(c,ym).length&&coCarry(c,ym).amt<=0); }).map(function(c){
     var q=coPay(c,ym), cy=coCarry(c,ym); tot+=q.due; paid+=q.paid; car0+=cy.amt;
     var ex=cy.amt>0&&(S.cexp||{})[c.id], m=ex?cy.first:ym, qq=ex?coPay(c,m):q, mp=m.split('-'), ml=new Date(mp[0],mp[1]-1,1).toLocaleDateString(S.lang==='ar'?'ar-TN':'fr-FR',{month:'long',year:'numeric'}), TD='<td class="num" style="text-align:end">';
-    return '<tr'+(ex?' style="background:var(--inp)"':'')+'><td><b data-copen="'+c.id+'" style="cursor:pointer">'+esc(c.full_name)+'</b><div class="who">'+(ex?'<b style="color:var(--bad)">'+esc(ml)+'</b>':esc(CPT()[c.pay_type||'monthly'])+' · '+esc(coModel(c)))+'</div></td>'+TD+(cy.amt>0?'<a href="#" data-cexp="'+c.id+'" style="color:var(--bad);font-weight:700;text-decoration:none">'+(ex?'↩ '+esc(ym):money(cy.amt))+'</a><div class="who">'+(ex?GL('Revenir','رجوع'):cy.list.length+' '+GL('mois','شهر'))+'</div>':'—')+'</td>'+TD+money(qq.due)+'</td>'+TD+money(qq.paid)+'</td><td class="num" style="text-align:end;font-weight:700;color:'+(qq.rest>0?'var(--bad)':'var(--ok)')+'">'+money(qq.rest)+'</td><td style="white-space:nowrap">'+(S.view==='salaries'?'<button class="btn sm" data-cslip="'+c.id+'">'+di('printer','currentColor',14)+' '+GL('Fiche de paie','كشف الأجر')+'</button> ':'')+(qq.rest>0?'<button class="btn sm pri" data-cpaym="'+c.id+'|'+m+'">'+GL('Payer','دفع')+'</button>':'<span class="pill">✓</span>')+'</td></tr>'; }).join('');
+    return '<tr'+(ex?' style="background:var(--inp)"':'')+'><td><b data-copen="'+c.id+'" style="cursor:pointer">'+esc(c.full_name)+'</b><div class="who">'+(ex?'<b style="color:var(--bad)">'+esc(ml)+'</b>':esc(CPT()[c.pay_type||'monthly'])+' · '+esc(coModel(c)))+'</div></td>'+TD+(cy.amt>0?'<a href="#" data-cexp="'+c.id+'" style="color:var(--bad);font-weight:700;text-decoration:none">'+(ex?'↩ '+esc(ym):money(cy.amt))+'</a><div class="who">'+(ex?GL('Revenir','رجوع'):cy.list.length+' '+GL('mois','شهر'))+'</div>':'—')+'</td>'+TD+money(qq.due)+'</td>'+TD+money(qq.paid)+'</td><td class="num" style="text-align:end;font-weight:700;color:'+(qq.rest>0?'var(--bad)':'var(--ok)')+'">'+money(qq.rest)+'</td><td style="white-space:nowrap">'+(S.view==='salaries'?'<button class="btn sm" data-cslip="'+c.id+'">'+di('printer','currentColor',14)+' '+GL('Décompte de règlement','بيان التسوية')+'</button> ':'')+(qq.rest>0?'<button class="btn sm pri" data-cpaym="'+c.id+'|'+m+'">'+GL('Payer','دفع')+'</button>':'<span class="pill">✓</span>')+'</td></tr>'; }).join('');
   return '<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+GL('Rémunération du mois','أجور الشهر')+'</h3>'+(canFin()||canEditMembers()?'<button class="btn sm" id="bSub" style="margin-inline-end:8px">🔁 '+GL('Remplacement','حصة تعويض')+'</button>':'')+'<input type="month" id="cpMonth" value="'+ym+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"></div>'+
    '<div class="tw"><table><thead><tr><th>'+GL('Coach','المدرب')+'</th><th style="text-align:end">'+GL('Reste antérieur','متبقٍّ من أشهر سابقة')+'</th><th style="text-align:end">'+GL('Dû','المستحق')+'</th><th style="text-align:end">'+GL('Versé','المدفوع')+'</th><th style="text-align:end">'+GL('Reste','الباقي')+'</th><th></th></tr></thead><tbody>'+rows+'<tr style="font-weight:700"><td>'+GL('Total','المجموع')+'</td><td class="num" style="text-align:end;color:'+(car0>0?'var(--bad)':'inherit')+'">'+(car0>0?money(car0):'—')+'</td><td class="num" style="text-align:end">'+money(tot)+'</td><td class="num" style="text-align:end">'+money(paid)+'</td><td class="num" style="text-align:end">'+money(Math.max(0,tot-paid))+'</td><td></td></tr></tbody></table></div>'+
    subsListHtml(ym)+
@@ -4411,11 +4445,11 @@ function coachHtml0(){
    infoRow(GL('Date d\'embauche','تاريخ الالتحاق'),c.hired_on?c.hired_on+(sen!=null?' ('+(sen>=12?Math.floor(sen/12)+' '+GL('an(s)','سنة')+' ':'')+(sen%12)+' '+GL('mois','شهر')+')':''):'')+(c.left_on?infoRow(GL('Date de départ','تاريخ المغادرة'),coDmy(c.left_on)):'')+infoRow(GL('Diplômes','الشهادات'),c.diplomas)+infoRow(GL('N° CNSS','الضمان الاجتماعي'),c.cnss)+
    infoRow(GL('Banque','البنك'),c.bank_name)+(c.rib?'<div><div class="who">RIB / IBAN</div><b dir="ltr">'+esc(c.rib)+'</b> <button class="btn sm" id="bCRib">'+GL('Copier','نسخ')+'</button></div>':'')+infoRow(t('notes'),c.notes)+'</div></div>';
   var pay='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+GL('Rémunération','الأجر')+' · '+esc(CPT()[c.pay_type||'monthly'])+' ('+esc(coModel(c))+')</h3><input type="month" id="cpMonth" value="'+ym+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"></div>'+
-   q.secs.map(coSecHtml).join('')+(q.type==='monthly'&&(q.secs.some(function(x){return x.type==='fixed';})||!q.secs.length)?'<div style="display:flex;justify-content:space-between;padding:8px 2px;margin-top:6px"><span>'+GL('Salaire mensuel fixe','الأجر الشهري الثابت')+'</span><b class="num">'+money(c.salary_millimes||0)+'</b></div>':'')+
+   q.secs.map(coSecHtml).join('')+(q.type==='monthly'&&(q.secs.some(function(x){return x.type==='fixed';})||!q.secs.length)?'<div style="display:flex;justify-content:space-between;padding:8px 2px;margin-top:6px"><span>'+GL('Montant mensuel convenu','المبلغ الشهري المتفق عليه')+'</span><b class="num">'+money(c.salary_millimes||0)+'</b></div>':'')+
    '<div class="grid2" style="margin-top:10px"><div class="field"><label for="cAdjB">'+GL('Prime (TND)','منحة (د.ت)')+'</label><input id="cAdjB" type="number" step="0.001" min="0" dir="ltr" value="'+(q.bonus?(q.bonus/1000).toFixed(3):'')+'"></div><div class="field"><label for="cAdjD">'+GL('Retenue / avance (TND)','خصم / سلفة (د.ت)')+'</label><input id="cAdjD" type="number" step="0.001" min="0" dir="ltr" value="'+(q.ded?(q.ded/1000).toFixed(3):'')+'"></div></div>'+
    '<div class="field"><label for="cAdjN">'+GL('Motif','السبب')+'</label><input id="cAdjN" value="'+esc(q.note||'')+'"></div><button class="btn sm" id="bCAdj">'+GL('Enregistrer prime / retenue','حفظ المنحة / الخصم')+'</button>'+
    '<div class="cards" style="margin-top:12px"><div class="kpi"><small>'+GL('Net dû','الصافي المستحق')+'</small><b style="font-size:20px">'+money(q.due)+'</b></div><div class="kpi"><small>'+GL('Versé','المدفوع')+'</small><b style="font-size:20px">'+money(q.paid)+'</b></div><div class="kpi"><small>'+GL('Reste','الباقي')+'</small><b style="font-size:20px;color:'+(q.rest>0?'var(--bad)':'var(--ok)')+'">'+money(q.rest)+'</b></div></div>'+
-   '<div class="bar" style="margin-top:10px"><button class="btn pri" id="bCPay">'+GL('Payer / établir le reçu','دفع / إنشاء وصل')+'</button> <button class="btn" id="bCSlip">'+di('printer','currentColor',16)+' '+GL('Fiche de paie','كشف الأجر')+'</button>'+(waPhone(c.phone)?' <a class="btn" id="bCSlipWa" target="_blank" rel="noopener" href="https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(payslipText(c,ym))+'">'+di('chat','currentColor',16)+' '+GL('Envoyer','إرسال')+'</a>':'')+'</div></div>';
+   '<div class="bar" style="margin-top:10px"><button class="btn pri" id="bCPay">'+GL('Payer / établir le reçu','دفع / إنشاء وصل')+'</button> <button class="btn" id="bCSlip">'+di('printer','currentColor',16)+' '+GL('Décompte de règlement','بيان التسوية')+'</button>'+(waPhone(c.phone)?' <a class="btn" id="bCSlipWa" target="_blank" rel="noopener" href="https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(payslipText(c,ym))+'">'+di('chat','currentColor',16)+' '+GL('Envoyer','إرسال')+'</a>':'')+'</div></div>';
   var grows=gs.map(function(g){ var d=discOf(g.discipline_id); return '<tr><td><b>'+esc(g.name)+'</b></td><td>'+esc(d?nm(d):'—')+'</td><td class="num">'+groupCount(g.id)+'</td><td>'+esc(schedStr(g)||'—')+'</td></tr>'; }).join('');
   var groups='<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:8px">'+t('groups')+' ('+gs.length+') · '+Object.keys(mids).length+' '+GL('membres','عضو')+'</h3>'+(grows?'<div class="tw"><table><tbody>'+grows+'</tbody></table></div>':'<div class="empty">—</div>')+'</div>';
   var hist=(S.cpays||[]).filter(function(p){ return p.kind==='salary'&&p.counterparty===c.full_name; }).sort(function(a,b){ return String(b.paid_on).localeCompare(String(a.paid_on)); }).slice(0,12);
@@ -6253,7 +6287,7 @@ function sxDonPage(p,tag){
 async function printGrantReceipt(p){
   sxPrint('<div class="sxd sxdon">'+sxDonPage(p,'ORIGINAL · DONATEUR')+sxDonPage(p,'COPIE · ASSOCIATION')+'</div>','A5 landscape');
 }
-/* ---------- 3) كشف الأجر (A5) + ملحق لكل مجموعة بالنسبة ---------- */
+/* ---------- 3) بيان نشاط وتسوية مستحقات (A5) + ملحق لكل مجموعة بالنسبة ---------- */
 function sxHead(tFr,tAr,perLbl,per){
   var a=assoc();
   return (a.logo?'<img class="wm" src="'+sxE(a.logo)+'" alt="">':'')+'<div class="ph2">'+(a.logo?'<img src="'+sxE(a.logo)+'" alt="">':'')+'<div><b>MEJERDA SPORT</b><span>MEDJEZ EL BAB</span></div><div class="ar">جمعية '+sxE(String(a.nameAr||'مجردة الرياضية').replace(a.cityAr||'@@','').trim())+'<small>'+sxE(a.cityAr||'')+'</small></div></div>'+
@@ -6426,26 +6460,31 @@ async function printPayslip(c,ym){
   var ribM=c.rib?String(c.rib).replace(/\s/g,'').replace(/^(.{4})(.*)(.{2})$/,function(_,a,b,z){ return a+' '+b.slice(0,8).replace(/(.{4})/g,'$1 ')+'••• '+z; }):'—';
   var rows='';
   var fixedG=q.secs.filter(function(x){ return x.type==='fixed'; }).map(function(x){ return x.g.name; });
-  if(q.type==='monthly'&&(fixedG.length||!q.secs.length)) rows+='<tr><td><b>Salaire mensuel fixe</b>'+(fixedG.length?'<div class="sm">'+sxE(fixedG.join(' · '))+'</div>':'')+'</td><td>'+(coFixedSal(c,ym).fr?'Prorata '+coFixedSal(c,ym).fr.n+'/'+coFixedSal(c,ym).fr.d+' jours de '+sxM(c.salary_millimes||0)+' DT, arrondi au dinar':'Forfait')+'</td><td class="n">'+sxM(coFixedSal(c,ym).amt)+'</td></tr>';
+  if(q.type==='monthly'&&(fixedG.length||!q.secs.length)) rows+='<tr><td><b>Montant mensuel convenu</b>'+(fixedG.length?'<div class="sm">'+sxE(fixedG.join(' · '))+'</div>':'')+'</td><td>'+(coFixedSal(c,ym).fr?'Prorata '+coFixedSal(c,ym).fr.n+'/'+coFixedSal(c,ym).fr.d+' jours de '+sxM(c.salary_millimes||0)+' DT, arrondi au dinar':'Forfait')+'</td><td class="n">'+sxM(coFixedSal(c,ym).amt)+'</td></tr>';
   q.secs.forEach(function(x){ if(x.type==='fixed') return; rows+='<tr><td><b>'+sxE(x.g.name)+'</b><div class="sm">'+x.st.n+' membres · '+sxE(D(x.g.discipline_id))+'</div></td><td>'+sxE(x.how)+'</td><td class="n">'+sxM(x.amt)+'</td></tr>'; });
-  if(q.bonus) rows+='<tr><td>Prime'+(q.note?' — '+sxE(q.note):'')+'</td><td>Prime</td><td class="n">'+sxM(q.bonus)+'</td></tr>';
-  if(q.ded) rows+='<tr class="neg"><td>Retenue / avance'+(q.note?' — '+sxE(q.note):'')+'</td><td>Retenue</td><td class="n">− '+sxM(q.ded)+'</td></tr>';
+  if(q.bonus) rows+='<tr><td>Geste de l\'association · هبة'+(q.note?'<div class="sm">'+sxE(q.note)+'</div>':'')+'</td><td>Geste</td><td class="n">'+sxM(q.bonus)+'</td></tr>';
+  if(q.ded) rows+='<tr class="neg"><td>Avance / régularisation déduite · سلفة / تسوية'+(q.note?'<div class="sm">'+sxE(q.note)+'</div>':'')+'</td><td>Déduction</td><td class="n">− '+sxM(q.ded)+'</td></tr>';
   var act=q.secs.map(function(x){ var st=x.st; return '<tr><td>'+sxE(x.g.name)+'</td><td class="n">'+st.n+'</td><td class="n">'+(st.nPaid+st.nCov)+'</td><td class="n">'+st.held+' / '+st.sched+'</td><td class="n">'+(st.rate!=null?st.rate+' %':'—')+'</td></tr>'; }).join('');
   var vs=sxSalaryPays(c,ym), vrows=vs.map(function(p){ return '<tr><td>'+sxD(p.paid_on)+'</td><td>'+sxE(sxNo(p))+'</td><td>'+sxE(t('m')[p.method]+(p.method==='cheque'&&p.cheque_number?' '+p.cheque_number:''))+'</td><td class="n">'+sxM(p.amount_millimes)+'</td></tr>'; }).join('');
   var pct=q.secs.filter(function(x){ return x.type==='percent'; }), N=1+pct.length;
-  var p1='<div class="p sxpg">'+sxHead('FICHE DE PAIE','كشف الأجر',null,per)+
-   '<div class="blk"><h3><span>IDENTITÉ DU COACH</span>'+sxAr('هوية المدرب')+'</h3><div class="g2">'+
-   '<div><i>Nom et prénom</i><b>'+sxE(c.full_name)+'</b></div><div><i>Identifiant</i><b>'+sxE(coCode(c))+'</b></div>'+
-   '<div><i>CIN</i><b>'+sxE(c.cin||'—')+'</b></div><div><i>N° CNSS</i><b>'+sxE(c.cnss||'—')+'</b></div>'+
-   '<div><i>Contrat · embauche</i><b>'+sxE((CONTR()[c.contract]||'—')+(c.hired_on?' · '+sxD(c.hired_on):'')+(c.left_on?' → '+sxD(c.left_on):''))+'</b></div><div><i>Disciplines</i><b>'+sxE(discs.join(' · ')||'—')+'</b></div>'+
-   '<div><i>Banque</i><b>'+sxE(c.bank_name||'—')+'</b></div><div><i>RIB</i><b>'+sxE(ribM)+'</b></div></div></div>'+
-   '<div class="blk"><h3><span>RÉMUNÉRATION</span>'+sxAr('تفاصيل الأجر')+'</h3><table class="t"><tr><th>Rubrique</th><th>Base</th><th class="n">Montant</th></tr>'+rows+'<tr class="tot"><td>Total</td><td></td><td class="n">'+sxM(q.due)+' DT</td></tr></table></div>'+
+  var ini=String((c.full_name||'?').split(/\s+/).map(function(w){ return w[0]||''; }).join('').slice(0,2)).toUpperCase();
+  var av=c.photo?'<img class="av" src="'+sxE(c.photo)+'" alt="">':'<div class="av">'+sxE(ini)+'</div>';
+  var fxA=0; if(q.type==='monthly'&&(fixedG.length||!q.secs.length)) fxA=coFixedSal(c,ym).amt;
+  var base=q.due-(q.bonus||0)+(q.ded||0);
+  var span=(c.hired_on?sxD(c.hired_on):'')+(c.left_on?' → '+sxD(c.left_on):'');
+  var p1='<div class="p p2 sxpg">'+sxHead('DÉCOMPTE D\'ACTIVITÉ ET DE RÈGLEMENT','بيان نشاط وتسوية مستحقات','Mois · الشهر',per)+
+   '<div class="cc">'+av+'<div class="nm"><b>'+sxE(c.full_name)+'</b><span>'+sxE(discs.join(' · ')||'—')+'</span><em>'+sxE(coCode(c))+'</em></div>'+
+   '<div class="rg">'+(c.cin?'CIN<b>'+sxE(c.cin)+'</b>':'')+(span?'Période d\'intervention · فترة النشاط<b>'+sxE(span)+'</b>':'')+'</div></div>'+
+   '<div class="kp"><div><i><span>Montant du mois</span>'+sxAr('مبلغ الشهر')+'</i><b>'+sxM(q.due)+' <small>DT</small></b></div>'+
+   '<div><i><span>Déjà réglé</span>'+sxAr('ما سُدِّد')+'</i><b>'+sxM(q.paid)+' <small>DT</small></b></div>'+
+   '<div><i><span>Reste à régler</span>'+sxAr('المتبقي')+'</i><b style="color:'+(q.rest>0?'#9b1c1c':'#14532d')+'">'+sxM(q.rest)+' <small>DT</small></b></div></div>'+
+   '<div class="blk"><h3><span>DÉTAIL DU DÉCOMPTE</span>'+sxAr('تفاصيل الحساب')+'</h3><table class="t"><tr><th>Rubrique</th><th>Base de calcul</th><th class="n">Montant</th></tr>'+rows+'<tr class="tot"><td>Total du mois</td><td></td><td class="n">'+sxM(q.due)+' DT</td></tr></table></div>'+
    (act?'<div class="blk"><h3><span>ACTIVITÉ DU MOIS PAR GROUPE</span>'+sxAr('النشاط حسب المجموعة')+'</h3><table class="t"><tr><th>Groupe</th><th class="n">Inscrits</th><th class="n">Ont payé</th><th class="n">Séances</th><th class="n">Présence</th></tr>'+act+'</table></div>':'')+
-   '<div class="blk"><h3><span>VERSEMENTS</span>'+sxAr('الدفعات')+'</h3><table class="t"><tr><th>Date</th><th>Bon N°</th><th>Mode</th><th class="n">Montant</th></tr>'+(vrows||'<tr><td colspan="4" style="color:#6b7280">Aucun versement pour ce mois.</td></tr>')+'<tr class="tot"><td>Déjà versé</td><td></td><td></td><td class="n">'+sxM(q.paid)+' DT</td></tr></table></div>'+
-   '<div class="net"><i>NET À PAYER'+sxAr('الصافي المستحق')+'</i><b>'+sxM(q.due)+' DT</b><i style="text-align:right">RESTE À PAYER'+sxAr('الباقي')+'<b style="display:block;font-size:12pt;color:'+(q.rest>0?'#9b1c1c':'#14532d')+'">'+sxM(q.rest)+' DT</b></i></div>'+
-   '<div class="wd">Arrêtée la présente fiche à la somme nette de : <b>'+sxE(sxWords(q.due))+'</b>.</div>'+
-   '<div class="sg"><div><b><span>LE COACH</span>'+sxAr('المدرب')+'</b>Lu et approuvé, signature</div><div><b><span>L\'ASSOCIATION</span>'+sxAr('الجمعية')+'</b>Trésorier — signature et cachet</div></div>'+
-   '<div class="pf">'+sxQ('SYNOX|PAIE|'+coCode(c)+'|'+ym)+'<span>Document interne — relevé de rémunération · وثيقة داخلية</span><span>Établi par <b>'+sxE((S.profile&&S.profile.staff_code)||'—')+'</b> le '+sxD(todayStr())+' · Page 1 / '+N+'</span></div></div>';
+   '<div class="blk"><h3><span>RÈGLEMENTS EFFECTUÉS</span>'+sxAr('التسويات المنجزة')+'</h3><table class="t"><tr><th>Date</th><th>Bon N°</th><th>Mode</th><th class="n">Montant</th></tr>'+(vrows||'<tr><td colspan="4" style="color:#6b7280">Aucun règlement pour ce mois. · لا تسوية لهذا الشهر.</td></tr>')+'<tr class="tot"><td>Total réglé</td><td></td><td></td><td class="n">'+sxM(q.paid)+' DT</td></tr></table></div>'+
+   '<div class="hero"><div><i>MONTANT DU MOIS<span class="ar">المبلغ المستحق</span></i><b>'+sxM(q.due)+' DT</b></div><div class="rs"><i>RESTE À RÉGLER<span class="ar">المتبقي</span></i><b class="'+(q.rest>0?'ko':'')+'">'+sxM(q.rest)+' DT</b></div></div>'+
+   '<div class="wd">Arrêté le présent décompte à la somme de : <b>'+sxE(sxWords(q.due))+'</b>.</div>'+
+   '<div class="sg"><div><b><span>LE COACH</span>'+sxAr('المدرب')+'</b><span class="rc">Je reconnais avoir reçu les sommes réglées ci-dessus.<br><span class="ar" style="display:block;text-align:right">أقرّ باستلام المبالغ المسدَّدة المذكورة أعلاه.</span></span>Date et signature</div><div><b><span>L\'ASSOCIATION</span>'+sxAr('الجمعية')+'</b><span class="rc">Le trésorier · أمين المال</span>Signature et cachet</div></div>'+
+   '<div class="pf">'+sxQ('SYNOX|REGL|'+coCode(c)+'|'+ym)+'<span>N° '+sxE(coCode(c))+'-'+ym.replace('-','')+' · Document interne · وثيقة داخلية</span><span>Établi par <b>'+sxE((S.profile&&S.profile.staff_code)||'—')+'</b> le '+sxD(todayStr())+' · Page 1 / '+N+'</span></div></div>';
   var pages=[p1];
   pct.forEach(function(x,i){
     var K=sxGroupKids(x.g,ym), v=(x.pool!=null?x.pool:(gPay(x.g).type==='percent'?gPay(x.g).v:c.pay_percent))||0, shr=x.pool!=null?x.share:100;
