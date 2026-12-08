@@ -808,6 +808,28 @@ details.mmore>summary::-webkit-details-marker{display:none}
 details.mmore .mmenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shh);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px}
 details.mmore .mmenu .btn{width:100%;justify-content:flex-start;text-align:start}
 .mkp{margin-bottom:14px}
+
+/* ===== v1.26 : الجسم والإصابات والقياسات ===== */
+.bdy{display:grid;grid-template-columns:minmax(210px,250px) 1fr 1fr;gap:20px;align-items:start}
+@media(max-width:1100px){.bdy{grid-template-columns:minmax(200px,240px) 1fr}.bdy>.bm{grid-column:1/-1}}
+@media(max-width:700px){.bdy{grid-template-columns:1fr}}
+.bsvg{--bzf:rgba(100,116,139,.22);--bzs:rgba(100,116,139,.5);width:100%;max-width:230px;margin:0 auto;display:block}
+.bsvg .bz{fill:rgba(100,116,139,.06);stroke:rgba(100,116,139,.35);stroke-width:1;cursor:pointer;transition:fill .12s}
+.bsvg .bz.ln{fill:none;stroke:rgba(100,116,139,.08);stroke-linecap:round}
+.bsvg .bz.ln.lo{stroke:var(--bzs);stroke-linecap:round}
+.bsvg .bz:hover{fill:rgba(249,115,22,.40)}.bsvg .bz.ln:hover{fill:none;stroke:rgba(249,115,22,.55)}
+.bsvg .bz.s1{fill:rgba(245,158,11,.85)}.bsvg .bz.s2{fill:rgba(249,115,22,.9)}.bsvg .bz.s3{fill:rgba(217,54,54,.92)}
+.bsvg .bz.ln.s1{fill:none;stroke:rgba(245,158,11,.9)}.bsvg .bz.ln.s2{fill:none;stroke:rgba(249,115,22,.92)}.bsvg .bz.ln.s3{fill:none;stroke:rgba(217,54,54,.95)}
+.bsvg .bh{fill:rgba(100,116,139,.22);stroke:rgba(100,116,139,.5);stroke-width:1.2}
+.bdy h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:700}
+.ibx{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--inp);margin-bottom:8px}
+.ibx .dt{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}
+.ibx.s1 .dt{background:#f59e0b}.ibx.s2 .dt{background:#f97316}.ibx.s3 .dt{background:#d93636}
+.ibx.h{opacity:.7}.ibx.h .dt{background:var(--mut)}
+.mtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.mtl>div{background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.mtl b{display:block;font-size:20px}.mtl span{font-size:11.5px;color:var(--mut)}.mtl small{display:block;font-size:11px;color:var(--ok)}
+.msp{width:100%;height:54px;display:block}
 .attgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .att{display:flex;align-items:center;gap:12px;background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:start;min-width:0}
 .att:hover{border-color:var(--acc)}
@@ -2116,7 +2138,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.25.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.26.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3085,6 +3107,7 @@ async function loadMember(){
   var gmr=await sb.from('group_members').select('*').eq('member_id',S.memberId), gall=await sb.from('groups').select('*'), ids=(gmr.data||[]).map(function(x){return x.group_id;});
   S.mgroups=(gall.data||[]).filter(function(g){ return ids.indexOf(g.id)>-1; }).map(function(g){ return g.name; }).join(', ');
   S.mdash=null; try{ if(!S.groups||!S.groups.length) await loadGroups(); if(S.member) S.mdash=await scanDash(S.member); }catch(eD){ console.error(eD); S.mdash=null; }
+  try{ await bodyLoad(); }catch(eB){ S.minj=[]; S.mmeas=[]; }
 }
 function infoRow(l,v){ return v?'<div><div class="who">'+l+'</div><b>'+esc(v)+'</b></div>':''; }
 async function openTransfer(){ await ensureFreePlans(); S.trGroups=(await sb.from('groups').select('*')).data||[]; S.trMine=(await sb.from('group_members').select('*').eq('member_id',S.memberId)).data||[]; S.modal='transfer'; render(); }
@@ -3181,7 +3204,7 @@ function memberHtml(){
   var grid='<div class="mpg dsh">'+cell(5,info)+cell(4,subBox)+cell(3,cardPanel(m))+
     (fin?cell(6,pays)+(K?cell(3,K.c5)+cell(3,K.c4):''):'')+
     (K?cell(4,K.c6)+cell(4,K.c7)+cell(4,K.c8):'')+
-    cell(6,dossier)+cell(6,(socCard()+medPanel(m))?'<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-width:0">'+socCard()+medPanel(m)+'</div>':'')+cell(12,subHist)+cell(6,memberLevelsPanel())+cell(6,memberAchPanel())+cell(12,notes)+'</div>';
+    cell(12,bodyOn()?bodyCardHtml():'')+cell(6,dossier)+cell(6,(socCard()+medPanel(m))?'<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-width:0">'+socCard()+medPanel(m)+'</div>':'')+cell(12,subHist)+cell(6,memberLevelsPanel())+cell(6,memberAchPanel())+cell(12,notes)+'</div>';
   return '<button class="btn sm" id="bBack" style="margin-bottom:14px">'+t('back')+'</button>'+head+kpi+grid+modals+(S.modal==='soc'?socFormModal():'');
 }
 
@@ -4733,7 +4756,9 @@ async function scanDash(m){
   var late=0,cnt=0,sum=0; att.filter(function(x){ return x.att_date>=addD(today,-60)&&x.created_at; }).forEach(function(x){ var l=lateMin(gs,x.att_date,x.created_at); if(l==null) return; cnt++; if(l>10){ late++; sum+=l; } });
   D.pCnt=cnt; D.pLate=late; D.pAvg=late?Math.round(sum/late):0; D.pRate=cnt?Math.round(100*late/cnt):null;
   var mon=addD(today,-((wdOf(today)+6)%7)-49), cells=[]; for(var k=0;k<56;k++){ var dd=addD(mon,k); var st=''; if(dd>today) st=''; else if(dset[dd]) st='p'; else if(wds[wdOf(dd)]&&dd>=minDay) st=(dd===today?'e':'a'); cells.push({d:dd,st:st}); }
-  D.heat=cells; return D;
+  D.heat=cells; D.inj=[];
+  if(S.profile.role==='manager'||S.profile.role==='coach'){ try{ var ij=await sb.from('member_injuries').select('*').eq('member_id',m.id); D.inj=(ij.data||[]).filter(function(x){ return x.status==='active'; }); }catch(eI){ D.inj=[]; } }
+  return D;
 }
 function memDashCards(D){
   var m=D.m, ar=S.lang==='ar', fin=D.fin, cur=D.cur;
@@ -4765,6 +4790,99 @@ function memDashCards(D){
   var c8=card('','calendar','#6366F1',GL('8 dernières semaines','آخر 8 أسابيع'),'<div class="heat">'+hd+D.heat.map(function(c){ return '<div class="hc '+c.st+'" title="'+c.d+'"></div>'; }).join('')+'</div><div class="sm" style="margin-top:8px"><span style="color:var(--ok)">■</span> '+GL('présent','حاضر')+' &nbsp; <span style="color:var(--bad)">■</span> '+GL('absent un jour de séance','غائب يوم حصة')+'</div>');
   return {c1:c1,c2:c2,c3:c3||'',c4:c4||'',c5:c5||'',c6:c6,c7:c7,c8:c8,out:out};
 }
+
+/* ===== v1.26 : الجسم والإصابات والقياسات ===== */
+function bodyOn(){ var r=S.profile&&S.profile.role; return r==='manager'||r==='coach'; }
+var BODYP={head:['Tête','الرأس',0,0],neck:['Cou','الرقبة',0,0],shoulder:['Épaule','الكتف',1,0],upper_arm:['Bras','العضد',0,0],elbow:['Coude','المرفق',0,0],forearm:['Avant-bras','الساعد',0,0],wrist:['Poignet','المعصم',0,0],hand:['Main','اليد',1,1],chest:['Poitrine','الصدر',0,0],abdomen:['Abdomen','البطن',0,0],upper_back:['Haut du dos','أعلى الظهر',0,0],lower_back:['Bas du dos','أسفل الظهر',0,0],hip:['Hanche','الورك',1,0],thigh:['Cuisse','الفخذ',1,0],knee:['Genou','الركبة',0,1],shin:['Jambe','الساق',1,1],ankle:['Cheville','الكاحل',1,0],foot:['Pied','القدم',0,1]};
+var INJK={sprain:['Entorse','التواء'],strain:['Élongation','شدّ عضلي'],fracture:['Fracture','كسر'],contusion:['Contusion','رضّ'],tendon:['Tendinite','التهاب وتر'],pain:['Douleur','ألم'],other:['Autre','أخرى']};
+var INJS={1:['Légère','خفيفة'],2:['Moyenne','متوسطة'],3:['Grave','خطيرة']};
+function partName(part,side){ var d=BODYP[part]||[part,part,0,0], ar=S.lang==='ar';
+  if(!side) return ar?d[1]:d[0];
+  if(ar) return d[1]+' '+(side==='R'?(d[3]?'اليمنى':'الأيمن'):(d[3]?'اليسرى':'الأيسر'));
+  return d[0]+' '+(side==='R'?(d[2]?'droite':'droit'):(d[2]?'gauche':'gauche')).replace('gauche','gauche'); }
+async function bodyLoad(){
+  S.minj=[]; S.mmeas=[]; if(!bodyOn()||!S.memberId) return;
+  try{ var a=await sb.from('member_injuries').select('*').eq('member_id',S.memberId); S.minj=(a.data||[]).slice().sort(function(x,y){ return String(y.started_on).localeCompare(String(x.started_on)); }); }catch(e){ S.minj=[]; }
+  try{ var b=await sb.from('member_measures').select('*').eq('member_id',S.memberId); S.mmeas=(b.data||[]).slice().sort(function(x,y){ return String(x.measured_on).localeCompare(String(y.measured_on)); }); }catch(e){ S.mmeas=[]; }
+}
+function bodySvg(view){
+  var act={}; (S.minj||[]).filter(function(x){ return x.status==='active'; }).forEach(function(x){ var k=x.part+'|'+(x.side||''); act[k]=Math.max(act[k]||0,x.severity||1); });
+  var back=view==='back', L=back?'L':'R', Rr=back?'R':'L';
+  var z=function(tag,attrs,part,side){ var sv=act[part+'|'+(side||'')], ln=tag==='line'; return '<'+tag+' '+attrs+' class="bz'+(ln?' ln':'')+(sv?' s'+sv:'')+'" data-bz="'+part+'" data-side="'+(side||'')+'"><title>'+esc(partName(part,side))+'</title></'+tag+'>'; };
+  var lc='stroke:rgba(100,116,139,.20);stroke-linecap:round;fill:none';
+  var o='<svg class="bsvg" viewBox="0 0 200 404" role="img" aria-label="'+GL('Schéma du corps','مخطط الجسم')+'"><g aria-hidden="true"><circle cx="100" cy="32" r="24" class="bh"/><rect x="90" y="50" width="20" height="22" rx="6" class="bh"/><path class="bh" stroke-linejoin="round" style="stroke-width:12;stroke:rgba(100,116,139,.22)" d="M68 76 Q100 68 132 76 L126 166 Q100 178 74 166 Z"/>'+
+    '<line x1="58" y1="92" x2="48" y2="138" style="stroke-width:20;'+lc+'"/><line x1="142" y1="92" x2="152" y2="138" style="stroke-width:20;'+lc+'"/><line x1="48" y1="138" x2="40" y2="194" style="stroke-width:16;'+lc+'"/><line x1="152" y1="138" x2="160" y2="194" style="stroke-width:16;'+lc+'"/>'+
+    '<line x1="84" y1="176" x2="116" y2="176" style="stroke-width:34;'+lc+'"/><line x1="86" y1="184" x2="83" y2="270" style="stroke-width:30;'+lc+'"/><line x1="114" y1="184" x2="117" y2="270" style="stroke-width:30;'+lc+'"/><line x1="83" y1="272" x2="82" y2="352" style="stroke-width:22;'+lc+'"/><line x1="117" y1="272" x2="118" y2="352" style="stroke-width:22;'+lc+'"/>'+
+    '<ellipse cx="38" cy="210" rx="10" ry="13" class="bh"/><ellipse cx="162" cy="210" rx="10" ry="13" class="bh"/><ellipse cx="80" cy="380" rx="17" ry="10" class="bh"/><ellipse cx="120" cy="380" rx="17" ry="10" class="bh"/></g>';
+  o+=z('circle','cx="100" cy="32" r="22"','head','')+z('rect','x="92" y="52" width="16" height="14" rx="5"','neck','');
+  o+=z('line','x1="58" y1="92" x2="48" y2="138" style="stroke-width:16"','upper_arm',L)+z('line','x1="142" y1="92" x2="152" y2="138" style="stroke-width:16"','upper_arm',Rr);
+  o+=z('line','x1="46" y1="150" x2="40" y2="192" style="stroke-width:13"','forearm',L)+z('line','x1="154" y1="150" x2="160" y2="192" style="stroke-width:13"','forearm',Rr);
+  o+=z('line','x1="86" y1="186" x2="83" y2="262" style="stroke-width:26"','thigh',L)+z('line','x1="114" y1="186" x2="117" y2="262" style="stroke-width:26"','thigh',Rr);
+  o+=z('line','x1="83" y1="282" x2="82" y2="350" style="stroke-width:19"','shin',L)+z('line','x1="117" y1="282" x2="118" y2="350" style="stroke-width:19"','shin',Rr);
+  o+=back?z('path','d="M72 74 H128 L124 126 H76 Z" stroke-linejoin="round"','upper_back','')+z('path','d="M76 126 H124 L122 166 H78 Z" stroke-linejoin="round"','lower_back',''):z('path','d="M72 74 H128 L124 126 H76 Z" stroke-linejoin="round"','chest','')+z('path','d="M76 126 H124 L122 166 H78 Z" stroke-linejoin="round"','abdomen','');
+  o+=z('circle','cx="66" cy="82" r="13"','shoulder',L)+z('circle','cx="134" cy="82" r="13"','shoulder',Rr);
+  o+=z('circle','cx="47" cy="142" r="9"','elbow',L)+z('circle','cx="153" cy="142" r="9"','elbow',Rr);
+  o+=z('circle','cx="40" cy="196" r="6.5"','wrist',L)+z('circle','cx="160" cy="196" r="6.5"','wrist',Rr);
+  o+=z('ellipse','cx="38" cy="210" rx="8" ry="11"','hand',L)+z('ellipse','cx="162" cy="210" rx="8" ry="11"','hand',Rr);
+  o+=z('circle','cx="86" cy="176" r="15"','hip',L)+z('circle','cx="114" cy="176" r="15"','hip',Rr);
+  o+=z('circle','cx="83" cy="270" r="13"','knee',L)+z('circle','cx="117" cy="270" r="13"','knee',Rr);
+  o+=z('circle','cx="82" cy="358" r="8"','ankle',L)+z('circle','cx="118" cy="358" r="8"','ankle',Rr);
+  o+=z('ellipse','cx="80" cy="380" rx="15" ry="8"','foot',L)+z('ellipse','cx="120" cy="380" rx="15" ry="8"','foot',Rr);
+  return o+'</svg>';
+}
+function bodySpark(vals,dates,color){
+  var pts=vals.map(function(v,i){ return {v:v,d:dates[i]}; }).filter(function(x){ return x.v!=null; });
+  if(pts.length<2) return '<div class="who" style="height:54px;display:grid;place-items:center">'+GL('Au moins 2 mesures pour la courbe','يلزم قياسان على الأقل للمنحنى')+'</div>';
+  var mn=Math.min.apply(null,pts.map(function(x){return x.v;})), mx=Math.max.apply(null,pts.map(function(x){return x.v;})), rg=(mx-mn)||1;
+  var xy=pts.map(function(x,i){ return [6+i*(188/(pts.length-1)), 46-((x.v-mn)/rg)*38]; });
+  return '<svg class="msp" viewBox="0 0 200 54" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round" points="'+xy.map(function(a){ return a[0].toFixed(1)+','+a[1].toFixed(1); }).join(' ')+'"/>'+xy.map(function(a,i){ return '<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="2.6" fill="'+color+'"><title>'+esc(pts[i].d+' · '+pts[i].v)+'</title></circle>'; }).join('')+'</svg>';
+}
+function bodyCardHtml(){
+  var view=S.bodyView||'front', inj=S.minj||[], ms=S.mmeas||[], act=inj.filter(function(x){ return x.status==='active'; }), old=inj.filter(function(x){ return x.status!=='active'; });
+  var row=function(x){ var k=INJK[x.kind]||[x.kind||'',x.kind||'']; return '<div class="ibx s'+(x.severity||1)+(x.status==='active'?'':' h')+'" data-injrow="'+x.id+'"><span class="dt"></span><div style="flex:1;min-width:0"><b>'+esc(partName(x.part,x.side))+'</b> <span class="who">· '+esc(S.lang==='ar'?k[1]:k[0])+' · '+esc(S.lang==='ar'?INJS[x.severity||1][1]:INJS[x.severity||1][0])+'</span><div class="who">'+esc(x.started_on)+(x.healed_on?' → '+esc(x.healed_on):'')+(x.note?' · '+esc(x.note):'')+'</div></div>'+(x.status==='active'?'<button class="btn sm" data-injheal="'+x.id+'">'+GL('Guérie','تعافى')+'</button>':'')+(S.profile.role==='manager'?'<button class="btn sm bad" data-injdel="'+x.id+'" aria-label="'+GL('Supprimer','حذف')+'">×</button>':'')+'</div>'; };
+  var left='<div><div class="bar" style="margin-bottom:8px;gap:6px"><div class="seg"><button type="button" data-bview="front" class="'+(view==='front'?'on':'')+'">'+GL('Face','أمام')+'</button><button type="button" data-bview="back" class="'+(view==='back'?'on':'')+'">'+GL('Dos','خلف')+'</button></div></div>'+bodySvg(view)+'<div class="who" style="text-align:center;margin-top:6px">'+GL('Touchez une zone pour ajouter une blessure','المس منطقة لإضافة إصابة')+'</div></div>';
+  var mid='<div><h4>'+GL('Blessures actives','الإصابات النشطة')+' ('+act.length+')</h4>'+(act.length?act.map(row).join(''):'<div class="who" style="margin-bottom:8px">✓ '+GL('Aucune blessure active','لا توجد إصابات نشطة')+'</div>')+
+    (old.length?'<details><summary class="who" style="cursor:pointer">'+GL('Historique','السجل')+' ('+old.length+')</summary><div style="margin-top:8px">'+old.map(row).join('')+'</div></details>':'')+'</div>';
+  var last=ms[ms.length-1], prev=ms[ms.length-2], dlt=function(k,u){ if(!last||!prev||last[k]==null||prev[k]==null) return ''; var d=Math.round((last[k]-prev[k])*10)/10; return d===0?'':'<small>'+(d>0?'+':'')+d+' '+u+'</small>'; };
+  var bmi=last&&last.height_cm&&last.weight_kg?Math.round(last.weight_kg/Math.pow(last.height_cm/100,2)*10)/10:null;
+  var dates=ms.map(function(x){ return x.measured_on; });
+  var right='<div class="bm"><div class="bar" style="margin-bottom:8px"><h4 style="flex:1;margin:0">'+GL('Mensurations','القياسات')+'</h4><button class="btn sm pri" data-measadd="1">+ '+GL('Mesure','قياس')+'</button></div>'+
+    (last?'<div class="mtl"><div><b>'+(last.height_cm!=null?last.height_cm:'—')+'</b><span>'+GL('Taille (cm)','الطول (سم)')+'</span>'+dlt('height_cm','cm')+'</div><div><b>'+(last.weight_kg!=null?last.weight_kg:'—')+'</b><span>'+GL('Poids (kg)','الوزن (كغ)')+'</span>'+dlt('weight_kg','kg')+'</div><div><b>'+(last.span_cm!=null?last.span_cm:'—')+'</b><span>'+GL('Envergure (cm)','باع الذراعين (سم)')+'</span>'+dlt('span_cm','cm')+'</div></div>'+((last.shoe_eu!=null||last.cloth_size)?'<div class="mtl" style="grid-template-columns:repeat(2,1fr)"><div><b>'+(last.shoe_eu!=null?last.shoe_eu:'—')+'</b><span>'+GL('Pointure (EU)','مقاس الحذاء')+'</span></div><div><b>'+esc(last.cloth_size||'—')+'</b><span>'+GL('Taille vêtements','مقاس الملابس')+'</span></div></div>':'')+'<div class="who" style="margin-bottom:6px">'+GL('Dernière mesure : ','آخر قياس: ')+esc(last.measured_on)+(bmi?' · IMC '+bmi:'')+'</div>'+
+      '<div class="who">'+GL('Taille','الطول')+'</div>'+bodySpark(ms.map(function(x){return x.height_cm;}),dates,'#6366F1')+'<div class="who">'+GL('Poids','الوزن')+'</div>'+bodySpark(ms.map(function(x){return x.weight_kg;}),dates,'#F97316')+
+      '<details style="margin-top:8px"><summary class="who" style="cursor:pointer">'+GL('Toutes les mesures','كل القياسات')+' ('+ms.length+')</summary><div class="tw"><table><tbody>'+ms.slice().reverse().map(function(x){ return '<tr><td class="num">'+esc(x.measured_on)+'</td><td class="num">'+(x.height_cm!=null?x.height_cm+' cm':'—')+'</td><td class="num">'+(x.weight_kg!=null?x.weight_kg+' kg':'—')+'</td><td class="num">'+(x.span_cm!=null?x.span_cm+' cm':'—')+'</td><td class="num">'+(x.shoe_eu!=null?'👟 '+x.shoe_eu:'')+(x.cloth_size?' · '+esc(x.cloth_size):'')+'</td>'+(S.profile.role==='manager'?'<td><button class="btn sm bad" data-measdel="'+x.id+'" aria-label="'+GL('Supprimer','حذف')+'">×</button></td>':'')+'</tr>'; }).join('')+'</tbody></table></div></details>':'<div class="who">'+GL('Aucune mesure enregistrée. Ajoutez la taille et le poids pour suivre la croissance.','لا قياسات بعد. أضف الطول والوزن لمتابعة النمو.')+'</div>')+'</div>';
+  return '<div class="panel" style="border:1px solid rgba(220,38,38,.35)"><div class="bar" style="margin-bottom:12px"><h3 style="flex:1">🩺 '+GL('Corps, blessures et mesures','الجسم والإصابات والقياسات')+' <span class="who">('+GL('confidentiel','سرّي')+')</span></h3></div><div class="bdy">'+left+mid+right+'</div></div>';
+}
+function bodyOverlay(html){ var o=document.getElementById('bodyOv'); if(o) o.remove(); o=document.createElement('div'); o.className='ov'; o.id='bodyOv'; o.innerHTML='<div class="modal" role="dialog" aria-modal="true" style="max-width:520px">'+html+'</div>'; document.body.appendChild(o); o.onmousedown=function(e){ if(e.target===o) o.remove(); }; return o; }
+function bodyOpenInj(part,side){
+  var here=(S.minj||[]).filter(function(x){ return x.status==='active'&&x.part===part&&(x.side||'')===(side||''); });
+  var kopts=Object.keys(INJK).map(function(k){ return '<option value="'+k+'">'+esc(S.lang==='ar'?INJK[k][1]:INJK[k][0])+'</option>'; }).join('');
+  var ov=bodyOverlay('<div class="mh"><h3>'+esc(partName(part,side))+'</h3><button class="x" type="button" id="bdX" aria-label="Fermer">×</button></div>'+
+    (here.length?'<div style="margin-bottom:10px">'+here.map(function(x){ var k=INJK[x.kind]||[x.kind||'',x.kind||'']; return '<div class="ibx s'+x.severity+'"><span class="dt"></span><div style="flex:1"><b>'+esc(S.lang==='ar'?k[1]:k[0])+'</b> <span class="who">· '+esc(x.started_on)+'</span><div class="who">'+esc(x.note||'')+'</div></div><button class="btn sm" data-injheal="'+x.id+'">'+GL('Guérie','تعافى')+'</button></div>'; }).join('')+'</div><div class="who" style="margin-bottom:6px">'+GL('Ajouter une autre blessure :','إضافة إصابة أخرى:')+'</div>':'')+
+    '<div class="grid2"><div class="field"><label for="biK">'+GL('Type','النوع')+'</label><select id="biK">'+kopts+'</select></div><div class="field"><label for="biS">'+GL('Gravité','الخطورة')+'</label><select id="biS"><option value="1">'+GL('Légère','خفيفة')+'</option><option value="2">'+GL('Moyenne','متوسطة')+'</option><option value="3">'+GL('Grave','خطيرة')+'</option></select></div><div class="field"><label for="biD">'+GL('Date','التاريخ')+'</label><input type="date" id="biD" value="'+todayStr()+'"></div></div><div class="field"><label for="biN">'+GL('Note (optionnel)','ملاحظة (اختياري)')+'</label><input id="biN" maxlength="200"></div><div class="err" id="biM" role="alert"></div><div class="mf"><button class="btn" type="button" id="bdC">'+GL('Fermer','إغلاق')+'</button><button class="btn pri" type="button" id="biSave">'+GL('Enregistrer','حفظ')+'</button></div>');
+  ov.querySelector('#bdX').onclick=ov.querySelector('#bdC').onclick=function(){ ov.remove(); };
+  ov.querySelector('#biSave').onclick=async function(){ var btn=this; btn.disabled=true;
+    var r=await sb.from('member_injuries').insert({member_id:S.memberId,part:part,side:side||null,kind:ov.querySelector('#biK').value,severity:parseInt(ov.querySelector('#biS').value,10),started_on:ov.querySelector('#biD').value||todayStr(),note:(ov.querySelector('#biN').value||'').trim()||null});
+    if(r.error){ ov.querySelector('#biM').textContent=r.error.message; btn.disabled=false; return; }
+    ov.remove(); await bodyLoad(); render(); uiToast('✓ '+GL('Blessure enregistrée','سُجّلت الإصابة')); };
+}
+function bodyOpenMeas(){
+  var ov=bodyOverlay('<div class="mh"><h3>'+GL('Nouvelle mesure','قياس جديد')+'</h3><button class="x" type="button" id="bdX" aria-label="Fermer">×</button></div><div class="grid2"><div class="field"><label for="bmD">'+GL('Date','التاريخ')+'</label><input type="date" id="bmD" value="'+todayStr()+'"></div><div class="field"><label for="bmH">'+GL('Taille (cm)','الطول (سم)')+'</label><input id="bmH" type="number" step="0.1" min="30" max="260" inputmode="decimal" dir="ltr"></div><div class="field"><label for="bmW">'+GL('Poids (kg)','الوزن (كغ)')+'</label><input id="bmW" type="number" step="0.1" min="3" max="250" inputmode="decimal" dir="ltr"></div><div class="field"><label for="bmS">'+GL('Envergure (cm)','باع الذراعين (سم)')+'</label><input id="bmS" type="number" step="0.1" min="30" max="260" inputmode="decimal" dir="ltr"></div><div class="field"><label for="bmP">'+GL('Pointure (EU)','مقاس الحذاء')+'</label><input id="bmP" type="number" step="1" min="15" max="55" inputmode="numeric" dir="ltr"></div><div class="field"><label for="bmC">'+GL('Taille vêtements (ex. 8 ans, S)','مقاس الملابس (مثلاً 8 سنوات، S)')+'</label><input id="bmC" maxlength="20"></div></div><div class="field"><label for="bmN">'+GL('Note (optionnel)','ملاحظة (اختياري)')+'</label><input id="bmN" maxlength="200"></div><div class="err" id="bmM" role="alert"></div><div class="mf"><button class="btn" type="button" id="bdC">'+GL('Annuler','إلغاء')+'</button><button class="btn pri" type="button" id="bmSave">'+GL('Enregistrer','حفظ')+'</button></div>');
+  ov.querySelector('#bdX').onclick=ov.querySelector('#bdC').onclick=function(){ ov.remove(); };
+  ov.querySelector('#bmSave').onclick=async function(){ var btn=this, g=function(i){ var v=parseFloat(ov.querySelector(i).value); return isNaN(v)?null:v; }, h=g('#bmH'), w=g('#bmW'), sp=g('#bmS'), sh=g('#bmP'), cs=(ov.querySelector('#bmC').value||'').trim()||null;
+    if(h==null&&w==null&&sp==null&&sh==null&&!cs){ ov.querySelector('#bmM').textContent=GL('Saisissez au moins une valeur.','أدخل قيمة واحدة على الأقل.'); return; }
+    btn.disabled=true; var r=await sb.from('member_measures').insert({member_id:S.memberId,measured_on:ov.querySelector('#bmD').value||todayStr(),height_cm:h,weight_kg:w,span_cm:sp,shoe_eu:sh==null?null:Math.round(sh),cloth_size:cs,note:(ov.querySelector('#bmN').value||'').trim()||null});
+    if(r.error){ ov.querySelector('#bmM').textContent=r.error.message; btn.disabled=false; return; }
+    ov.remove(); await bodyLoad(); render(); uiToast('✓ '+GL('Mesure enregistrée','سُجّل القياس')); };
+}
+document.addEventListener('click',async function(e){
+  var t0=e.target&&e.target.closest; if(!t0) return;
+  var z=e.target.closest('[data-bz]'); if(z&&bodyOn()){ bodyOpenInj(z.getAttribute('data-bz'),z.getAttribute('data-side')); return; }
+  var v=e.target.closest('[data-bview]'); if(v){ S.bodyView=v.getAttribute('data-bview'); render(); return; }
+  if(e.target.closest('[data-measadd]')){ bodyOpenMeas(); return; }
+  var h=e.target.closest('[data-injheal]'); if(h){ var r=await sb.from('member_injuries').update({status:'healed',healed_on:todayStr()}).eq('id',h.getAttribute('data-injheal')); if(r.error){ uiToast(r.error.message); return; } var o=document.getElementById('bodyOv'); if(o) o.remove(); await bodyLoad(); render(); return; }
+  var d=e.target.closest('[data-injdel]'); if(d){ if(!await uiConfirm(GL('Supprimer cette blessure ?','حذف هذه الإصابة؟'))) return; var r2=await sb.from('member_injuries').delete().eq('id',d.getAttribute('data-injdel')); if(r2.error){ uiToast(r2.error.message); return; } await bodyLoad(); render(); return; }
+  var md=e.target.closest('[data-measdel]'); if(md){ if(!await uiConfirm(GL('Supprimer cette mesure ?','حذف هذا القياس؟'))) return; var r3=await sb.from('member_measures').delete().eq('id',md.getAttribute('data-measdel')); if(r3.error){ uiToast(r3.error.message); return; } await bodyLoad(); render(); }
+});
 function memDashHtml(D){ var k=memDashCards(D); return '<div class="dsh">'+k.c1+k.c2+k.out+k.c6+k.c7+k.c8+'</div>'; }
 /* cache par membre pour le tableau des présents */
 async function tcFill(){
@@ -4810,6 +4928,7 @@ function scanHtml(){
       if(r.warn) chips+='<span class="c w">'+esc(r.warn)+'</span>';
       if(r.docs&&r.docs.length) chips+='<span class="c w">'+t('dossierToFix')+' : '+esc(r.docs.join(', '))+'</span>';
     } else chips='<span class="c b">'+esc(r.msg)+'</span>';
+    if(r.dash&&r.dash.inj&&r.dash.inj.length) chips+=r.dash.inj.map(function(x){ var k=INJK[x.kind]||[x.kind||'',x.kind||'']; return '<span class="c b">⚠ '+esc(partName(x.part,x.side))+' · '+esc(S.lang==='ar'?k[1]:k[0])+'</span>'; }).join('');
     res='<div class="scr '+st+'" role="status" aria-live="polite">'+(m?'<div class="av">'+avatarHtml(m,96)+'</div>':'')+
       '<div style="min-width:0"><div class="st">'+(r.ok?(st==='warn'?GL('ACCÈS AUTORISÉ — À VÉRIFIER','مسموح — يحتاج انتباه'):t('accessOk')):t('accessNo'))+'</div><h2>'+(m?esc(m.last_name+' '+m.first_name)+' <span class="who" style="font-size:14px;font-weight:600">'+codeStr(m)+'</span>':esc(r.msg))+'</h2><div class="ch">'+chips+'</div></div>'+
       (dl!=null?'<div class="big"><b style="color:'+(dl<=7?'#b45309':'var(--ok)')+'">'+Math.max(dl,0)+'</b><span>'+GL('jours restants','يوم متبقٍ')+'</span></div>':'')+'</div>';
