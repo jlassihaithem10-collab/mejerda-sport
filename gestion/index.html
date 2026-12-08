@@ -345,7 +345,7 @@ tr:last-child td{border-bottom:0}
 #pa .sxd .lg2{display:flex;gap:.35cm;font-size:6.2pt;color:#374151;margin-top:.12cm;flex-wrap:wrap}
 #pa .sxd .lg2 i{display:inline-block;width:.28cm;height:.28cm;border-radius:2px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);vertical-align:-1px;margin-right:.05cm}
 /* ===== v1.28 : بيان نشاط وتسوية مستحقات ===== */
-#pa .sxd .p2{padding:.7cm .75cm .5cm}
+#pa .sxd .p2{padding:.6cm .75cm .42cm}
 #pa .sxd .p2 .ttl h1{font-size:11.5pt;line-height:1.25;max-width:9.2cm}
 #pa .sxd .p2 .ttl h1 .ar{font-size:10.5pt;color:#8a6d2b;direction:ltr;text-align:left;margin-top:.05cm}
 #pa .sxd .p2 .ttl .per{background:#f4f8f5}
@@ -376,8 +376,17 @@ tr:last-child td{border-bottom:0}
 #pa .sxd .hero .rs b{font-size:12pt;color:#fff}
 #pa .sxd .hero .rs b.ko{color:#ffd1d1}
 #pa .sxd .p2 .wd{margin-top:.1cm}
-#pa .sxd .p2 .sg div{height:1.75cm;font-size:6.2pt}
+#pa .sxd .p2 .sg div{height:1.6cm;font-size:6.2pt}
 #pa .sxd .p2 .sg .rc{display:block;color:#374151;font-size:6.2pt;line-height:1.45;margin:.03cm 0}
+#pa .sxd .p2 .ar{font-family:Cairo,Tajawal,"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;font-weight:600;line-height:1.35}
+#pa .sxd .p2 th .ar{display:inline;margin:0 .14cm;font-size:6.8pt;color:#4b5563;font-weight:700}
+#pa .sxd .p2 td .ar{display:inline;margin:0 .14cm;font-size:6.6pt;color:#6b7280}
+#pa .sxd .p2 .blk h3 .ar{font-size:8.5pt;font-weight:800;color:#14532d}
+#pa .sxd .p2 .kp i .ar{font-size:7pt;font-weight:700}
+#pa .sxd .p2 .wd .ar{font-size:7.4pt;color:#111827;margin-top:0;line-height:1.2}
+#pa .sxd .p2 .ttl h1 .ar{font-size:12.5pt;font-weight:800}
+#pa .sxd .p2 .hero i .ar{font-size:8.5pt;font-weight:700}
+#pa .sxd .p2 .sg .rc .ar{font-size:7pt}
 #pa .sxd .t.k td,#pa .sxd .t.k th{font-size:6pt;padding:.025cm .05cm}
 #pa .sxd .t tr.ex td{color:#6b7280;font-style:italic}
 #pa .sxd .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:.12cm;margin-top:.14cm}
@@ -2195,7 +2204,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.28.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.28.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -6079,6 +6088,7 @@ function amountWords(mm){
   }
   var s2=d?wordsFr(d)+(d>1?' dinars':' dinar'):''; if(ml) s2+=(s2?' et ':'')+wordsFr(ml)+(ml>1?' millimes':' millime'); return s2||'zéro dinar';
 }
+function sxArWords(mm){ var l=S.lang; S.lang='ar'; try{ return amountWords(mm); } finally{ S.lang=l; } }
 function printPaper(size){
   var st=document.createElement('style'); st.id='pgs'; st.textContent='@media print{@page{size:'+size+';margin:5mm}}'; document.head.appendChild(st);
   document.body.classList.add('pr');
@@ -6478,11 +6488,11 @@ async function printPayslip(c,ym){
    '<div class="kp"><div><i><span>Montant du mois</span>'+sxAr('مبلغ الشهر')+'</i><b>'+sxM(q.due)+' <small>DT</small></b></div>'+
    '<div><i><span>Déjà réglé</span>'+sxAr('ما سُدِّد')+'</i><b>'+sxM(q.paid)+' <small>DT</small></b></div>'+
    '<div><i><span>Reste à régler</span>'+sxAr('المتبقي')+'</i><b style="color:'+(q.rest>0?'#9b1c1c':'#14532d')+'">'+sxM(q.rest)+' <small>DT</small></b></div></div>'+
-   '<div class="blk"><h3><span>DÉTAIL DU DÉCOMPTE</span>'+sxAr('تفاصيل الحساب')+'</h3><table class="t"><tr><th>Rubrique</th><th>Base de calcul</th><th class="n">Montant</th></tr>'+rows+'<tr class="tot"><td>Total du mois</td><td></td><td class="n">'+sxM(q.due)+' DT</td></tr></table></div>'+
-   (act?'<div class="blk"><h3><span>ACTIVITÉ DU MOIS PAR GROUPE</span>'+sxAr('النشاط حسب المجموعة')+'</h3><table class="t"><tr><th>Groupe</th><th class="n">Inscrits</th><th class="n">Ont payé</th><th class="n">Séances</th><th class="n">Présence</th></tr>'+act+'</table></div>':'')+
-   '<div class="blk"><h3><span>RÈGLEMENTS EFFECTUÉS</span>'+sxAr('التسويات المنجزة')+'</h3><table class="t"><tr><th>Date</th><th>Bon N°</th><th>Mode</th><th class="n">Montant</th></tr>'+(vrows||'<tr><td colspan="4" style="color:#6b7280">Aucun règlement pour ce mois. · لا تسوية لهذا الشهر.</td></tr>')+'<tr class="tot"><td>Total réglé</td><td></td><td></td><td class="n">'+sxM(q.paid)+' DT</td></tr></table></div>'+
+   '<div class="blk"><h3><span>DÉTAIL DU DÉCOMPTE</span>'+sxAr('تفاصيل الحساب')+'</h3><table class="t"><tr><th>Rubrique'+sxAr('البند')+'</th><th>Base de calcul'+sxAr('أساس الحساب')+'</th><th class="n">Montant'+sxAr('المبلغ')+'</th></tr>'+rows+'<tr class="tot"><td>Total du mois'+sxAr('مجموع الشهر')+'</td><td></td><td class="n">'+sxM(q.due)+' DT</td></tr></table></div>'+
+   (act?'<div class="blk"><h3><span>ACTIVITÉ DU MOIS PAR GROUPE</span>'+sxAr('النشاط حسب المجموعة')+'</h3><table class="t"><tr><th>Groupe'+sxAr('المجموعة')+'</th><th class="n">Inscrits'+sxAr('المسجلون')+'</th><th class="n">Ont payé'+sxAr('الدافعون')+'</th><th class="n">Séances'+sxAr('الحصص')+'</th><th class="n">Présence'+sxAr('الحضور')+'</th></tr>'+act+'</table></div>':'')+
+   '<div class="blk"><h3><span>RÈGLEMENTS EFFECTUÉS</span>'+sxAr('التسويات المنجزة')+'</h3><table class="t"><tr><th>Date'+sxAr('التاريخ')+'</th><th>Bon N°'+sxAr('رقم الوصل')+'</th><th>Mode'+sxAr('الطريقة')+'</th><th class="n">Montant'+sxAr('المبلغ')+'</th></tr>'+(vrows||'<tr><td colspan="4" style="color:#6b7280">Aucun règlement pour ce mois.'+sxAr('لا توجد تسوية لهذا الشهر')+'</td></tr>')+'<tr class="tot"><td>Total réglé'+sxAr('مجموع المسدَّد')+'</td><td></td><td></td><td class="n">'+sxM(q.paid)+' DT</td></tr></table></div>'+
    '<div class="hero"><div><i>MONTANT DU MOIS<span class="ar">المبلغ المستحق</span></i><b>'+sxM(q.due)+' DT</b></div><div class="rs"><i>RESTE À RÉGLER<span class="ar">المتبقي</span></i><b class="'+(q.rest>0?'ko':'')+'">'+sxM(q.rest)+' DT</b></div></div>'+
-   '<div class="wd">Arrêté le présent décompte à la somme de : <b>'+sxE(sxWords(q.due))+'</b>.</div>'+
+   '<div class="wd">Arrêté le présent décompte à la somme de : <b>'+sxE(sxWords(q.due))+'</b>.<span class="ar" style="display:block;text-align:right">حُرّر هذا البيان بمبلغ إجمالي قدره: <b>'+sxE(sxArWords(q.due))+'</b>.</span></div>'+
    '<div class="sg"><div><b><span>LE COACH</span>'+sxAr('المدرب')+'</b><span class="rc">Je reconnais avoir reçu les sommes réglées ci-dessus.<br><span class="ar" style="display:block;text-align:right">أقرّ باستلام المبالغ المسدَّدة المذكورة أعلاه.</span></span>Date et signature</div><div><b><span>L\'ASSOCIATION</span>'+sxAr('الجمعية')+'</b><span class="rc">Le trésorier · أمين المال</span>Signature et cachet</div></div>'+
    '<div class="pf">'+sxQ('SYNOX|REGL|'+coCode(c)+'|'+ym)+'<span>N° '+sxE(coCode(c))+'-'+ym.replace('-','')+' · Document interne · وثيقة داخلية</span><span>Établi par <b>'+sxE((S.profile&&S.profile.staff_code)||'—')+'</b> le '+sxD(todayStr())+' · Page 1 / '+N+'</span></div></div>';
   var pages=[p1];
