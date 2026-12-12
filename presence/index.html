@@ -2233,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.30.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.31.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2875,7 +2875,7 @@ function membersHtml(){
   return (S.membersErr?'<div class="err">'+esc(t('loadErr')+S.membersErr)+'</div>':'')+(imd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+imd+' '+GL('membres importés.','عضو تم استيراده.')+'</div>':'')+(rnd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+rnd+' '+GL('abonnement(s) renouvelé(s). Encaissez-les depuis la fiche du membre ou « Impayés ».','اشتراك تم تجديده. حصّلها من ملف العضو أو من «غير المسدَّدين».')+'</div>':'')+form+
    memTilesHtml()+'<div class="panel"><div class="bar"><input type="search" id="qMem" placeholder="'+t('search')+'" aria-label="'+t('search')+'">'+
    famDiscSel()+'<select id="fCoach" aria-label="'+GL('Coach','المدرب')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Avec / sans coach','مع / بدون مدرب')+'</option><option value="yes"'+(S.fCoach==='yes'?' selected':'')+'>'+GL('Avec coach','مع مدرب')+'</option><option value="no"'+(S.fCoach==='no'?' selected':'')+'>'+GL('Sans coach','بدون مدرب')+'</option></select><select id="fMed" aria-label="'+GL('Santé','الصحة')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Santé : tous','الصحة: الكل')+'</option><option value="yes"'+(S.fMed==='yes'?' selected':'')+'>⚕️ '+GL('Note médicale','لديه ملاحظة طبية')+'</option></select><select id="fCat" aria-label="'+t('cat')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+copt+'</select>'+
-   '<button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
+   '<button class="btn" id="bMemPrint" type="button">🖨 '+GL('Imprimer la liste','طباعة القائمة')+'</button><button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
    '<details class="mtools" id="mTools"><summary class="btn">⋯ '+GL('Outils','أدوات')+'</summary><div class="mtp"><button class="btn" id="bMemXls">Excel</button>'+(canEditMembers()?'<button class="btn" id="bImp">'+di('upload','currentColor',16)+' '+GL('Importer','استيراد')+'</button><button class="btn" id="bCards">'+di('idcard','currentColor',16)+' '+GL('Cartes (badges)','البطاقات (البادج)')+'</button>':'')+(socRole()?'<button class="btn" id="bSocAll">'+GL('Aides sociales','المساعدات الاجتماعية')+'</button>':'')+'</div></details>'+(canEditMembers()?'<button class="btn pri" id="bAdd">'+t('add')+'</button>':'')+'</div>'+
    '<div id="mBulk" class="mbulk" hidden></div><div class="who" id="mCount" style="margin:-4px 0 8px"></div>'+
    '<div id="cfBar">'+cfBarInner()+'</div><div class="tw"><table><thead id="thMem">'+headInner()+'</thead><tbody id="tbMem">'+rowsHtml('')+'</tbody></table></div></div>';
@@ -3184,6 +3184,7 @@ function bindMembers(){
     var l=memFiltered($('qMem')?$('qMem').value:'');
     dlBlob('membres-'+todayStr()+'.xls',xlsBook([{name:GL('Membres','الأعضاء'),cols:[[GL('Code','المعرّف'),'s'],[GL('Nom','اللقب'),'s'],[GL('Prénom','الاسم'),'s'],[GL('Sexe','الجنس'),'s'],[GL('Naissance','الميلاد'),'s'],[GL('Âge','العمر'),'s'],[GL('Catégorie','الفئة'),'s'],[GL('Téléphone','الهاتف'),'s'],[GL('Tél. tuteur','هاتف الولي'),'s'],[GL('E-mail tuteur','بريد الولي'),'s'],[GL('Ville','المدينة'),'s'],[GL('Fin abonnement','نهاية الاشتراك'),'s'],[GL('Solde dû','المتبقي'),'m'],[GL('Statut','الحالة'),'s'],[GL('Dossier à régler','نواقص الملف'),'n']],rows:l.map(function(m){ var c=catShow(m); return [codeStr(m),m.last_name,m.first_name,m.gender==='M'?t('male'):(m.gender==='F'?t('female'):''),m.birth_date||'',ageStrL(m.birth_date),c?catLabel(c):'',m.phone||'',m.guardian_phone||'',m.guardian_email||'',m.city||'',(S.lastEnd||{})[m.id]||'',(S.bal||{})[m.id]||0,t('st')[m.status],docIssues(m)]; })}]));
   };
+  if($('bMemPrint')) $('bMemPrint').onclick=function(){ printMemList($('qMem')?$('qMem').value:''); };
   if($('bAdv')) $('bAdv').onclick=function(){ S.modal='adv'; render(); };
   if($('bAdvX')) $('bAdvX').onclick=function(){ S.adv={}; render(); };
   if($('fAdv')){
@@ -3193,6 +3194,54 @@ function bindMembers(){
   if($('mCount')) $('mCount').textContent=(S.shown||0)+' / '+S.members.length+' '+GL('membres','عضو');
   bindMemberForm(null);
   bindDel(); bindOpen();
+}
+
+/* ===== v1.31 : طباعة قائمة الأعضاء (حسب البحث والفلاتر والترتيب الحاليين) ===== */
+function memFilterNote(q){
+  var o=[]; q=(q||'').trim();
+  if(q) o.push(GL('Recherche : ','بحث: ')+'« '+q+' »');
+  if(S.fFam){ try{ (famList()||[]).forEach(function(x){ if(x.id===S.fFam) o.push(GL('Famille : ','العائلة: ')+famName(x)); }); }catch(e){} }
+  if(S.fDisc){ var d=discOf(S.fDisc); if(d) o.push(GL('Discipline : ','الاختصاص: ')+(d.name||'')); }
+  if(S.fCoach) o.push(S.fCoach==='yes'?GL('Avec coach','مع مدرب'):GL('Sans coach','بدون مدرب'));
+  try{ Object.keys(S.cf||{}).filter(function(k){ return cfActive(k); }).forEach(function(k){ o.push(cfDesc(k)); }); }catch(e){}
+  if(advCount()) o.push(GL('Filtres avancés ('+advCount()+')','فلاتر متقدمة ('+advCount()+')'));
+  return o;
+}
+function printMemList(q){
+  var l=memFiltered(q||''); if(!l.length){ uiToast(GL('Aucun membre à imprimer.','لا يوجد أعضاء للطباعة.')); return; }
+  var a=assoc(), gmap={}; (S.gm||[]).forEach(function(x){ (gmap[x.member_id]=gmap[x.member_id]||[]).push(x.group_id); });
+  var gname=function(id){ var g=(S.groups||[]).filter(function(z){ return z.id===id; })[0]; return g?g.name:''; };
+  var tot=0, nsol=0, fin=canFin();
+  var rows=l.map(function(m,i){
+    var c=catShow(m), bal=(S.bal||{})[m.id]||0, end=(S.lastEnd||{})[m.id], st=subState(end), grp=(gmap[m.id]||[]).map(gname).filter(Boolean).join(' · ');
+    if(bal>0){ tot+=bal; nsol++; }
+    return '<tr><td class="n">'+(i+1)+'</td><td><b>'+esc(m.last_name)+' '+esc(m.first_name)+'</b><i>'+esc(codeStr(m))+'</i></td><td>'+esc(c?catLabel(c):'—')+(grp?'<i>'+esc(grp)+'</i>':'')+'</td><td class="n">'+esc(ageStrL(m.birth_date))+'</td><td class="n" dir="ltr">'+esc(m.phone||m.guardian_phone||'—')+'</td>'+
+      '<td class="'+(st==='expired'?'bad':st==='soon'?'wn':'')+'">'+(end?esc(sxD(end)):'—')+'<i>'+esc(t('sS')[st]||'')+'</i></td>'+(fin?'<td class="n'+(bal>0?' bad':'')+'">'+(bal>0?esc(money(bal)):'—')+'</td>':'')+'<td>'+esc(t('st')[m.status]||m.status)+'</td></tr>';
+  }).join('');
+  var nt=memFilterNote(q), nA=l.filter(function(m){ return m.status==='active'; }).length;
+  var css='<style id="mlpcss">@media print{#pa .mlp{font-family:Inter,Cairo,Arial,sans-serif;color:#111;font-size:8.6pt}'+
+    '#pa .mlp .hd{display:flex;align-items:center;gap:12px;border-bottom:2.5px solid #14532d;padding-bottom:8px;margin-bottom:8px}'+
+    '#pa .mlp .hd img{width:50px;height:50px;object-fit:contain}#pa .mlp .hd .nm b{display:block;font-size:13pt;color:#14532d;letter-spacing:.5px}#pa .mlp .hd .nm span{font-size:8pt;color:#8a6d2b;letter-spacing:2px}'+
+    '#pa .mlp .hd .tt{margin-inline-start:auto;text-align:right}#pa .mlp .hd .tt h1{margin:0;font-size:14pt;color:#14532d}#pa .mlp .hd .tt h1 span{display:block;font-family:Cairo,Inter,sans-serif;font-size:12pt;color:#8a6d2b}#pa .mlp .hd .tt small{display:block;color:#555;margin-top:2px;font-size:7.6pt}'+
+    '#pa .mlp .kp{display:flex;gap:10px;margin:6px 0 8px}#pa .mlp .kp div{border:1px solid #d7e4db;border-radius:6px;padding:4px 10px;background:#f4f8f5}#pa .mlp .kp b{display:block;font-size:11pt;color:#14532d}#pa .mlp .kp span{font-size:7pt;color:#555}'+
+    '#pa .mlp .nt{font-size:7.6pt;color:#444;margin-bottom:6px}'+
+    '#pa .mlp table{width:100%;border-collapse:collapse}#pa .mlp thead{display:table-header-group}#pa .mlp tr{break-inside:avoid;page-break-inside:avoid}'+
+    '#pa .mlp th{background:#14532d;color:#fff;font-size:7.6pt;text-align:left;padding:5px 6px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}#pa .mlp th small{display:block;font-family:Cairo,sans-serif;font-weight:600;font-size:7pt;color:#d9c48a}'+
+    '#pa .mlp td{padding:4px 6px;border-bottom:1px solid #e3e8e5;vertical-align:top}#pa .mlp tbody tr:nth-child(even) td{background:#f7faf8;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '#pa .mlp td i{display:block;font-style:normal;font-size:6.8pt;color:#6b7280}#pa .mlp .n{text-align:right;white-space:nowrap}#pa .mlp .bad{color:#9b1c1c;font-weight:700}#pa .mlp .bad i{color:#9b1c1c}#pa .mlp .wn{color:#a35a00}'+
+    '#pa .mlp .ft{margin-top:8px;font-size:7pt;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ccc;padding-top:4px}'+
+    '@page{size:A4 portrait;margin:11mm 10mm 13mm;@bottom-center{content:"Page " counter(page) " / " counter(pages);font-size:7pt;color:#666}}}</style>';
+  var th=function(fr,ar){ return '<th>'+fr+'<small>'+ar+'</small></th>'; };
+  var html=css+'<div class="mlp"><div class="hd">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div class="nm"><b>MEJERDA SPORT</b><span>MEDJEZ EL BAB</span></div>'+
+    '<div class="tt"><h1>LISTE DES MEMBRES<span>قائمة الأعضاء</span></h1><small>'+esc(GL('Édité le ','طُبعت في '))+esc(sxD(todayStr()))+'</small></div></div>'+
+    '<div class="kp"><div><b>'+l.length+'</b><span>'+esc(GL('Membres listés','عدد الأعضاء'))+'</span></div><div><b>'+nA+'</b><span>'+esc(GL('Actifs','نشطون'))+'</span></div>'+((fin&&nsol)?'<div><b>'+nsol+'</b><span>'+esc(GL('Avec solde dû','عليهم متبقٍّ'))+'</span></div><div><b>'+esc(money(tot))+'</b><span>'+esc(GL('Total dû','مجموع المتبقي'))+'</span></div>':'')+'</div>'+
+    (nt.length?'<div class="nt"><b>'+esc(GL('Filtres : ','الفلاتر: '))+'</b>'+esc(nt.join(' · '))+'</div>':'')+
+    '<table><thead><tr>'+th('N°','#')+th('Nom &amp; prénom','الاسم واللقب')+th('Catégorie / Groupe','الفئة / المجموعة')+th('Âge','العمر')+th('Téléphone','الهاتف')+th('Abonnement','الاشتراك')+(fin?th('Solde dû','المتبقي'):'')+th('Statut','الحالة')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="ft"><span>SYNOX · Gestion Sportive</span><span>'+esc(GL('Par ','بواسطة '))+esc((S.profile&&S.profile.staff_code)||'—')+'</span></div></div>';
+  $('pa').innerHTML=html;
+  var old=$('pgs'); if(old) old.remove();
+  document.body.classList.add('pr');
+  setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ document.body.classList.remove('pr'); var x=$('mlpcss'); if(x) x.remove(); $('pa').innerHTML=''; },800); },350);
 }
 function bindOpen(){ bindOpen0(); bindHover(); try{ mBulkRender(); }catch(e){} }
 function bindOpen0(){
