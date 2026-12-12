@@ -2233,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.31.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.31.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3215,7 +3215,8 @@ function printMemList(q){
   var rows=l.map(function(m,i){
     var c=catShow(m), bal=(S.bal||{})[m.id]||0, end=(S.lastEnd||{})[m.id], st=subState(end), grp=(gmap[m.id]||[]).map(gname).filter(Boolean).join(' · ');
     if(bal>0){ tot+=bal; nsol++; }
-    return '<tr><td class="n">'+(i+1)+'</td><td><b>'+esc(m.last_name)+' '+esc(m.first_name)+'</b><i>'+esc(codeStr(m))+'</i></td><td>'+esc(c?catLabel(c):'—')+(grp?'<i>'+esc(grp)+'</i>':'')+'</td><td class="n">'+esc(ageStrL(m.birth_date))+'</td><td class="n" dir="ltr">'+esc(m.phone||m.guardian_phone||'—')+'</td>'+
+    var ini=String((m.first_name||'?')[0]+(m.last_name||'')[0]).toUpperCase(), pic=m.photo?'<img src="'+esc(m.photo)+'" alt="">':'<span>'+esc(ini)+'</span>';
+    return '<tr><td class="n">'+(i+1)+'</td><td class="pc">'+pic+'</td><td><b>'+esc(m.last_name)+' '+esc(m.first_name)+'</b><i>'+esc(codeStr(m))+'</i></td><td>'+esc(c?catLabel(c):'—')+(grp?'<i>'+esc(grp)+'</i>':'')+'</td><td class="n">'+esc(ageStrL(m.birth_date))+'</td><td class="n" dir="ltr">'+esc(m.phone||m.guardian_phone||'—')+'</td>'+
       '<td class="'+(st==='expired'?'bad':st==='soon'?'wn':'')+'">'+(end?esc(sxD(end)):'—')+'<i>'+esc(t('sS')[st]||'')+'</i></td>'+(fin?'<td class="n'+(bal>0?' bad':'')+'">'+(bal>0?esc(money(bal)):'—')+'</td>':'')+'<td>'+esc(t('st')[m.status]||m.status)+'</td></tr>';
   }).join('');
   var nt=memFilterNote(q), nA=l.filter(function(m){ return m.status==='active'; }).length;
@@ -3229,6 +3230,7 @@ function printMemList(q){
     '#pa .mlp th{background:#14532d;color:#fff;font-size:7.6pt;text-align:left;padding:5px 6px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}#pa .mlp th small{display:block;font-family:Cairo,sans-serif;font-weight:600;font-size:7pt;color:#d9c48a}'+
     '#pa .mlp td{padding:4px 6px;border-bottom:1px solid #e3e8e5;vertical-align:top}#pa .mlp tbody tr:nth-child(even) td{background:#f7faf8;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
     '#pa .mlp td i{display:block;font-style:normal;font-size:6.8pt;color:#6b7280}#pa .mlp .n{text-align:right;white-space:nowrap}#pa .mlp .bad{color:#9b1c1c;font-weight:700}#pa .mlp .bad i{color:#9b1c1c}#pa .mlp .wn{color:#a35a00}'+
+    '#pa .mlp td.pc{width:34px;padding:3px 4px}#pa .mlp .pc img,#pa .mlp .pc span{display:flex;width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid #d9c48a}#pa .mlp .pc span{align-items:center;justify-content:center;background:#e8efe9;color:#14532d;font-weight:800;font-size:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
     '#pa .mlp .ft{margin-top:8px;font-size:7pt;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ccc;padding-top:4px}'+
     '@page{size:A4 portrait;margin:11mm 10mm 13mm;@bottom-center{content:"Page " counter(page) " / " counter(pages);font-size:7pt;color:#666}}}</style>';
   var th=function(fr,ar){ return '<th>'+fr+'<small>'+ar+'</small></th>'; };
@@ -3236,12 +3238,12 @@ function printMemList(q){
     '<div class="tt"><h1>LISTE DES MEMBRES<span>قائمة الأعضاء</span></h1><small>'+esc(GL('Édité le ','طُبعت في '))+esc(sxD(todayStr()))+'</small></div></div>'+
     '<div class="kp"><div><b>'+l.length+'</b><span>'+esc(GL('Membres listés','عدد الأعضاء'))+'</span></div><div><b>'+nA+'</b><span>'+esc(GL('Actifs','نشطون'))+'</span></div>'+((fin&&nsol)?'<div><b>'+nsol+'</b><span>'+esc(GL('Avec solde dû','عليهم متبقٍّ'))+'</span></div><div><b>'+esc(money(tot))+'</b><span>'+esc(GL('Total dû','مجموع المتبقي'))+'</span></div>':'')+'</div>'+
     (nt.length?'<div class="nt"><b>'+esc(GL('Filtres : ','الفلاتر: '))+'</b>'+esc(nt.join(' · '))+'</div>':'')+
-    '<table><thead><tr>'+th('N°','#')+th('Nom &amp; prénom','الاسم واللقب')+th('Catégorie / Groupe','الفئة / المجموعة')+th('Âge','العمر')+th('Téléphone','الهاتف')+th('Abonnement','الاشتراك')+(fin?th('Solde dû','المتبقي'):'')+th('Statut','الحالة')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<table><thead><tr>'+th('N°','#')+th('Photo','صورة')+th('Nom &amp; prénom','الاسم واللقب')+th('Catégorie / Groupe','الفئة / المجموعة')+th('Âge','العمر')+th('Téléphone','الهاتف')+th('Abonnement','الاشتراك')+(fin?th('Solde dû','المتبقي'):'')+th('Statut','الحالة')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
     '<div class="ft"><span>SYNOX · Gestion Sportive</span><span>'+esc(GL('Par ','بواسطة '))+esc((S.profile&&S.profile.staff_code)||'—')+'</span></div></div>';
   $('pa').innerHTML=html;
   var old=$('pgs'); if(old) old.remove();
   document.body.classList.add('pr');
-  setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ document.body.classList.remove('pr'); var x=$('mlpcss'); if(x) x.remove(); $('pa').innerHTML=''; },800); },350);
+  Promise.all([].slice.call($('pa').querySelectorAll('img')).map(function(im){ return im.decode?im.decode().catch(function(){}):null; })).then(function(){ setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ document.body.classList.remove('pr'); var x=$('mlpcss'); if(x) x.remove(); $('pa').innerHTML=''; },800); },300); });
 }
 function bindOpen(){ bindOpen0(); bindHover(); try{ mBulkRender(); }catch(e){} }
 function bindOpen0(){
