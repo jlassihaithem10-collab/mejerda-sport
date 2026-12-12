@@ -107,6 +107,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .upl{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 .upl.ok{color:#0f7a3a;background:#e6f7ec;border-color:#bfe6cc}.upl.wn{color:#a35a00;background:#fff3e0;border-color:#f3d9ad}
 .upl.ko{color:#a11d1d;background:#fdeaea;border-color:#f1c2c2}.upl.id{color:#555b7a;background:#eef0f7}
+/* ===== v1.30 : قصّ الصور ===== */
+.crpov{position:fixed;inset:0;z-index:100000;background:rgba(10,12,24,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.crpbox{background:var(--card,#fff);color:var(--tx,#111);border-radius:18px;padding:16px 18px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.crpbox h3{margin:0;font-size:16px}
+.crpc{border-radius:14px;background:#222;touch-action:none;cursor:grab;max-width:100%}
+.crpc:active{cursor:grabbing}
+.crpz{display:flex;align-items:center;gap:10px;width:100%;max-width:340px}.crpz input{flex:1}
+.crpt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.crph{margin:0;font-size:12px;opacity:.7;text-align:center;line-height:1.5}
+.crpa{display:flex;gap:10px;justify-content:center;width:100%}.crpa .btn{flex:1;padding:11px 14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .akp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-height:104px}
@@ -2134,7 +2144,7 @@ function bindAccount(){
     render(); setTimeout(function(){ var m2=$('acPwM'); if(m2){ m2.className='okmsg'; m2.textContent='✓ '+GL('Mot de passe changé. Utilisez-le à la prochaine connexion.','تم تغيير كلمة السر. استعملها في الدخول القادم.'); } },0);
   };
   if($('acPhoneSave')) $('acPhoneSave').onclick=async function(){ var m=$('acPhoneM'); var ok=await saveMyProfile({phone:$('acPhone').value.trim()||null}); if(ok){ m.className='okmsg'; m.textContent='✓'; } };
-  if($('acPhoto')) $('acPhoto').onchange=async function(){ var fl=this.files[0]; if(!fl) return; try{ var d=await shrinkImg(fl,320,.8); if(await saveMyProfile({photo:d})) render(); }catch(e){ var m=$('acProfM'); if(m) m.textContent=t('badImg'); } };
+  if($('acPhoto')) $('acPhoto').onchange=async function(){ var fl=this.files[0]; if(!fl) return; try{ var d=await cropImg(fl,320,.8); this.value=''; if(d&&await saveMyProfile({photo:d})) render(); }catch(e){ var m=$('acProfM'); if(m) m.textContent=t('badImg'); } };
   if($('acPhotoDel')) $('acPhotoDel').onclick=async function(){ if(await saveMyProfile({photo:null})) render(); };
   if($('acOutAll')) $('acOutAll').onclick=async function(){ if(!await uiConfirm(GL('Toutes les sessions ouvertes (ordinateurs, téléphones) seront fermées, y compris celle-ci.','سيتم غلق كل الجلسات المفتوحة (حواسيب وهواتف) بما فيها هذه.'),{title:GL('Déconnecter tous les appareils ?','الخروج من كل الأجهزة؟'),danger:true,icon:'lock',ok:GL('Tout déconnecter','خروج من الكل')})) return; try{ await sb.auth.signOut({scope:'global'}); }catch(e){} qcDrop(); S._warm=false; S.user=null; S.profile=null; renderAuth(GL('Vous avez été déconnecté de tous les appareils.','تم الخروج من كل الأجهزة.'),true); };
   if($('acThrSave')) $('acThrSave').onclick=async function(){
@@ -2223,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.29.3</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.30.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3047,7 +3057,7 @@ function memberFormModal(m){
   S.photo = m ? (m.photo||'') : '';
   var body='<form id="fMem" novalidate>'+
    '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img id="mPrev" alt="" '+(S.photo?'src="'+esc(S.photo)+'"':'')+' style="width:72px;height:72px;border-radius:18px;object-fit:cover;background:var(--inp);border:1px solid var(--line);'+(S.photo?'':'visibility:hidden')+'">'+
-   '<div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm" for="mPhoto" style="cursor:pointer">'+t('photo')+'</label><input type="file" id="mPhoto" accept="image/*" hidden><button type="button" class="btn sm" id="mCam">'+GL('📷 Prendre une photo','📷 التقاط صورة بالكاميرا')+'</button><input type="file" id="mCamIn" accept="image/*" capture="user" hidden><button type="button" class="link" id="mPhotoDel">'+t('removePhoto')+'</button></div></div>'+
+   '<div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm" for="mPhoto" style="cursor:pointer">'+t('photo')+'</label><input type="file" id="mPhoto" accept="image/*" hidden><button type="button" class="btn sm" id="mCam">'+GL('📷 Prendre une photo','📷 التقاط صورة بالكاميرا')+'</button><input type="file" id="mCamIn" accept="image/*" capture="user" hidden><button type="button" class="btn sm" id="mCrop">✂ '+GL('Recadrer','قصّ الصورة')+'</button><button type="button" class="link" id="mPhotoDel">'+t('removePhoto')+'</button></div></div>'+
    '<div class="grid2">'+f('mFirst',t('first'),'text',v('first_name'))+f('mLast',t('last'),'text',v('last_name'))+
    '<div class="field"><label for="mGender">'+t('gender')+'</label><select id="mGender"><option value="">—</option><option value="M"'+(v('gender')==='M'?' selected':'')+'>'+t('male')+'</option><option value="F"'+(v('gender')==='F'?' selected':'')+'>'+t('female')+'</option></select></div>'+
    f('mBirth',t('birth'),'date',v('birth_date'))+f('mPhone',t('phone'),'tel',v('phone'))+f('mGName',t('gname'),'text',v('guardian_name'))+f('mGPhone',t('gphone'),'tel',v('guardian_phone'))+f('mGEmail',t('gemail'),'email',v('guardian_email'))+lselText('mGWork',t('gwork'),'work',v('guardian_work'),canEditMembers())+'</div>'+
@@ -3062,6 +3072,61 @@ function shrinkImg(file,max,q){
     var im=new Image(), u=URL.createObjectURL(file);
     im.onload=function(){ var k=Math.min(1,max/Math.max(im.width,im.height)), w=Math.round(im.width*k), h=Math.round(im.height*k), c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',q)); };
     im.onerror=function(){ rej(new Error('image')); }; im.src=u;
+  });
+}
+
+/* ===== v1.30 : أداة قصّ الصور (Rogner) — تُرجع صورة مربعة؛ null عند الإلغاء ===== */
+function cropImg(src,out,q){
+  return new Promise(function(res,rej){
+    var isF=typeof src!=='string', url=isF?URL.createObjectURL(src):src, im=new Image();
+    im.onerror=function(){ if(isF) URL.revokeObjectURL(url); rej(new Error('image')); };
+    im.onload=function(){
+      if(isF) URL.revokeObjectURL(url);
+      var M=1800, k0=Math.min(1,M/Math.max(im.width,im.height)), base=document.createElement('canvas');
+      base.width=Math.max(1,Math.round(im.width*k0)); base.height=Math.max(1,Math.round(im.height*k0)); base.getContext('2d').drawImage(im,0,0,base.width,base.height);
+      var cur=base, W=Math.max(240,Math.min(340,window.innerWidth-64)), dpr=Math.min(2,window.devicePixelRatio||1), k=1, cx=0, cy=0, mn=1, done=false, pts={}, last=0;
+      var ov=document.createElement('div'); ov.className='crpov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',GL('Recadrer la photo','قصّ الصورة'));
+      ov.innerHTML='<div class="crpbox"><h3>'+esc(GL('Recadrer la photo','قصّ الصورة'))+'</h3>'+
+        '<canvas class="crpc" id="crpC" width="'+Math.round(W*dpr)+'" height="'+Math.round(W*dpr)+'" style="width:'+W+'px;height:'+W+'px" aria-label="'+esc(GL('Zone de recadrage','منطقة القصّ'))+'"></canvas>'+
+        '<div class="crpz"><button type="button" class="btn sm" id="crpM" aria-label="'+esc(GL('Réduire','تصغير'))+'">−</button><input type="range" id="crpR" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><button type="button" class="btn sm" id="crpP" aria-label="'+esc(GL('Agrandir','تكبير'))+'">+</button></div>'+
+        '<div class="crpt"><button type="button" class="btn sm" id="crpL">↺ '+esc(GL('Pivoter','تدوير'))+'</button><button type="button" class="btn sm" id="crpRr">↻ '+esc(GL('Pivoter','تدوير'))+'</button><button type="button" class="btn sm" id="crpF">'+esc(GL('Réinitialiser','إعادة ضبط'))+'</button></div>'+
+        '<p class="crph">'+esc(GL('Glissez la photo pour la déplacer, utilisez le zoom. Le cercle = ce qui apparaîtra sur la carte.','اسحب الصورة لتحريكها واستعمل التقريب. الدائرة = ما سيظهر في البطاقة.'))+'</p>'+
+        '<div class="crpa"><button type="button" class="btn" id="crpN">'+esc(t('cancel'))+'</button><button type="button" class="btn pri" id="crpY">'+esc(GL('Valider le recadrage','تأكيد القصّ'))+'</button></div></div>';
+      document.body.appendChild(ov);
+      var cv=ov.querySelector('#crpC'), ctx=cv.getContext('2d'), rg=ov.querySelector('#crpR');
+      var clamp=function(){ var h=W/(2*k); cx=Math.min(Math.max(cx,h),cur.width-h); cy=Math.min(Math.max(cy,h),cur.height-h); };
+      var draw=function(){
+        ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,W); var h=W/k;
+        ctx.drawImage(cur,cx-h/2,cy-h/2,h,h,0,0,W,W);
+        ctx.fillStyle='rgba(0,0,0,.58)'; ctx.beginPath(); ctx.rect(0,0,W,W); ctx.arc(W/2,W/2,W/2-7,0,Math.PI*2,true); ctx.fill('evenodd');
+        ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(W/2,W/2,W/2-7,0,Math.PI*2); ctx.stroke();
+      };
+      var fit=function(){ mn=Math.max(W/cur.width,W/cur.height); k=mn; cx=cur.width/2; cy=cur.height/2; rg.value=1; draw(); };
+      var setZ=function(v){ v=Math.min(4,Math.max(1,v)); var cz=k/mn; k=mn*v; rg.value=v; clamp(); draw(); return cz; };
+      var rot=function(dir){ var n=document.createElement('canvas'); n.width=cur.height; n.height=cur.width; var c=n.getContext('2d'); c.translate(n.width/2,n.height/2); c.rotate(dir*Math.PI/2); c.drawImage(cur,-cur.width/2,-cur.height/2); cur=n; fit(); };
+      var close=function(v){ if(done) return; done=true; document.removeEventListener('keydown',kd,true); if(ov.parentNode) ov.parentNode.removeChild(ov); res(v); };
+      var kd=function(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(null); } };
+      document.addEventListener('keydown',kd,true);
+      cv.addEventListener('pointerdown',function(e){ cv.setPointerCapture(e.pointerId); pts[e.pointerId]={x:e.clientX,y:e.clientY}; last=0; });
+      cv.addEventListener('pointermove',function(e){
+        var p=pts[e.pointerId]; if(!p) return; var ids=Object.keys(pts);
+        if(ids.length===1){ cx-=(e.clientX-p.x)/k; cy-=(e.clientY-p.y)/k; p.x=e.clientX; p.y=e.clientY; clamp(); draw(); }
+        else{ p.x=e.clientX; p.y=e.clientY; var a=pts[ids[0]], b=pts[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y); if(last){ setZ(k/mn*d/last); } last=d; }
+      });
+      var up=function(e){ delete pts[e.pointerId]; last=0; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+      cv.addEventListener('wheel',function(e){ e.preventDefault(); setZ(k/mn*(e.deltaY<0?1.08:1/1.08)); },{passive:false});
+      rg.oninput=function(){ setZ(parseFloat(rg.value)); };
+      ov.querySelector('#crpP').onclick=function(){ setZ(k/mn+.25); }; ov.querySelector('#crpM').onclick=function(){ setZ(k/mn-.25); };
+      ov.querySelector('#crpL').onclick=function(){ rot(-1); }; ov.querySelector('#crpRr').onclick=function(){ rot(1); }; ov.querySelector('#crpF').onclick=fit;
+      ov.querySelector('#crpN').onclick=function(){ close(null); };
+      ov.querySelector('#crpY').onclick=function(){
+        var h=W/k, side=Math.max(1,Math.min(out||360,Math.round(h))), o=document.createElement('canvas'); o.width=o.height=side;
+        var c=o.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,side,side); c.drawImage(cur,cx-h/2,cy-h/2,h,h,0,0,side,side);
+        close(o.toDataURL('image/jpeg',q||.85));
+      };
+      fit(); ov.querySelector('#crpY').focus();
+    };
+    im.src=url;
   });
 }
 function camShot(onShot,onFail){
@@ -3094,10 +3159,11 @@ function bindMemberForm(editId){
       if(!hit.length){ box.style.display='none'; return; }
       box.style.display='block'; box.textContent='⚠ '+GL('Ce numéro existe déjà : ','هذا الرقم مسجَّل مسبقاً: ')+hit.slice(0,4).map(function(x){ return (x.last_name||'')+' '+(x.first_name||''); }).join(' · ')+' — '+GL('même famille : la remise fratrie sera appliquée automatiquement. Vérifiez qu\'il ne s\'agit pas d\'un doublon.','نفس العائلة: يُطبَّق خصم الإخوة تلقائياً. تأكد أنه ليس تسجيلاً مكرراً.'); };
     ['mPhone','mGPhone'].forEach(function(id){ if($(id)){ $(id).addEventListener('input',chk); $(id).addEventListener('change',chk); } }); chk(); })();
-  $('mPhoto').onchange=async function(){ var fl=this.files[0]; if(!fl) return; try{ S.photo=await shrinkImg(fl,360,.8); var p=$('mPrev'); p.src=S.photo; p.style.visibility='visible'; }catch(e){ $('mMsg').textContent=t('badImg'); } };
-  var setPh=async function(fl){ try{ S.photo=await shrinkImg(fl,360,.8); var p=$('mPrev'); p.src=S.photo; p.style.visibility='visible'; }catch(e){ $('mMsg').textContent=t('badImg'); } };
-  $('mCamIn').onchange=function(){ if(this.files[0]) setPh(this.files[0]); };
-  $('mCam').onclick=function(){ camShot(setPh,function(){ $('mCamIn').click(); }); };
+  var setPh=async function(fl,skip){ try{ var d=skip?await shrinkImg(fl,360,.8):await cropImg(fl,360,.8); if(!d) return; S.photo=d; var p=$('mPrev'); p.src=S.photo; p.style.visibility='visible'; }catch(e){ $('mMsg').textContent=t('badImg'); } };
+  $('mPhoto').onchange=async function(){ var fl=this.files[0]; this.value=''; if(fl) await setPh(fl); };
+  $('mCamIn').onchange=async function(){ var fl=this.files[0]; this.value=''; if(fl) await setPh(fl); };
+  $('mCam').onclick=function(){ camShot(function(b){ setPh(b,true); },function(){ $('mCamIn').click(); }); };
+  $('mCrop').onclick=async function(){ if(!S.photo){ $('mMsg').textContent=GL('Ajoutez d\'abord une photo.','أضف صورة أولاً.'); return; } try{ var d=await cropImg(S.photo,360,.85); if(!d) return; S.photo=d; var p=$('mPrev'); p.src=d; p.style.visibility='visible'; }catch(e){ $('mMsg').textContent=t('badImg'); } };
   $('mPhotoDel').onclick=function(){ S.photo=''; var p=$('mPrev'); p.removeAttribute('src'); p.style.visibility='hidden'; };
   $('fMem').onsubmit=function(e){ e.preventDefault(); saveMember(editId); };
 }
@@ -4397,7 +4463,7 @@ function coAv(c,sz){ var n=String(c.full_name||'?').trim().split(/\s+/); return 
 function cPhotoBlock(c){
   S.cphoto=c?(c.photo||''):'';
   return '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img id="cPrev" alt="" '+(S.cphoto?'src="'+esc(S.cphoto)+'"':'')+' style="width:72px;height:72px;border-radius:18px;object-fit:cover;background:var(--inp);border:1px solid var(--line);'+(S.cphoto?'':'visibility:hidden')+'">'+
-   '<div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm" for="cPhoto" style="cursor:pointer">'+t('photo')+'</label><input type="file" id="cPhoto" accept="image/*" hidden><button type="button" class="btn sm" id="cCam">'+GL('📷 Prendre une photo','📷 التقاط صورة بالكاميرا')+'</button><input type="file" id="cCamIn" accept="image/*" capture="user" hidden><button type="button" class="link" id="cPhotoDel">'+t('removePhoto')+'</button></div></div>';
+   '<div style="display:flex;flex-direction:column;gap:6px"><label class="btn sm" for="cPhoto" style="cursor:pointer">'+t('photo')+'</label><input type="file" id="cPhoto" accept="image/*" hidden><button type="button" class="btn sm" id="cCam">'+GL('📷 Prendre une photo','📷 التقاط صورة بالكاميرا')+'</button><input type="file" id="cCamIn" accept="image/*" capture="user" hidden><button type="button" class="btn sm" id="cCrop">✂ '+GL('Recadrer','قصّ الصورة')+'</button><button type="button" class="link" id="cPhotoDel">'+t('removePhoto')+'</button></div></div>';
 }
 function coachModal(){
   if(S.modal!=='cform') return '';
@@ -4433,10 +4499,11 @@ function bindCoaches(){
 }
 function bindCoachForm(){
   if(!$('fCoach')) return;
-  var setCP=async function(fl){ try{ S.cphoto=await shrinkImg(fl,360,.8); var pv=$('cPrev'); pv.src=S.cphoto; pv.style.visibility='visible'; }catch(e){ $('cMsg2').textContent=t('badImg'); } };
-  $('cPhoto').onchange=function(){ if(this.files[0]) setCP(this.files[0]); };
-  $('cCamIn').onchange=function(){ if(this.files[0]) setCP(this.files[0]); };
-  $('cCam').onclick=function(){ camShot(setCP,function(){ $('cCamIn').click(); }); };
+  var setCP=async function(fl,skip){ try{ var d=skip?await shrinkImg(fl,360,.8):await cropImg(fl,360,.8); if(!d) return; S.cphoto=d; var pv=$('cPrev'); pv.src=S.cphoto; pv.style.visibility='visible'; }catch(e){ $('cMsg2').textContent=t('badImg'); } };
+  $('cPhoto').onchange=async function(){ var fl=this.files[0]; this.value=''; if(fl) await setCP(fl); };
+  $('cCamIn').onchange=async function(){ var fl=this.files[0]; this.value=''; if(fl) await setCP(fl); };
+  $('cCam').onclick=function(){ camShot(function(b){ setCP(b,true); },function(){ $('cCamIn').click(); }); };
+  $('cCrop').onclick=async function(){ if(!S.cphoto){ $('cMsg2').textContent=GL('Ajoutez d\'abord une photo.','أضف صورة أولاً.'); return; } try{ var d=await cropImg(S.cphoto,360,.85); if(!d) return; S.cphoto=d; var pv=$('cPrev'); pv.src=d; pv.style.visibility='visible'; }catch(e){ $('cMsg2').textContent=t('badImg'); } };
   $('cPhotoDel').onclick=function(){ S.cphoto=''; var pv=$('cPrev'); pv.removeAttribute('src'); pv.style.visibility='hidden'; };
   $('cPT').onchange=function(){ var v=$('cPT').value; $('xSal').hidden=v!=='monthly'; $('xPct').hidden=v!=='percent'; $('xSes').hidden=v!=='session'; };
   $('fCoach').onsubmit=async function(e){
