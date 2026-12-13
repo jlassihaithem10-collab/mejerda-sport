@@ -1482,7 +1482,7 @@ function briefFor(g){
 function athBadges(m){var x=extOf(m.id),b='';if(x.health)b+='<span class="pill bad" style="min-height:22px;font-size:12px">'+I.heart+esc(x.health)+'</span>';if(isBday(m.id))b+='<span class="pill accent" style="min-height:22px;font-size:12px">'+I.cake+t('bdayToday')+'</span>';return b}
 
 /* ----- بطاقة الرياضي ----- */
-async function openAth(id,from){S.athId=id;S.athFrom=from||S.view;S.ath=null;S.view='c-ath';window.scrollTo(0,0);render();
+async function openAth(id,from){if(S.cph===undefined&&S.role==='coach'){S.cph=null;rpc('sx_coach_phones').then(function(x){S.cph=x;render()}).catch(function(){S.cph={allowed:false,list:[]}})}S.athId=id;S.athFrom=from||S.view;S.ath=null;S.view='c-ath';window.scrollTo(0,0);render();
   try{S.ath=await rpc('sx_athlete_card',{mid:id});loadMeas(id);var pg=S.ath.progress||{};if(pg.has_photo&&S.photo[id]===undefined){S.photo[id]=null;rpc('sx_athlete_photo',{mid:id}).then(function(ph){S.photo[id]=ph||'';render()},function(){S.photo[id]=''})}}
   catch(e){S.ath={err:isNet(e)?t('netErr'):need18(e)}}render()}
 function cardStreak(att){var cur=0,best=0;att.forEach(function(x){if(x.st==='e')return;if(x.st==='a'){cur=0;return}cur++;if(cur>best)best=cur});return cur}
@@ -1506,6 +1506,7 @@ function vCAth(){
   var n=(a.notes||[])[0],myG=(a.groups||[]).filter(function(x){return x.mine})[0];
   h+='<div class="card tight"><div class="between"><h3>'+t('lastNote')+(n?' · '+esc(fmtYm(n.ym)):'')+'</h3>'+(n?starsRow(Math.round(noteAvg(n)),16):'')+'</div>'+(n?'<div class="pa-quote">«'+esc(n.body)+'»</div><span class="small muted">'+esc(n.coach||'')+'</span>':'<div class="small muted">'+t('noNoteYet')+'</div>')+(S.role==='coach'&&myG?'<button class="link small" data-a="athNote" data-g="'+myG.id+'" data-id="'+a.id+'" style="align-self:flex-start">'+t('writeNote')+'</button>':'')+'</div>';
   if((a.injuries||[]).length)h+='<div class="card tight"><h3>'+t('injuriesT')+'</h3>'+a.injuries.map(function(i){return '<div class="between"><span>'+esc(partL(i.part))+' · <span class="small muted">'+esc(fmtDate(String(i.at).slice(0,10),{day:'numeric',month:'short'}))+'</span></span>'+sevPill(i.severity)+'</div>'}).join('')+'</div>';
+  h+=coachPhBlock(S.athId);
   h+='<div class="grid2"><button class="btn danger" data-a="emerg">'+I.phone+t('emergency')+'</button><button class="btn ghost" data-a="injNew">'+I.plus+t('injuryReport')+'</button></div><div class="small muted" style="text-align:center">'+t('emNote')+'</div>';
   return wrap(h)+tabs(tb);
 }
@@ -2102,6 +2103,8 @@ async function act27(a,el,id,v){
   return false;
 }
 
+/* p28: المدرب المسموح له يرى رقم الولي (من بطاقة المدرب في البرنامج) */
+function coachPhBlock(mid){var c=S.cph;if(!c||!c.allowed)return '';var r=(c.list||[]).filter(function(x){return x.m===mid})[0];if(!r)return '';var h=bhContact(t('guardian')+(r.gl?' ('+r.gl+')':''),r.gn,r.gp);if(r.ph&&r.ph!==r.gp)h+=bhContact(t('athletePh'),'',r.ph);return h}
 var root=document.getElementById('root');
 var VIEWS={'b-mem':vBMem,'b-mem1':vBMem1,'b-coach':vBCoach,'pa-week':vPaWeek,'c-meas':vCMeas,'o-sizes':vOSizes,'c-ath':vCAth,'c-inj':vCInj,'c-dash':vCDash,'o-inj':vOInj,'o-coach':vOCoach,'o-health':vOHealth,'pa-conv':vPaConv,'pa-note':vPaNote,notes:vNotes,'o-conv':vOConv,'o-convnew':vOConvNew,'o-docs':vODocs,'pa-prog':vPaProg,'pa-ach':vPaAch,'pa-card':vPaCard,'b-home':vBHome,'b-req':vBReq,'h-home':vHHome,'h-act':vHAct,'p-home':vPHome,'p-log':vPLog,'t-cash':vTCash,'t-chq':vTChq,login:vLogin,activate:vActivate,norole:vNoRole,today:vToday,attend:vAttend,groups:vGroups,requests:vRequests,'pa-home':vPaHome,'pa-notifs':vPaNotifs,'pa-att':vPaAtt,'pa-sub':vPaSub,'pa-docs':vPaDocs,account:vAccount};
 function render(){
