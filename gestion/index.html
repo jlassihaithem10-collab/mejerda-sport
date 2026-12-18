@@ -3960,7 +3960,7 @@ function paymentsHtml(){
     var cqr=cq.map(function(p){ var due=p.cheque_due_on||'', late=due&&due<=td; return '<tr><td class="num"'+(late?' style="color:var(--bad);font-weight:700"':'')+'>'+esc(due||'—')+'</td><td>'+(p.direction==='in'?'↓ '+GL('À encaisser','للتحصيل'):'↑ '+GL('À débiter','للصرف'))+'</td><td><b>'+esc(payWho(p))+'</b><div class="who">'+esc(payTypeL(p))+'</div></td><td class="num">'+esc(p.cheque_number||'—')+'<div class="who">'+esc(p.cheque_bank||'')+'</div></td><td class="num" style="font-weight:700">'+money(p.amount_millimes)+'</td><td>'+(isMgr&&!dayClosedSync(p.paid_on)?'<select data-pst="'+p.id+'">'+['pending','cashed','bounced'].map(function(x){ return '<option value="'+x+'"'+(p.status===x?' selected':'')+'>'+psl(p,x)+'</option>'; }).join('')+'</select>':'<span class="pill s">'+psl(p)+'</span>')+'</td></tr>'; }).join('');
     return err+treasuryHtml()+closeHtml()+'<div class="panel"><h3 style="margin-bottom:8px">'+GL('Suivi des chèques en attente','متابعة الشيكات المعلّقة')+'</h3>'+(cq.length?'<div class="tw"><table><thead><tr><th>'+GL('Échéance','الاستحقاق')+'</th><th>'+GL('Sens','الاتجاه')+'</th><th>'+t('who')+'</th><th>'+GL('N° · banque','الرقم · البنك')+'</th><th>'+t('amount')+'</th><th>'+t('status')+'</th></tr></thead><tbody>'+cqr+'</tbody></table></div><p class="who" style="margin-top:8px">'+GL('En rouge : échéance atteinte, à déposer ou à vérifier à la banque.','بالأحمر: حلّ أجله، يُودع أو يُتابع مع البنك.')+'</p>':'<div class="empty">'+GL('Aucun chèque en attente.','لا توجد شيكات معلّقة.')+'</div>')+'</div>'+form;
   }
-  if(V==='salaries') return err+'<p class="who" style="margin:0 0 10px">'+GL('Rémunération de tous les coachs pour le mois choisi. « Payer » ouvre un bon de paiement prérempli ; le décompte de règlement s\'imprime pour signature.','أجور كل المدربين للشهر المختار. «دفع» يفتح سند صرف معبّأ مسبقاً، وبيان التسوية يُطبع للإمضاء.')+'</p>'+coPayPanel()+dedPanel()+form;
+  if(V==='salaries') return err+'<p class="who" style="margin:0 0 10px">'+GL('Rémunération de tous les coachs pour le mois choisi. « Payer » ouvre un bon de paiement prérempli ; le décompte de règlement s\'imprime pour signature.','أجور كل المدربين للشهر المختار. «دفع» يفتح وصل خلاص معبّأ مسبقاً، وبيان التسوية يُطبع للإمضاء.')+'</p>'+coPayPanel()+dedPanel()+form;
   if(V==='unpaid') return err+reportsHtml()+form;
   if(V==='fees') return err+feesHtml();
   if(V==='compta') return err+comptaHtml()+form;
@@ -6361,7 +6361,7 @@ async function printReceipt(id){
   sxPrint(rh,'A5 landscape');
 }
 
-/* ---------- 2) سند الصرف وسند التبرّع: ورقة A5 كاملة، أصل + نسخة ---------- */
+/* ---------- 2) وصل الخلاص وسند التبرّع: ورقة A5 كاملة، أصل + نسخة ---------- */
 function sxCk(on){ return '<span class="ck">'+(on?'✓':'')+'</span>'; }
 function sxVHead(tFr,tAr,sub){
   var a=assoc();
@@ -6385,7 +6385,7 @@ function sxVoucherPage(p,blank,tag,ctx){
   var a=assoc(), v=function(k){ return blank?'':(ctx[k]||''); };
   var apv=(!blank&&p.approval_state==='approved')?'<div class="apv">✓ APPROUVÉ · '+sxE(sxD(p.approval_at))+'<br><span class="ar">تمت الموافقة</span></div>':'';
   return '<div class="v sxpg">'+(a.logo?'<img class="wm" src="'+sxE(a.logo)+'" alt="">':'')+'<span class="tag">'+tag+'</span>'+(!blank&&p.status==='cancelled'?'<div class="sxvoid">ANNULÉ · ملغى</div>':'')+
-   sxVHead('BON DE PAIEMENT','سند صرف','Justificatif de décaissement · وثيقة إثبات صرف')+
+   sxVHead('BON DE PAIEMENT','وصل خلاص','Justificatif de décaissement · وثيقة إثبات صرف')+
    '<div class="sxtop"><div class="box"><i><span>N° du document</span><span class="ar">رقم الوثيقة</span></i><b>'+sxE(blank?'':sxNo(p))+'</b></div>'+
    '<div class="box"><i><span>Date de paiement</span><span class="ar">تاريخ الصرف</span></i><b>'+sxE(blank?'':sxD(p.paid_on))+'</b></div>'+
    '<div class="box amt"><i><span>Montant payé (DT)</span><span class="ar">المبلغ المصروف (د.ت)</span></i><b>'+sxE(blank?'':sxM(p.amount_millimes))+'</b></div></div>'+
