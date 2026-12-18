@@ -1458,7 +1458,7 @@ function payHtmlSum(p,isNew){
   return h;
 }
 function uiDirty(){ var ov=$('ov'); return !!(ov&&ov.getAttribute('data-dirty')); }
-async function closeModal(){ if(uiDirty()&&!await uiConfirm(GL('Les informations saisies seront perdues.','ستضيع المعلومات التي أدخلتها.'),{title:GL('Fermer sans enregistrer ?','الإغلاق دون حفظ؟'),danger:true,icon:'x',ok:GL('Fermer sans enregistrer','إغلاق دون حفظ'),cancel:GL('Continuer la saisie','مواصلة الإدخال')})) return; S.showForm=false; S.showSub=false; var q=S.modal==='attq'; S.modal=''; if(q){ camStop(); loadView(); } else render(); }
+async function closeModal(){ if(uiDirty()&&!await uiConfirm(GL('Les informations saisies seront perdues.','ستضيع المعلومات التي أدخلتها.'),{title:GL('Fermer sans enregistrer ?','الإغلاق دون حفظ؟'),danger:true,icon:'x',ok:GL('Fermer sans enregistrer','إغلاق دون حفظ'),cancel:GL('Continuer la saisie','مواصلة الإدخال')})) return; S.showForm=false; S.showSub=false; var q=S.modal==='attq'; if(S.modal==='rcv') camStop(); S.modal=''; if(q){ camStop(); loadView(); } else render(); }
 function bindModal(){
   var ov=$('ov'); if(!ov) return;
   ov.addEventListener('input',function(e){ if(e.target&&e.target.closest&&e.target.closest('form')) ov.setAttribute('data-dirty','1'); });
@@ -2233,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.31.2</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.32.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -3795,6 +3795,80 @@ function payFiltered(){
 }
 function payees(){ var o={}; (S.pays||[]).forEach(function(p){ if(p.kind!=='member'&&p.counterparty) o[p.counterparty]=1; }); return Object.keys(o).sort(); }
 function payWho(p){ return p.kind==='member' ? (S.pnames[p.member_id]||'—') : (p.counterparty||'—'); }
+
+/* ---- التحقق من وصل + البحث في الوصولات (v1.32.0) ---- */
+function rcvCanSee(p){ var r=S.profile&&S.profile.role; return r==='reception'?(p.direction==='in'&&p.kind==='member'):true; }
+function rcvNorm(x){ return String(x==null?'':x).toUpperCase().replace(/\s+/g,''); }
+var RCV_NOQR={C:1,M:1,DOC:1,CERT:1,REGL:1,PRES:1,PLANNING:1,BLANK:1};
+function rcvParse(raw){
+  var q=String(raw||'').trim(), o={q:q,adh:'',notRc:false,fromQr:false}, a=q.split('|');
+  if(a.length>=2&&/^SYNOX$/i.test(a[0].trim())){ var k=a[1].trim().toUpperCase(); o.fromQr=true; o.q=a[1].trim(); o.adh=rcvNorm(a[2]||''); if(RCV_NOQR[k]) o.notRc=true; }
+  return o;
+}
+function rcvMemCode(p){ var m=(S.pmembers||[]).filter(function(x){ return x.id===p.member_id; })[0]; return m?codeStr(m):''; }
+function rcvFind(o){
+  var q=o.q.trim(); if(!q) return [];
+  var nq=rcvNorm(q), list=(S.pays||[]).filter(rcvCanSee);
+  var ex=list.filter(function(p){ return rcvNorm(sxNo(p))===nq; });
+  if(ex.length||o.fromQr) return ex;
+  var toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return list.filter(function(p){
+    var h=[sxNo(p),payWho(p),p.counterparty,p.notes,p.paid_on,rcvMemCode(p),p.cheque_number,p.transfer_ref,p.doc_ref,String(p.amount_millimes/1000),(p.amount_millimes/1000).toFixed(3)].join(' ').toLowerCase();
+    return toks.every(function(k){ return h.indexOf(k)>-1; });
+  }).slice(0,40);
+}
+function rcvAmt(){ var e=$('rvAmt'); if(!e) return null; var v=String(e.value||'').replace(',','.').trim(); if(!v) return null; var n=Math.round(parseFloat(v)*1000); return isNaN(n)?null:n; }
+function rcvBox(col,ttl,sub){ return '<div style="border:2px solid '+col+';border-radius:14px;padding:14px;margin-top:12px"><div style="font-weight:800;font-size:16px;color:'+col+';line-height:1.35">'+ttl+'</div>'+(sub?'<div class="who" style="margin-top:4px">'+sub+'</div>':'')+'</div>'; }
+function rcvCard(p,o,amt){
+  var col='var(--ok)', ttl=GL('REÇU AUTHENTIQUE — ENREGISTRÉ','وصل صحيح — مسجّل في النظام'), sub='';
+  if(p.status==='cancelled'){ col='var(--bad)'; ttl=GL('REÇU ANNULÉ','وصل ملغى'); sub=p.cancel_reason||''; }
+  else if(p.status==='bounced'){ col='var(--bad)'; ttl=GL('CHÈQUE IMPAYÉ','شيك مرفوض'); }
+  else if(p.approval_state==='rejected'){ col='var(--bad)'; ttl=GL('OPÉRATION REFUSÉE','عملية مرفوضة'); sub=p.approval_note||''; }
+  else if(p.approval_state==='pending'){ col='var(--acc)'; ttl=GL('EN ATTENTE DE VALIDATION DU PRÉSIDENT','بانتظار موافقة الرئيس'); }
+  else if(p.cancel_state==='pending'){ col='var(--acc)'; ttl=GL('REÇU ENREGISTRÉ — ANNULATION DEMANDÉE','وصل مسجّل — طُلب إلغاؤه'); sub=p.cancel_reason||''; }
+  else if(p.method==='cheque'&&p.status==='pending'){ col='var(--acc)'; ttl=GL('REÇU ENREGISTRÉ — CHÈQUE PAS ENCORE ENCAISSÉ','وصل مسجّل — الشيك لم يُحصَّل بعد'); }
+  var warns=[], oks=[], code=rcvMemCode(p);
+  if(o&&o.adh&&code){ if(o.adh!==rcvNorm(code)) warns.push(GL('Le code adhérent du QR ('+o.adh+') ne correspond pas au membre enregistré ('+code+').','رمز العضو في الـQR ('+o.adh+') لا يطابق العضو المسجّل ('+code+').')); else oks.push(GL('Adhérent conforme au QR','العضو مطابق لما في الـQR')); }
+  if(amt!=null){ if(amt!==Number(p.amount_millimes)) warns.push(GL('Montant différent : le papier indique '+money(amt)+', le système '+money(p.amount_millimes)+'.','المبلغ مختلف: الورقة تذكر '+money(amt)+' والنظام يسجّل '+money(p.amount_millimes)+'.')); else oks.push(GL('Montant conforme','المبلغ مطابق')); }
+  if(warns.length){ col='var(--bad)'; ttl=GL('⚠ LE NUMÉRO EXISTE MAIS LES DONNÉES DIFFÈRENT — DOCUMENT SUSPECT','⚠ الرقم موجود لكن البيانات لا تطابق — وثيقة مشبوهة'); sub=''; }
+  var tr=function(a,b){ return '<tr><td class="who" style="white-space:nowrap">'+a+'</td><td>'+b+'</td></tr>'; };
+  var who=esc(payWho(p))+(code?' · <span class="num">'+esc(code)+'</span>':'');
+  var h=rcvBox(col,ttl,esc(sub))+(warns.length?'<div class="err" style="margin-top:8px">'+warns.map(esc).join('<br>')+'</div>':'')+(oks.length?'<div class="who" style="margin-top:8px;color:var(--ok)">✓ '+oks.map(esc).join(' · ✓ ')+'</div>':'');
+  h+='<table class="uiSum" style="margin-top:10px">'+tr(GL('N° du reçu','رقم الوصل'),'<b class="num">'+esc(sxNo(p))+'</b>')+tr(GL('Date','التاريخ'),'<span class="num">'+esc(p.paid_on)+'</span>')+tr(GL('Type','النوع'),esc(payTypeL(p)))+tr(p.direction==='in'?GL('Payé par','الدافع'):GL('Bénéficiaire','المستفيد'),who)+
+    tr(GL('Montant','المبلغ'),'<b class="num" style="font-size:18px;color:'+(p.direction==='in'?'var(--ok)':'var(--bad)')+'">'+money(p.amount_millimes)+'</b>')+tr(GL('Mode','الطريقة'),esc((t('m')||{})[p.method]||p.method||'—'))+tr(GL('Statut','الحالة'),esc(psl(p)))+
+    tr(GL('Enregistré le','سُجّل في'),'<span class="num">'+esc(String(p.created_at||'').slice(0,16).replace('T',' '))+'</span>')+(p.notes?tr(GL('Note','ملاحظة'),esc(p.notes)):'')+'</table>';
+  return h;
+}
+function rcvModal(){
+  return modal(GL('Vérifier un reçu','التحقق من وصل'),'<div class="who" style="margin-bottom:10px">'+GL('Saisissez le N° du reçu, scannez son QR, ou cherchez par nom, code adhérent, date ou montant.','اكتب رقم الوصل، أو امسح الـQR، أو ابحث بالاسم أو رمز العضو أو التاريخ أو المبلغ.')+'</div>'+
+   '<div class="field"><label for="rvQ">'+GL('N° du reçu / recherche','رقم الوصل / بحث')+'</label><input id="rvQ" dir="ltr" autocomplete="off" placeholder="2026-000123"></div>'+
+   '<div class="grid2" style="margin-top:10px"><div class="field"><label for="rvAmt">'+GL('Montant écrit sur le papier (facultatif)','المبلغ المكتوب في الورقة (اختياري)')+'</label><input id="rvAmt" inputmode="decimal" dir="ltr" placeholder="40.000"></div>'+
+   '<div class="field" style="align-self:end"><div style="display:flex;gap:8px"><button class="btn pri" type="button" id="rvGo">'+GL('Vérifier','تحقق')+'</button><button class="btn" type="button" id="rvCam">📷 '+GL('Scanner le QR','مسح QR')+'</button></div></div></div>'+
+   '<div id="rvOut" aria-live="polite"></div><div class="mf"><button class="btn" type="button" data-close>'+t('close')+'</button></div>');
+}
+function bindRcv(){
+  var q=$('rvQ'), out=$('rvOut'); if(!q||!out) return;
+  var hint='<div class="who" style="margin-top:12px">'+GL('Le résultat s\'affiche ici.','ستظهر النتيجة هنا.')+'</div>';
+  function show(p,o,amt,back){ out.innerHTML=(back?'<button class="btn sm" type="button" id="rvBack" style="margin-top:10px">← '+GL('Retour à la liste','رجوع للقائمة')+'</button>':'')+rcvCard(p,o,amt); if($('rvBack')) $('rvBack').onclick=run; }
+  function run(){
+    var raw=q.value; if(!String(raw).trim()){ out.innerHTML=hint; return; }
+    var o=rcvParse(raw), amt=rcvAmt();
+    if(o.notRc){ out.innerHTML=rcvBox('var(--acc)',GL('Ce QR n\'est pas celui d\'un reçu de paiement.','هذا الـQR ليس لوصل دفع.'),o.q==='BLANK'?GL('Reçu vierge non utilisé.','وصل فارغ غير مستعمل.'):''); return; }
+    var res=rcvFind(o);
+    if(!res.length){ out.innerHTML=rcvBox('var(--bad)',GL('✕ AUCUN REÇU ENREGISTRÉ SOUS CE NUMÉRO — DOCUMENT NON AUTHENTIFIÉ','✕ لا يوجد وصل مسجّل بهذا الرقم — وثيقة غير مصادَق عليها'),GL('Vérifiez la saisie. Si le numéro est correct, ce reçu n\'existe pas dans le système.','تأكد من الكتابة. إن كان الرقم صحيحاً فهذا الوصل غير موجود في النظام.')); return; }
+    if(res.length===1&&rcvNorm(sxNo(res[0]))===rcvNorm(o.q)){ show(res[0],o,amt,false); return; }
+    out.innerHTML='<div class="who" style="margin-top:12px">'+res.length+GL(' résultats (les plus récents d\'abord)',' نتيجة (الأحدث أولاً)')+'</div><div class="tw" style="margin-top:6px"><table><thead><tr><th>N°</th><th>'+GL('Date','التاريخ')+'</th><th>'+GL('Nom','الاسم')+'</th><th>'+GL('Montant','المبلغ')+'</th><th>'+GL('Statut','الحالة')+'</th></tr></thead><tbody>'+
+      res.map(function(p){ return '<tr data-rvp="'+p.id+'" style="cursor:pointer"><td class="num">'+esc(sxNo(p))+'</td><td class="num">'+esc(p.paid_on)+'</td><td>'+esc(payWho(p))+'</td><td class="num">'+money(p.amount_millimes)+'</td><td><span class="pill'+(p.status==='bounced'||p.status==='cancelled'?' l':p.status==='pending'?' s':'')+'">'+esc(psl(p))+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
+    out.querySelectorAll('[data-rvp]').forEach(function(r){ r.onclick=function(){ var pp=res.filter(function(x){ return x.id===r.getAttribute('data-rvp'); })[0]; if(pp) show(pp,o,amt,true); }; });
+  }
+  S._rvRun=run;
+  q.oninput=function(){ clearTimeout(S._rvT); S._rvT=setTimeout(run,180); };
+  q.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } };
+  $('rvAmt').oninput=run; $('rvGo').onclick=run; $('rvCam').onclick=function(){ camStart(); };
+  out.innerHTML=hint;
+  if(S.last&&S.last.msg&&!S.last.ok&&!S.last.m){ out.innerHTML=rcvBox('var(--bad)',esc(S.last.msg),''); S.last=null; }
+}
+function rcvFromScan(raw){ var q=$('rvQ'); if(!q) return; q.value=String(raw||''); if(S._rvRun) S._rvRun(); }
 /* ---- رقابة: الإلغاء المرقّم + غلق الصندوق + الأرقام الناقصة ---- */
 function dayClosedSync(date){ return monthClosed(date)||(S.closings||[]).some(function(c){ return c.close_date===date&&!c.reopened_at; }); }
 function cashNet(date){ /* espèces attendues = opérations espèces de CETTE journée uniquement (chaque jour est clôturé séparément) ; cum = solde cumulé de la caisse (information) */
@@ -3953,6 +4027,7 @@ function paymentsHtml(){
       '<div class="mf"><button class="btn" type="button" data-close>'+t('cancel')+'</button><button class="btn pri" type="submit">'+t('save')+'</button></div></form>');
   }
   if(S.modal==='cx') form=cxModal();
+  if(S.modal==='rcv') form=rcvModal();
   if(!form) form=finModal();
   var V=S.view, err=(S.payErr?'<div class="err">'+esc(t('loadErr')+S.payErr)+'</div>':''), sty='background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px';
   if(V==='treasury'){
@@ -3971,7 +4046,7 @@ function paymentsHtml(){
     :ctlBanners()+treasuryHtml()+closeHtml()+'<div class="cards">'+k(t('pin'),money(inn),'var(--ok)')+(seeOut?k(t('pout'),money(out),'var(--bad)')+k(t('net'),money(inn-out)):'')+k(t('pendCh'),pendN+' · '+money(pend))+'</div>';
   var lp=   '<div class="panel"><div class="bar"><input type="month" id="fMonth" value="'+esc(S.pf.month)+'" aria-label="'+t('month')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+
    (seeOut?'<select id="fDir" aria-label="'+t('dir')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="all"'+(S.pf.dir==='all'?' selected':'')+'>'+t('all')+'</option><option value="in"'+(S.pf.dir==='in'?' selected':'')+'>'+t('pin')+'</option><option value="out"'+(S.pf.dir==='out'?' selected':'')+'>'+t('pout')+'</option></select>':'')+
-   '<div style="flex:1"></div><button class="btn" id="bVBlank">'+GL('Reçu financier vierge','وصل مالي فارغ')+'</button><button class="btn" id="bPayXls">Excel</button>'+(isMgr?'<button class="btn" id="bRec">↻ '+GL('Charges fixes','مصاريف ثابتة')+'</button><button class="btn" id="bPayExp">− '+GL('Nouvelle dépense','مصروف جديد')+'</button>':'')+''+(isPres()?'':'<button class="btn pri" id="bPay">+ '+GL('Nouvelle cotisation','اشتراك / تحصيل جديد')+'</button>')+'</div>'+
+   '<div style="flex:1"></div><button class="btn" id="bRcv">🔎 '+GL('Vérifier un reçu','التحقق من وصل')+'</button><button class="btn" id="bVBlank">'+GL('Reçu financier vierge','وصل مالي فارغ')+'</button><button class="btn" id="bPayXls">Excel</button>'+(isMgr?'<button class="btn" id="bRec">↻ '+GL('Charges fixes','مصاريف ثابتة')+'</button><button class="btn" id="bPayExp">− '+GL('Nouvelle dépense','مصروف جديد')+'</button>':'')+''+(isPres()?'':'<button class="btn pri" id="bPay">+ '+GL('Nouvelle cotisation','اشتراك / تحصيل جديد')+'</button>')+'</div>'+
    '<div class="tw"><table><thead><tr><th>'+t('date')+'</th><th>'+t('kind')+'</th><th>'+t('who')+'</th><th>'+t('method')+'</th><th>'+t('amount')+'</th><th>'+t('status')+'</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="empty">'+t('noPay')+'</td></tr>')+'</tbody></table></div></div>';
   if(RC) lp=lp.replace(/<input type="month" id="fMonth"[^>]*>/,'<b>'+GL('Encaissements d\'aujourd\'hui','قبوضات اليوم')+'</b>').replace(/<button class="btn" id="bPayXls">Excel<\/button>/,'');
   if(inOnly) lp=lp.replace(/<select id="fDir"[\s\S]*?<\/select>/,'').replace(/<button class="btn" id="bVBlank">[\s\S]*?<\/button>/,'').replace(/<button class="btn" id="bRec">[\s\S]*?<\/button><button class="btn" id="bPayExp">[\s\S]*?<\/button>/,'');
@@ -3980,6 +4055,8 @@ function paymentsHtml(){
 }
 function bindPayments(){
   bindTreasury();
+  if($('bRcv')) $('bRcv').onclick=function(){ S.modal='rcv'; render(); };
+  if(S.modal==='rcv') bindRcv();
   document.querySelectorAll('[data-cx]').forEach(function(b){ b.onclick=function(){ S.cxId=b.getAttribute('data-cx'); S.cxMode='req'; S.modal='cx'; render(); }; });
   document.querySelectorAll('[data-cno]').forEach(function(b){ b.onclick=function(){ S.cxId=b.getAttribute('data-cno'); S.cxMode='no'; S.modal='cx'; render(); }; });
   document.querySelectorAll('[data-aok]').forEach(function(b){ b.onclick=async function(){ var ap=(S.pays||[]).filter(function(x){ return x.id===b.getAttribute('data-aok'); })[0]; if(!await uiConfirm('',{title:GL('Valider cette dépense ?','الموافقة على هذا المصروف؟'),icon:'check',tone:'var(--ok)',html:ap?payHtmlSum(ap):'',ok:GL('Valider','موافقة')})) return; var r=await payCtl(b.getAttribute('data-aok'),{approval_state:'approved',approval_by:S.profile.full_name||S.profile.email||''}); S.payErr=r.error?r.error.message:''; uiToast(r.error?r.error.message:GL('Dépense validée','تمت الموافقة على المصروف'),r.error?'err':'ok'); await loadPayments(); render(); }; });
@@ -4526,6 +4603,7 @@ function coachModal(){
   return modal(c?t('editCoach'):t('newCoach'),'<form id="fCoach" novalidate>'+h(GL('Identité','الهوية'))+cPhotoBlock(c)+'<div class="grid2">'+f('cName',t('name'),'text',v('full_name'))+f('cCin','CIN','text',v('cin'))+f('cBirth',GL('Date de naissance','تاريخ الميلاد'),'date',v('birth_date'))+f('cPhone',t('phone'),'tel',v('phone'))+f('cEmail','Email','email',v('email'))+f('cAddr',GL('Adresse','العنوان'),'text',v('address'))+f('cEmerg',GL('Contact d\'urgence','رقم للطوارئ'),'tel',v('emergency'))+'</div>'+
     h(GL('Poste','العمل'))+'<div class="grid2">'+f('cHired',GL('Date d\'embauche','تاريخ الالتحاق'),'date',v('hired_on'))+f('cLeft',GL('Date de départ','تاريخ المغادرة'),'date',v('left_on'))+sel('cContr',GL('Contrat','نوع العقد'),CONTR(),v('contract')||'cdi')+f('cDipl',GL('Diplômes / qualifications','الشهادات والمؤهلات'),'text',v('diplomas'))+f('cCnss',GL('N° CNSS','رقم الضمان الاجتماعي'),'text',v('cnss'))+'</div>'+
     '<div class="field" style="margin-top:12px"><label>'+t('discsTaught')+'</label><div style="display:flex;gap:16px;flex-wrap:wrap">'+dchk+'</div></div>'+
+    '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px"><input type="checkbox" id="cSeePh"'+(c&&c.see_phones?' checked':'')+' style="margin-top:3px"> <span><b>'+GL('Voit les téléphones des parents (appli mobile)','يرى أرقام هواتف الأولياء (تطبيق الهاتف)')+'</b><br><small style="opacity:.75">'+GL('Uniquement les parents des athlètes de ses groupes. Sans aucun montant.','أولياء لاعبي مجموعاته فقط، بلا أي مبلغ مالي.')+'</small></span></label>'+
     h(GL('Rémunération','الأجر'))+'<div class="grid2">'+sel('cPT',GL('Mode de rémunération','طريقة الأجر'),CPT(),pt)+
     '<div id="xSal" '+(pt==='monthly'?'':'hidden')+'>'+f('cSal',t('salaryM')+' ('+t('tnd')+')','number',money3('salary_millimes'))+'</div>'+
     '<div id="xPct" '+(pt==='percent'?'':'hidden')+'>'+f('cPct',GL('Pourcentage (%)','النسبة (%)'),'number',v('pay_percent'))+'</div>'+
@@ -4562,7 +4640,7 @@ function bindCoachForm(){
     var ds=[]; document.querySelectorAll('[data-cdisc]').forEach(function(x){ if(x.checked) ds.push(x.getAttribute('data-cdisc')); });
     var ms=function(id){ return Math.round(parseFloat($(id).value||'0')*1000)||0; }, tx=function(id){ return $(id).value.trim()||null; };
     var row={full_name:name,phone:tx('cPhone'),cin:tx('cCin'),birth_date:$('cBirth').value||null,email:tx('cEmail'),address:tx('cAddr'),emergency:tx('cEmerg'),hired_on:$('cHired').value||null,left_on:($('cLeft')&&$('cLeft').value)||null,contract:$('cContr').value,diplomas:tx('cDipl'),cnss:tx('cCnss'),
-      pay_type:$('cPT').value,salary_millimes:ms('cSal'),pay_percent:parseFloat($('cPct').value||'0')||0,session_rate_millimes:ms('cSes'),bank_name:tx('cBank'),rib:tx('cRib'),notes:tx('cNotes'),disciplines:ds,photo:S.cphoto||null};
+      pay_type:$('cPT').value,salary_millimes:ms('cSal'),pay_percent:parseFloat($('cPct').value||'0')||0,session_rate_millimes:ms('cSes'),bank_name:tx('cBank'),rib:tx('cRib'),notes:tx('cNotes'),disciplines:ds,photo:S.cphoto||null,see_phones:!!($('cSeePh')&&$('cSeePh').checked)};
     var r;
     if(S.cedit){ row.active=$('cActive').checked; var oc=coachOf(S.cedit); if(oc&&oc.active&&!row.active&&!await uiConfirm(GL('Il n\'apparaîtra plus dans les groupes ni dans la rémunération du mois. Son historique est conservé et vous pourrez le réactiver.','لن يظهر في المجموعات ولا في أجور الشهر. يبقى تاريخه محفوظاً ويمكن إعادة تفعيله.'),{title:GL('Désactiver ce coach ?','إيقاف هذا المدرب؟'),danger:true,ok:GL('Désactiver','إيقاف')})) return; r=await sb.from('coaches').update(row).eq('id',S.cedit); }
     else {
@@ -4619,7 +4697,7 @@ function printCoach(c){
    '<div><i>TÉLÉPHONE · الهاتف</i><b>'+sxE(c.phone||'—')+'</b></div><div><i>SALLE · القاعة</i><b>'+sxE(Object.keys(rooms).join(', ')||'—')+'</b></div></div></div>'+
    '<div class="qrb">'+sxQ('SYNOX|C|'+coCode(c))+'<b>'+sxE(coCode(c))+'</b><small>Fiche coach<br>بطاقة المدرب</small></div></div>'+
    '<div class="two"><div class="blk"><h3><span>IDENTITÉ</span>'+sxAr('الهوية')+'</h3>'+kv([['CIN',c.cin],['Naissance',c.birth_date?sxD(c.birth_date):''],['Email',c.email],['Adresse',c.address],['Urgence',c.emergency]])+'</div>'+
-   '<div class="blk"><h3><span>PROFESSIONNEL</span>'+sxAr('المهنة')+'</h3>'+kv([['Contrat',(CONTR()[c.contract]||'')],['Disciplines',dn.join(', ')],['Diplômes',c.diplomas],['N° CNSS',c.cnss]])+'</div></div>'+
+   '<div class="blk"><h3><span>PROFESSIONNEL</span>'+sxAr('المهنة')+'</h3>'+kv([['Contrat',(CONTR()[c.contract]||'')],['Disciplines',dn.join(', ')],['Diplômes',c.diplomas],['N° CNSS',c.cnss],[GL('Tél. parents (appli)','أرقام الأولياء (التطبيق)'),c.see_phones?GL('Oui','نعم'):GL('Non','لا')]])+'</div></div>'+
    '<div class="blk"><h3><span>RÉMUNÉRATION</span>'+sxAr('الأجر')+'</h3>'+kv([['Mode',CPT()[c.pay_type||'monthly']+' — '+coModel(c)],['Banque',c.bank_name],['RIB / IBAN',c.rib]])+'</div>'+
    '<div class="blk"><h3><span>GROUPES & HORAIRES</span>'+sxAr('المجموعات والمواعيد')+'</h3>'+(grows?'<table class="t"><tr><th>Groupe</th><th>Discipline</th><th>Horaires</th></tr>'+grows+'</table>':'<div class="emp">Aucun groupe assigné.</div>')+'</div>'+
    '<div class="sig" style="grid-template-columns:repeat(2,1fr);margin-top:auto"><div><div class="h"><span>LE COACH</span>'+sxAr('المدرب')+'</div></div><div><div class="h"><span>LE PRÉSIDENT / CACHET</span>'+sxAr('الرئيس / الختم')+'</div></div></div>'+
@@ -5162,6 +5240,7 @@ function bindAttendance(){
   sc.focus();
 }
 async function doScan(raw){
+  if(S.modal==='rcv') return rcvFromScan(raw);
   var v=String(raw||'').trim().toUpperCase(); if(!v) return;
   var mm=v.match(/GM\s*0*(\d{1,7})/)||(/^\d{1,7}$/.test(v)?[v,v]:null); if(mm) v='GM'+String(mm[1]).padStart(5,'0');
   var code=parseInt(v.replace(/^GM/,''),10), m=isNaN(code)?null:(S.gmembers||[]).filter(function(x){ return x.code===code; })[0];
