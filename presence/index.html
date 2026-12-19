@@ -2233,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.32.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.32.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -6540,7 +6540,7 @@ function sxGroupKids(g,ym){
     var cov=subs.filter(function(x){ return x.member_id===id&&x.starts_on<=b&&x.ends_on>=a; });
     var r={nom:(m.last_name+' '+m.first_name).trim(),code:codeStr(m),date:'—',no:'—',amt:0,st:'np'};
     if(mine.length){ var am=mine.reduce(function(s,p){ return s+coachAmt(p); },0), p0=mine[0];
-      r.amt=am; r.date=sxD(p0.paid_on).slice(0,5); r.no=mine.map(sxNo).join(', '); r.st=Number(String(p0.paid_on).slice(8,10))>due?'late':'paid'; tot+=am; nPaid++; }
+      r.amt=am; r.date=sxD(p0.paid_on).slice(0,5); r.no=mine.map(sxNo).join(', '); var s0=subOf[p0.subscription_id], lt=s0?dayDiff(p0.paid_on,s0.starts_on):0; r.lt=lt; r.st=lt>0?'late':'paid'; tot+=am; nPaid++; }
     else if(cov.some(function(x){ return subDue(x,plan[x.plan_id])===0; })) r.st='ex';
     else if(cov.some(function(x){ return (paidSub[x.id]||0)>=subDue(x,plan[x.plan_id]); })) r.st='cov';
     rows.push(r);
@@ -6715,7 +6715,7 @@ async function printPayslip(c,ym){
   pct.forEach(function(x,i){
     var K=sxGroupKids(x.g,ym), v=(x.pool!=null?x.pool:(gPay(x.g).type==='percent'?gPay(x.g).v:c.pay_percent))||0, shr=x.pool!=null?x.share:100;
     var lab={paid:['Payé',''],late:['Payé en retard',''],np:['Non payé','neg'],ex:['Exonéré','ex'],cov:['Déjà couvert','ex']};
-    var kr=K.rows.map(function(r,j){ var L=lab[r.st]; return '<tr class="'+L[1]+'"><td>'+(j+1)+'</td><td>'+sxE(r.nom)+'</td><td>'+sxE(r.code)+'</td><td>'+sxE(r.date)+'</td><td>'+sxE(r.no)+'</td><td>'+L[0]+'</td><td class="n">'+sxM(r.amt)+'</td></tr>'; }).join('');
+    var kr=K.rows.map(function(r,j){ var L=lab[r.st]; return '<tr class="'+L[1]+'"><td>'+(j+1)+'</td><td>'+sxE(r.nom)+'</td><td>'+sxE(r.code)+'</td><td>'+sxE(r.date)+'</td><td>'+sxE(r.no)+'</td><td>'+L[0]+(r.st==='late'&&r.lt?' (+'+r.lt+' j)':'')+'</td><td class="n">'+sxM(r.amt)+'</td></tr>'; }).join('');
     pages.push('<div class="p sxpg">'+sxHead('ANNEXE · '+sxE(x.g.name).toUpperCase(),'ملحق · تفاصيل المجموعة','Coach · Période',sxE(coCode(c))+' · '+per)+
      '<div class="calc"><div>Inscrits<b>'+K.n+'</b></div><div>Ont payé<b>'+K.nPaid+'</b></div><div>Encaissé (hors inscription/assurance)<b>'+sxM(K.tot)+'</b></div><div class="g">Part du coach ('+v+' %'+(shr<100?' × '+shr+' %':'')+')<b>'+sxM(x.amt)+' DT</b></div></div>'+
      '<div class="blk" style="padding:.06cm .14cm"><table class="t k"><tr><th>#</th><th>Membre</th><th>N°</th><th>Date</th><th>Reçu N°</th><th>Statut</th><th class="n">Payé</th></tr>'+(kr||'<tr><td colspan="7">—</td></tr>')+
