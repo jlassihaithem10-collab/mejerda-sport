@@ -2233,7 +2233,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.32.1</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.33.0</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2752,6 +2752,58 @@ async function openRenew(){
   S.gmembers=(await sb.from('members').select('*').is('deleted_at',null).order('last_name')).data||[];
   if(S.rnW==null) S.rnW=15; S.rnD=S.rnD||''; S.rnSel={}; S.rnMsg=''; S.modal='renew'; render();
 }
+
+/* ---- التجديد من التاريخ المجدول + تمديد الاشتراكات (v1.33.0) ---- */
+var RENEW_MAX_GAP=30;
+function schedStart(subs){
+  var today=todayStr(), real=(subs||[]).filter(function(x){ return x.ends_on>x.starts_on; }).sort(function(a,b){ return String(b.ends_on).localeCompare(String(a.ends_on)); })[0];
+  if(!real) return {date:today,late:0,returning:false,gap:0};
+  var sch=addD(real.ends_on,1), gap=dayDiff(today,sch);
+  if(gap<=0) return {date:today,late:0,returning:false,gap:gap};
+  if(gap>RENEW_MAX_GAP) return {date:today,late:0,returning:true,gap:gap};
+  return {date:sch,late:gap,returning:false,gap:gap};
+}
+function schedHint(ss){
+  if(ss.late>0) return '<div class="who" style="grid-column:1/-1;color:var(--acc)">'+GL('Renouvellement à la date prévue ('+ss.date+') — retard de '+ss.late+' j. Modifiable.','تجديد من التاريخ المجدول ('+ss.date+') — متأخر '+ss.late+' يوماً. يمكن تعديله.')+'</div>';
+  if(ss.returning) return '<div class="who" style="grid-column:1/-1;color:var(--acc)">'+GL('Retour après une absence de plus de '+RENEW_MAX_GAP+' jours : nouvel abonnement à partir d\'aujourd\'hui.','عودة بعد غياب أكثر من '+RENEW_MAX_GAP+' يوماً: اشتراك جديد من اليوم.')+'</div>';
+  return '';
+}
+async function extDlg(memberId){
+  var today=todayStr(), groups=[], mname='';
+  if(memberId){ var m0=S.member||{}; mname=((m0.first_name||'')+' '+(m0.last_name||'')).trim(); }
+  else { var gq=await sb.from('groups').select('id,name,discipline_id').order('name'); groups=gq.data||[]; }
+  var d=document.createElement('div'); d.className='ov uiD'; d.style.zIndex=300;
+  d.innerHTML='<div class="modal" role="dialog" aria-modal="true"><h3 style="margin:0 0 6px">'+GL('Prolonger des abonnements','تمديد اشتراكات')+'</h3>'+
+   '<div class="who" style="margin:6px 0 10px">'+(memberId?esc(mname):GL('Séance annulée ou salle fermée : ajoute des jours à tous les abonnements en cours du groupe.','حصة ملغاة أو إغلاق القاعة: يضيف أياماً لكل الاشتراكات السارية في المجموعة.'))+'</div>'+
+   (memberId?'':'<div class="field"><label for="exG">'+GL('Groupe','المجموعة')+'</label><select id="exG">'+groups.map(function(g){ return '<option value="'+g.id+'">'+esc(g.name)+'</option>'; }).join('')+'</select></div>')+
+   '<div class="field" style="margin-top:8px"><label for="exD">'+GL('Nombre de jours à ajouter','عدد الأيام المضافة')+'</label><input id="exD" type="number" min="1" max="60" value="7" dir="ltr"></div>'+
+   '<div class="err" id="exE" role="alert"></div><div class="mf"><button class="btn" type="button" id="exNo">'+t('cancel')+'</button><button class="btn pri" type="button" id="exOk">'+GL('Prolonger','تمديد')+'</button></div></div>';
+  document.body.appendChild(d);
+  function close(){ document.removeEventListener('keydown',kd,true); d.remove(); }
+  function kd(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+  document.addEventListener('keydown',kd,true);
+  var pl={}; (S.plansAll||[]).forEach(function(x){ pl[x.id]=x; });
+  async function targets(){
+    var ids=[], disc=null;
+    if(memberId) ids=[memberId];
+    else { var gid=$('exG').value, g=groups.filter(function(x){ return x.id===gid; })[0]; disc=g&&g.discipline_id; var gm=await sb.from('group_members').select('member_id').eq('group_id',gid); ids=(gm.data||[]).map(function(x){ return x.member_id; }); }
+    if(!ids.length) return [];
+    var q=await sb.from('subscriptions').select('id,member_id,plan_id,starts_on,ends_on').in('member_id',ids).lte('starts_on',today).gte('ends_on',today);
+    return (q.data||[]).filter(function(x){ var p=pl[x.plan_id]; return x.ends_on>x.starts_on&&p&&p.price_millimes>0&&(!disc||p.discipline_id===disc); });
+  }
+  $('exNo').onclick=close; d.onmousedown=function(e){ if(e.target===d) close(); };
+  $('exOk').onclick=async function(){
+    var n=parseInt($('exD').value,10), E=$('exE'); E.textContent='';
+    if(!(n>=1&&n<=60)){ E.textContent=GL('Entrez un nombre de jours entre 1 et 60.','أدخل عدد أيام بين 1 و60.'); return; }
+    var subs=await targets(); if(!subs.length){ E.textContent=GL('Aucun abonnement payant en cours à prolonger.','لا يوجد اشتراك مدفوع ساري للتمديد.'); return; }
+    if(!await uiConfirm(GL(subs.length+' abonnement(s) seront prolongés de '+n+' jour(s).\nLa date de renouvellement sera décalée d\'autant.','سيُمدَّد '+subs.length+' اشتراك بمقدار '+n+' يوماً.\nويتأخر موعد التجديد بنفس المدة.'))) return;
+    var ok=0, bad=null;
+    for(var i=0;i<subs.length;i++){ var r=await sb.from('subscriptions').update({ends_on:addD(subs[i].ends_on,n)}).eq('id',subs[i].id); if(r.error){ bad=r.error.message; break; } ok++; }
+    close(); if(bad) uiAlert(bad); else uiToast(GL(ok+' abonnement(s) prolongé(s) de '+n+' j','تم تمديد '+ok+' اشتراك بمقدار '+n+' يوماً'));
+    if(memberId){ await loadMember(); render(); } else { loadView(); }
+  };
+  (memberId?$('exD'):$('exG')).focus();
+}
 function renewRows(){
   var today=todayStr(), horizon=addD(today,Number(S.rnW||0)), plans=S.plansAll||[], byKey={}, f=feesCfg(), rows=[];
   (S.allSubs||[]).forEach(function(u){ var pl=plans.filter(function(x){ return x.id===u.plan_id; })[0]; if(!pl) return; var k=u.member_id+'|'+pl.discipline_id; if(!byKey[k]||byKey[k].ends_on<u.ends_on) byKey[k]=u; });
@@ -2759,7 +2811,7 @@ function renewRows(){
     var u=byKey[k], m=(S.gmembers||[]).filter(function(x){ return x.id===u.member_id; })[0]; if(!m||m.status==='left'||u.ends_on>horizon) return;
     var pl=plans.filter(function(x){ return x.id===u.plan_id; })[0]; if(S.rnD&&pl.discipline_id!==S.rnD) return;
     var cur=pl; if(!pl.active){ cur=plans.filter(function(x){ return x.discipline_id===pl.discipline_id&&x.active&&x.duration_months===pl.duration_months; })[0]; if(!cur) return; }
-    var start=addD(u.ends_on,1); if(start<today) start=today;
+    var start=addD(u.ends_on,1); if(dayDiff(today,start)>RENEW_MAX_GAP) start=today;
     var end=addMonths(start,cur.duration_months);
     S.msubs=(S.allSubs||[]).filter(function(x){ return x.member_id===m.id; });
     var first=S.msubs.slice().sort(function(a,b){ return String(a.starts_on).localeCompare(String(b.starts_on)); })[0], fd=first?planDisc(first.plan_id):null;
@@ -2875,7 +2927,7 @@ function membersHtml(){
   return (S.membersErr?'<div class="err">'+esc(t('loadErr')+S.membersErr)+'</div>':'')+(imd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+imd+' '+GL('membres importés.','عضو تم استيراده.')+'</div>':'')+(rnd!=null?'<div class="okmsg" style="margin-bottom:10px">✓ '+rnd+' '+GL('abonnement(s) renouvelé(s). Encaissez-les depuis la fiche du membre ou « Impayés ».','اشتراك تم تجديده. حصّلها من ملف العضو أو من «غير المسدَّدين».')+'</div>':'')+form+
    memTilesHtml()+'<div class="panel"><div class="bar"><input type="search" id="qMem" placeholder="'+t('search')+'" aria-label="'+t('search')+'">'+
    famDiscSel()+'<select id="fCoach" aria-label="'+GL('Coach','المدرب')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Avec / sans coach','مع / بدون مدرب')+'</option><option value="yes"'+(S.fCoach==='yes'?' selected':'')+'>'+GL('Avec coach','مع مدرب')+'</option><option value="no"'+(S.fCoach==='no'?' selected':'')+'>'+GL('Sans coach','بدون مدرب')+'</option></select><select id="fMed" aria-label="'+GL('Santé','الصحة')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="">'+GL('Santé : tous','الصحة: الكل')+'</option><option value="yes"'+(S.fMed==='yes'?' selected':'')+'>⚕️ '+GL('Note médicale','لديه ملاحظة طبية')+'</option></select><select id="fCat" aria-label="'+t('cat')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:9px 12px">'+copt+'</select>'+
-   '<button class="btn" id="bMemPrint" type="button">🖨 '+GL('Imprimer la liste','طباعة القائمة')+'</button><button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
+   (canEditMembers()?'<button class="btn" id="bExtG" type="button">⏩ '+GL('Prolonger un groupe','تمديد مجموعة')+'</button>':'')+'<button class="btn" id="bMemPrint" type="button">🖨 '+GL('Imprimer la liste','طباعة القائمة')+'</button><button class="btn" id="bAdv">'+GL('Filtres avancés','فلاتر متقدمة')+(advCount()?' ('+advCount()+')':'')+'</button>'+(advCount()?'<button class="btn" id="bAdvX">×</button>':'')+
    '<details class="mtools" id="mTools"><summary class="btn">⋯ '+GL('Outils','أدوات')+'</summary><div class="mtp"><button class="btn" id="bMemXls">Excel</button>'+(canEditMembers()?'<button class="btn" id="bImp">'+di('upload','currentColor',16)+' '+GL('Importer','استيراد')+'</button><button class="btn" id="bCards">'+di('idcard','currentColor',16)+' '+GL('Cartes (badges)','البطاقات (البادج)')+'</button>':'')+(socRole()?'<button class="btn" id="bSocAll">'+GL('Aides sociales','المساعدات الاجتماعية')+'</button>':'')+'</div></details>'+(canEditMembers()?'<button class="btn pri" id="bAdd">'+t('add')+'</button>':'')+'</div>'+
    '<div id="mBulk" class="mbulk" hidden></div><div class="who" id="mCount" style="margin:-4px 0 8px"></div>'+
    '<div id="cfBar">'+cfBarInner()+'</div><div class="tw"><table><thead id="thMem">'+headInner()+'</thead><tbody id="tbMem">'+rowsHtml('')+'</tbody></table></div></div>';
@@ -3184,6 +3236,7 @@ function bindMembers(){
     var l=memFiltered($('qMem')?$('qMem').value:'');
     dlBlob('membres-'+todayStr()+'.xls',xlsBook([{name:GL('Membres','الأعضاء'),cols:[[GL('Code','المعرّف'),'s'],[GL('Nom','اللقب'),'s'],[GL('Prénom','الاسم'),'s'],[GL('Sexe','الجنس'),'s'],[GL('Naissance','الميلاد'),'s'],[GL('Âge','العمر'),'s'],[GL('Catégorie','الفئة'),'s'],[GL('Téléphone','الهاتف'),'s'],[GL('Tél. tuteur','هاتف الولي'),'s'],[GL('E-mail tuteur','بريد الولي'),'s'],[GL('Ville','المدينة'),'s'],[GL('Fin abonnement','نهاية الاشتراك'),'s'],[GL('Solde dû','المتبقي'),'m'],[GL('Statut','الحالة'),'s'],[GL('Dossier à régler','نواقص الملف'),'n']],rows:l.map(function(m){ var c=catShow(m); return [codeStr(m),m.last_name,m.first_name,m.gender==='M'?t('male'):(m.gender==='F'?t('female'):''),m.birth_date||'',ageStrL(m.birth_date),c?catLabel(c):'',m.phone||'',m.guardian_phone||'',m.guardian_email||'',m.city||'',(S.lastEnd||{})[m.id]||'',(S.bal||{})[m.id]||0,t('st')[m.status],docIssues(m)]; })}]));
   };
+  if($('bExtG')) $('bExtG').onclick=function(){ extDlg(null); };
   if($('bMemPrint')) $('bMemPrint').onclick=function(){ printMemList($('qMem')?$('qMem').value:''); };
   if($('bAdv')) $('bAdv').onclick=function(){ S.modal='adv'; render(); };
   if($('bAdvX')) $('bAdvX').onclick=function(){ S.adv={}; render(); };
@@ -3364,7 +3417,7 @@ function memberHtml(){
   var dossier='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('dossier')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bDoc">'+t('editDossier')+'</button>':'')+'</div>'+
    dl.map(function(x){ var nf=(S.mfiles||[]).filter(function(f){return f.doc_type===x.d.id;}).length;
      return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(docName(x.d))+(nf?' <span class="who">· '+nf+' '+t('files')+'</span>':'')+'</span>'+(nf?'<button class="btn sm noprint" data-fview="'+x.d.id+'">👁 '+GL('Voir','عرض')+'</button>':'')+'<span class="who">'+esc(x.txt)+'</span><span class="pill'+(x.st==='ok'?'':x.st==='soon'?' s':' l')+'">'+t('dS')[x.st]+'</span></div>'; }).join('')+'</div>';
-  var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn sm" id="bNewSub">'+t('newSub')+'</button>':'')+'</div>'+
+  var subBox='<div class="panel" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="flex:1">'+t('sub')+'</h3>'+(canEditMembers()?'<button class="btn sm" id="bExt" style="margin-inline-end:6px">⏩ '+GL('Prolonger','تمديد')+'</button><button class="btn sm" id="bTransfer" style="margin-inline-end:6px">'+GL('Changer de discipline','تحويل إلى رياضة أخرى')+'</button><button class="btn sm" id="bNewSub">'+t('newSub')+'</button>':'')+'</div>'+
    (last?'<div><b>'+(plan?esc(planLabel(plan)):'—')+'</b></div><div class="who">'+last.starts_on+' → '+last.ends_on+' · '+(lbal>0&&left>=0? '<b style="color:var(--bad)">'+GL('Non payé · reste ','غير مدفوع · المتبقي ')+money(lbal)+'</b> '+(canFin()||canEditMembers()?'<button class="btn sm pri" data-encsub="'+last.id+'">'+GL('Encaisser','قبض')+'</button> '+(lbal>=subDue(last,plan)?'<button class="btn sm" data-cansub="'+last.id+'" style="color:var(--bad)">'+GL('Annuler l\'abonnement','إلغاء الاشتراك')+'</button>':''):'') : (left>=0? left+' '+t('daysLeft') : t('daysAgo')+' '+(-left)))+'</div>':'<div class="who">'+t('noSub')+'</div>')+activeSubsBox()+'</div>';
   var subHist=subHistHtml(m);
   var modals='';
@@ -3372,10 +3425,11 @@ function memberHtml(){
   if(S.modal==='doc') modals=docModal(m);
   if(S.modal==='transfer') modals=trModal(m);
   if(S.showSub){
+    var SS0=schedStart(S.msubsAll||S.msubs||[]);
     var opts=S.plansAll.filter(function(p){return p.active&&(!dprof(p.discipline_id).free||p.price_millimes===0);}).map(function(p){ return '<option value="'+p.id+'">'+esc(planLabel(p))+' — '+money(p.price_millimes)+'</option>'; }).join('');
     modals=modal(t('newSub'),'<form id="fSub" novalidate><div class="grid2">'+
      '<div class="field"><label for="sPlan">'+t('plan')+'</label><select id="sPlan">'+opts+'</select></div>'+
-     '<div class="field"><label for="sStart">'+t('starts')+'</label><input id="sStart" type="date" value="'+todayStr()+'"></div>'+
+     '<div class="field"><label for="sStart">'+t('starts')+'</label><input id="sStart" type="date" value="'+SS0.date+'">'+schedHint(SS0).replace('grid-column:1/-1;','')+'</div>'+
      '<div class="field"><label for="sEnd">'+t('ends')+'</label><input id="sEnd" type="date"></div></div>'+
      '<div id="kBox" hidden style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#FEF3C7;color:#92400E"><div style="font-weight:700;margin-bottom:6px">'+GL('Ce membre a déjà une activité en cours. Que voulez-vous faire ?','لهذا العضو نشاط ساري. ماذا تريد؟')+'</div><label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px"><input type="radio" name="kKind" value="extra" checked> <span><b>'+GL('Activité EN PLUS','نشاط إضافي')+'</b> — '+GL('il garde l\'ancienne et ajoute celle-ci (remise 2e discipline possible)','يبقى في القديم ويضيف هذا (يُطبَّق تخفيض الاختصاص الثاني إن وُجد)')+'</span></label><label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="kKind" value="change"> <span><b>'+GL('CHANGEMENT de discipline','تحويل إلى رياضة أخرى')+'</b> — '+GL('il quitte l\'ancienne (sans remise 2e discipline)','ينتقل من القديم إلى الجديد (دون تخفيض الاختصاص الثاني)')+'</span></label></div>'+
      '<div class="grid2" style="margin-top:8px"><div class="field"><label for="sReg">'+GL('Droits d\'inscription','رسوم التسجيل')+'</label><input id="sReg" type="number" step="0.001" min="0" dir="ltr"></div>'+
@@ -3442,6 +3496,7 @@ function bindMember(){
   document.querySelectorAll('[data-maw]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-maw'); printAwards(awardItems((S.mcr||[]).filter(function(r){return r.id===id;}))); }; });
   if($('bNewSub')) $('bNewSub').onclick=async function(){ await ensureFreePlans(); S.showSub=true; render(); };
   if($('bTransfer')) $('bTransfer').onclick=openTransfer;
+  if($('bExt')) $('bExt').onclick=function(){ extDlg(S.memberId); };
   document.querySelectorAll('[data-delsub]').forEach(function(b){ b.onclick=async function(){
     var id=b.getAttribute('data-delsub'), sb0=(S.msubsAll||S.msubs||[]).filter(function(x){ return x.id===id; })[0]; if(!sb0) return; var pl0=planOf(sb0.plan_id);
     if(!await uiConfirm(GL('Annuler cet abonnement ?\n'+(pl0?planLabel(pl0):'')+' · '+sb0.starts_on+' → '+sb0.ends_on+'\n\nAucun paiement n\'est enregistré dessus. Il disparaît des sommes dues. Il reste visible dans l\'historique (marqué « annulé »).','هل تريد إلغاء هذا الاشتراك؟\n'+(pl0?planLabel(pl0):'')+' · '+sb0.starts_on+' → '+sb0.ends_on+'\n\nلا توجد أي دفعة عليه. سيختفي من المبالغ المستحقة، ويبقى في السجل بعلامة «ملغى».'),{title:GL('Annuler l\'abonnement','إلغاء الاشتراك'),danger:true,icon:'x',ok:GL('Oui, annuler','نعم، ألغِه'),cancel:GL('Non, garder','لا، أبقِه')})) return;
