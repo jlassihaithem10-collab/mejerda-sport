@@ -2234,7 +2234,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.34.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.34.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2492,7 +2492,7 @@ async function loadMembers(){
   try{ var cr0=await sb.from('coaches').select('*'); S.coaches=cr0.data||S.coaches||[]; }catch(eC){}
   S.med={}; try{ var md0=await sb.from('member_medical').select('*'); (md0.data||[]).forEach(function(x){ S.med[x.member_id]=x; }); }catch(eM){}
   var ar=await sb.from('attendance').select('*'); S.lastAtt={};
-  (ar.data||[]).forEach(function(x){ if(!S.lastAtt[x.member_id]||x.att_date>S.lastAtt[x.member_id]) S.lastAtt[x.member_id]=x.att_date; });
+  S.attDays={}; (ar.data||[]).forEach(function(x){ if(!S.lastAtt[x.member_id]||x.att_date>S.lastAtt[x.member_id]) S.lastAtt[x.member_id]=x.att_date; (S.attDays[x.member_id]=S.attDays[x.member_id]||{})[x.att_date+'|'+(x.group_id||'')]=x.att_date; });
 }
 /* ---- الفلاتر المتقدمة ---- */
 S.adv={};
@@ -2611,7 +2611,7 @@ function sxGauge(m){
   if(exp){ var n=-left; txt.push(GL('Expiré depuis '+n+' j','منتهٍ منذ '+n+' يوم')); late=true; }
   else txt.push(GL('Reste '+left+' j sur '+tot,'باقي '+left+' يوم من '+tot));
   if(g.due===0) pay='<span style="color:var(--mut)">'+GL('Gratuit','مجاني')+'</span>';
-  else if(rest>0){ var ld=dayDiff(td,g.s); pay='<b style="color:var(--bad)">'+GL('Reste '+money(rest),'باقي '+money(rest))+'</b>'+(ld>0?' <span style="color:var(--bad)">· '+GL('impayé depuis '+ld+' j','غير مدفوع منذ '+ld+' يوم')+'</span>':''); if(started) late=true; }
+  else if(rest>0){ var ld=dayDiff(td,g.s); pay='<b style="color:var(--bad)">'+GL('Reste '+money(rest),'باقي '+money(rest))+'</b>'+(ld>0?' <span style="color:var(--bad)">· '+GL('impayé depuis '+ld+' j','غير مدفوع منذ '+ld+' يوم')+'</span>':''); if(started) late=true; var ad=(S.attDays||{})[m.id], na=0; if(ad) Object.keys(ad).forEach(function(k){ if(ad[k]>=g.s&&ad[k]<=td) na++; }); if(na>0) pay+='<div style="color:var(--bad)">🏃 '+GL('A suivi '+na+' séance'+(na>1?'s':'')+' sans payer','حضر '+(na===1?'حصة واحدة':na===2?'حصتين':na+(na<=10?' حصص':' حصة'))+' دون دفع')+'</div>'; }
   else pay='<span style="color:var(--ok)">✓ '+GL('Payé','مدفوع')+'</span>';
   return '<div class="sxg" title="'+esc(txt.join(' · '))+'"><div class="sxg-b"><i style="width:'+Math.round(fr*100)+'%;background:'+col+'"></i></div><div class="sxg-t"><span style="color:'+col+'">'+esc(txt[0])+'</span></div><div class="sxg-t">'+pay+(late?' <span class="pill l" style="padding:0 7px;font-size:11px">⚠ '+GL('En retard','متأخر')+'</span>':'')+'</div></div>';
 }
