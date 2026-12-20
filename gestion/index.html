@@ -2234,7 +2234,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.0</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.1</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -5336,7 +5336,7 @@ async function doScan(raw){
   var cur=subs.filter(function(x){ return x.starts_on<=today&&x.ends_on>=today; }).sort(function(a,b){ return b.ends_on.localeCompare(a.ends_on); })[0];
   if(m.status==='suspended'){ S.last={ok:false,m:m,msg:t('suspendedM')}; return finishScan(); }
   if(m.status==='left'){ S.last={ok:false,m:m,msg:t('leftM')}; return finishScan(); }
-  if(!cur){ S.last={ok:false,m:m,msg:subs.length?t('subExpired'):t('noSub')}; return finishScan(); }
+  if(!cur){ var le0=subs.reduce(function(a,x){ return !a||x.ends_on>a?x.ends_on:a; },''), n0=le0?dayDiff(today,le0):0; S.last={ok:false,m:m,msg:subs.length?(t('subExpired')+(le0&&n0>0?' · '+GL('depuis '+n0+' j (fin le '+le0+')','منذ '+n0+' يوم (انتهى يوم '+le0+')'):'')):t('noSub')}; return finishScan(); }
   var plan=S.plansAll.filter(function(p){return p.id===cur.plan_id;})[0];
   var ar=await sb.from('attendance').select('*').eq('member_id',m.id), rows=ar.data||[];
   var todayRow=rows.filter(function(x){ return x.att_date===today; })[0];
@@ -5349,7 +5349,7 @@ async function doScan(raw){
   }
   var docs=docList(m).filter(function(x){ return x.st==='missing'||x.st==='expired'; }).map(function(x){ return docName(x.d); });
   if(S.cfg.blockdoc && docs.length){ S.last={ok:false,m:m,msg:GL('Dossier incomplet : ','الملف ناقص: ')+docs.join(', ')}; return finishScan(); }
-  var res={ok:true,m:m,sub:cur,plan:plan,prev:prev,solde:solde,docs:docs};
+  var res={ok:true,m:m,sub:cur,plan:plan,prev:prev,solde:solde,docs:docs,dl:dayDiff(cur.ends_on,today)};
   if(STATION){ var _dd=discOf(plan&&plan.discipline_id), ms=today.slice(0,7), dn=function(x){ return Math.round((Date.parse(x+'T12:00:00')||0)/86400000); };
     res.disc=_dd?nm(_dd):''; res.visitsMonth=rows.filter(function(x){ return String(x.att_date).slice(0,7)===ms&&x.att_date!==today; }).length+1; res.visitsTotal=rows.filter(function(x){ return x.att_date!==today; }).length+1;
     res.daysLeft=dn(cur.ends_on)-dn(today)+1; res.daysTotal=dn(cur.ends_on)-dn(cur.starts_on)+1; res.bday=!!(m.birth_date&&String(m.birth_date).slice(5,10)===today.slice(5,10)); }
@@ -8835,7 +8835,7 @@ function stCss(){
   '.stnm{font-size:46px;line-height:1.1;font-weight:900;margin:4px 0 10px}'+
   '.stchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}'+
   '.stchip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:600}'+
-  '.ststats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}'+
+  '.ststats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ststats.s4{grid-template-columns:repeat(2,1fr)}'+
   '.sttile{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 16px}'+
   '.sttile b{display:block;font-size:34px;line-height:1.1;font-weight:900;color:#5df2b1;font-variant-numeric:tabular-nums}'+
   '.sttile span{font-size:13px;opacity:.75;letter-spacing:.5px}'+
@@ -8872,11 +8872,11 @@ function renderStation(){
     var stats='';
     if(ok){
       var left=r.daysLeft!=null?Math.max(0,r.daysLeft):0, tot=r.daysTotal>0?r.daysTotal:30, pct=Math.max(4,Math.min(100,Math.round(left*100/tot)));
-      stats='<div class="ststats"><div class="sttile"><b data-cu="'+(r.visitsMonth||0)+'">0</b><span>'+esc(GL('Visites ce mois','زيارات هذا الشهر'))+'</span></div><div class="sttile"><b data-cu="'+(r.visitsTotal||0)+'">0</b><span>'+esc(GL('Séances au total','مجموع الحصص'))+'</span></div>'+(r.solde>0?'<div class="sttile"><b style="color:#f59e0b">'+esc(money(r.solde))+'</b><span>'+esc(GL('Reste à payer','المتبقي للدفع'))+'</span></div>':'<div class="sttile"><b><span data-cu="'+left+'" style="font-size:inherit;opacity:1;letter-spacing:0">0</span></b><span>'+esc(GL('jours d\'abonnement restants','يوماً متبقياً من الاشتراك'))+'</span><div class="bar"><i data-w="'+pct+'"></i></div></div>')+'</div>';
+      stats='<div class="ststats'+(r.solde>0?' s4':'')+'"><div class="sttile"><b data-cu="'+(r.visitsMonth||0)+'">0</b><span>'+esc(GL('Visites ce mois','زيارات هذا الشهر'))+'</span></div><div class="sttile"><b data-cu="'+(r.visitsTotal||0)+'">0</b><span>'+esc(GL('Séances au total','مجموع الحصص'))+'</span></div>'+'<div class="sttile"><b'+(left<=7?' style="color:#f59e0b"':'')+'><span data-cu="'+left+'" style="font-size:inherit;opacity:1;letter-spacing:0">0</span></b><span>'+esc(GL('jours d\'abonnement restants','يوماً متبقياً من الاشتراك'))+'</span><div class="bar"><i data-w="'+pct+'"></i></div></div>'+(r.solde>0?'<div class="sttile"><b style="color:#f59e0b">'+esc(money(r.solde))+'</b><span>'+esc(GL('Reste à payer','المتبقي للدفع'))+'</span></div>':'')+'</div>';
     }
     var extra='';
     if(ok&&r.bday) extra+='<div class="stbd">🎂 Joyeux anniversaire '+esc(m.first_name)+' ! · عيد ميلاد سعيد</div>';
-    var warns=[]; if(ok&&r.solde>0) warns.push(GL('Reste à payer : ','المتبقي للدفع: ')+money(r.solde)); if(ok&&r.docs&&r.docs.length) warns.push(GL('Dossier à compléter : ','ملف ناقص: ')+r.docs.join(', ')); if(r.warn) warns.push(r.warn);
+    var warns=[]; if(ok&&r.dl!=null&&r.dl<=7&&r.sub) warns.push(r.dl===0?GL('Dernier jour d\'abonnement aujourd\'hui','اليوم آخر يوم في اشتراكك'):GL('Votre abonnement se termine dans '+r.dl+' j (le '+r.sub.ends_on+')','ينتهي اشتراكك بعد '+r.dl+' يوم (يوم '+r.sub.ends_on+')')); if(ok&&r.solde>0) warns.push(GL('Reste à payer : ','المتبقي للدفع: ')+money(r.solde)); if(ok&&r.docs&&r.docs.length) warns.push(GL('Dossier à compléter : ','ملف ناقص: ')+r.docs.join(', ')); if(r.warn) warns.push(r.warn);
     if(warns.length) extra+='<div class="stwarn">'+warns.map(esc).join('<br>')+'</div>';
     main='<div class="stcard '+(ok?'ok':'ko')+'"><div class="stph"><div class="pic">'+stAv(m,240)+'</div><div class="stbadge">'+(ok?'✓':'✕')+'</div></div><div>'+
       '<div class="stwel">'+(ok?'<span dir="rtl">مرحباً بك</span>':esc(GL('Accès non autorisé','الدخول غير مسموح')))+'</div><div class="stnm">'+esc(m.first_name+' '+m.last_name)+'</div>'+
