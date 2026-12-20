@@ -830,7 +830,7 @@ html[dir=rtl] #pa .v2 .fx{transform:scaleX(-1)}
 .att2{display:flex;align-items:center;gap:12px;background:var(--inp);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:start;min-width:0;color:inherit;transition:transform .12s,border-color .12s}
 .att2:hover{border-color:var(--acc);transform:translateY(-1px)}
 .att2.on{border-color:var(--ok);background:rgba(20,164,77,.12)}
-.att2.exp{opacity:.78;border-color:var(--bad)}.att2.wn{border-color:var(--acc)}
+.att2.exp{opacity:.78;border-color:var(--bad)}.agb{display:block;height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}.agb i{display:block;height:100%;border-radius:99px}.att2.wn{border-color:var(--acc)}
 .att2 .tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
 .att2.on .tick{background:var(--ok);border-color:var(--ok)}
 .nofx .scr,.nofx .att2{animation:none;transition:none}
@@ -2234,7 +2234,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.1</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.2</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -5007,7 +5007,10 @@ function attBadge(x){
     if(due>0){ var paid=(S.apays||[]).filter(function(y){ return y.subscription_id===x.sub.id&&y.status!=='cancelled'&&y.status!=='bounced'; }).reduce(function(a,y){ return a+Number(y.amount_millimes); },0), rest=Math.max(0,due-paid);
       if(rest>0){ out.push('<span style="color:var(--bad);font-weight:700">'+GL('Reste '+money(rest),'باقي '+money(rest))+'</span>'); lvl=Math.max(lvl,1); } }
   }
-  return {h:out.join(' · '),lvl:lvl};
+  var bar='';
+  if(x.sub&&x.sub.starts_on){ var tot=Math.max(1,dayDiff(x.sub.ends_on,x.sub.starts_on)+1), fr=left<0?0:Math.min(1,(left+1)/tot), cl=left<0?'var(--bad)':(left<=7?'var(--acc)':'var(--ok)');
+    bar='<span class="agb"><i style="width:'+Math.round(fr*100)+'%;background:'+cl+'"></i></span>'; }
+  return {h:out.join(' · '),lvl:lvl,bar:bar};
 }
 function attGroupHtml(){
   var opts='';
@@ -5020,7 +5023,7 @@ function attGroupHtml(){
   var shown=list.filter(function(x){ var on=!!here[x.m.id]; if(f==='in'&&!on) return false; if(f==='out'&&on) return false; return !q||(x.m.last_name+' '+x.m.first_name+' '+codeStr(x.m)).toLowerCase().indexOf(q)>-1; });
   var rows=shown.map(function(x){
     var on=!!here[x.m.id], expired=!x.ends || dayDiff(S.att.date,x.ends)>0, bd=attBadge(x);
-    return '<button class="att2'+(on?' on':'')+(expired?' exp':'')+(bd.lvl===1?' wn':'')+'" data-att="'+x.m.id+'" aria-pressed="'+on+'">'+avatarHtml(x.m,40)+'<span style="flex:1;text-align:start;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.m.last_name+' '+x.m.first_name)+'</b><span class="who" style="display:block">'+esc(ageStrL(x.m.birth_date))+(bd.h?' · '+bd.h:'')+'</span></span><span class="tick">'+(on?'✓':'')+'</span></button>';
+    return '<button class="att2'+(on?' on':'')+(expired?' exp':'')+(bd.lvl===1?' wn':'')+'" data-att="'+x.m.id+'" aria-pressed="'+on+'">'+avatarHtml(x.m,40)+'<span style="flex:1;text-align:start;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.m.last_name+' '+x.m.first_name)+'</b><span class="who" style="display:block">'+esc(ageStrL(x.m.birth_date))+(bd.h?' · '+bd.h:'')+'</span>'+(bd.bar||'')+'</span><span class="tick">'+(on?'✓':'')+'</span></button>';
   }).join('');
   var a=attSel(), g=a.kind==='g'?S.groups.filter(function(x){return x.id===a.id;})[0]:null, c=g&&coachOf(g.coach_id);
   var seen={}, quick=todaySessions(S.groups).filter(function(x){ if(seen[x.g.id]) return false; seen[x.g.id]=1; return true; }).map(function(x){ return '<button type="button" data-gsel="g:'+x.g.id+'" class="'+(S.att.sel==='g:'+x.g.id?'on':'')+'">'+esc(x.g.name)+'<small>'+esc(String(x.sl.start||''))+'</small></button>'; }).join('');
@@ -5341,15 +5344,15 @@ async function doScan(raw){
   var ar=await sb.from('attendance').select('*').eq('member_id',m.id), rows=ar.data||[];
   var todayRow=rows.filter(function(x){ return x.att_date===today; })[0];
   var prev=rows.filter(function(x){ return x.att_date<today; }).reduce(function(a,x){ var d=Date.parse(x.created_at)||0; return d>a?d:a; },0)||0;
-  var solde=0;
+  var solde=0, pDue=0, pPaid=0;
   if(S.profile.role!=='coach' && plan){
     var pr=await sb.from('payments').select('*').eq('member_id',m.id);
     var paid=(pr.data||[]).filter(function(p){ return p.subscription_id===cur.id && p.status!=='cancelled' && p.status!=='bounced'; }).reduce(function(a,p){ return a+Number(p.amount_millimes); },0);
-    solde=subDue(cur,plan)-paid;
+    solde=subDue(cur,plan)-paid; pDue=subDue(cur,plan); pPaid=paid;
   }
   var docs=docList(m).filter(function(x){ return x.st==='missing'||x.st==='expired'; }).map(function(x){ return docName(x.d); });
   if(S.cfg.blockdoc && docs.length){ S.last={ok:false,m:m,msg:GL('Dossier incomplet : ','الملف ناقص: ')+docs.join(', ')}; return finishScan(); }
-  var res={ok:true,m:m,sub:cur,plan:plan,prev:prev,solde:solde,docs:docs,dl:dayDiff(cur.ends_on,today)};
+  var res={ok:true,m:m,sub:cur,plan:plan,prev:prev,solde:solde,docs:docs,dl:dayDiff(cur.ends_on,today),due:pDue,paid:pPaid};
   if(STATION){ var _dd=discOf(plan&&plan.discipline_id), ms=today.slice(0,7), dn=function(x){ return Math.round((Date.parse(x+'T12:00:00')||0)/86400000); };
     res.disc=_dd?nm(_dd):''; res.visitsMonth=rows.filter(function(x){ return String(x.att_date).slice(0,7)===ms&&x.att_date!==today; }).length+1; res.visitsTotal=rows.filter(function(x){ return x.att_date!==today; }).length+1;
     res.daysLeft=dn(cur.ends_on)-dn(today)+1; res.daysTotal=dn(cur.ends_on)-dn(cur.starts_on)+1; res.bday=!!(m.birth_date&&String(m.birth_date).slice(5,10)===today.slice(5,10)); }
@@ -8836,6 +8839,8 @@ function stCss(){
   '.stchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}'+
   '.stchip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:600}'+
   '.ststats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ststats.s4{grid-template-columns:repeat(2,1fr)}'+
+  '.stg{margin-top:14px}.stgh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}.stgh b{font-size:15px;letter-spacing:.6px;text-transform:uppercase;opacity:.75}.stgh span{font-size:20px;font-weight:800}.stgh em{margin-inline-start:auto;font-style:normal;font-size:16px;font-weight:700;opacity:.85}'+
+  '.stgb{height:18px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}.stgb i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.1s .3s cubic-bezier(.2,.8,.2,1)}.stgb i.ok{background:linear-gradient(90deg,#2ee59d,#9be86f)}.stgb i.warn{background:linear-gradient(90deg,#f59e0b,#ffd666)}.stgb i.bad{background:linear-gradient(90deg,#e5484d,#ff8a65)}'+
   '.sttile{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 16px}'+
   '.sttile b{display:block;font-size:34px;line-height:1.1;font-weight:900;color:#5df2b1;font-variant-numeric:tabular-nums}'+
   '.sttile span{font-size:13px;opacity:.75;letter-spacing:.5px}'+
@@ -8857,6 +8862,9 @@ function stCss(){
   document.head.appendChild(s);
 }
 function stCount(root){ root.querySelectorAll('[data-cu]').forEach(function(e){ var to=+e.getAttribute('data-cu')||0, t0=performance.now(); function f(n){ var k=Math.min(1,(n-t0)/800); e.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); } requestAnimationFrame(f); }); root.querySelectorAll('[data-w]').forEach(function(e){ setTimeout(function(){ e.style.width=e.getAttribute('data-w')+'%'; },60); }); }
+function stGauge(lbl,pct,cls,l,rr){
+  return '<div class="stg"><div class="stgh"><b>'+esc(lbl)+'</b><span>'+esc(l)+'</span><em>'+esc(rr||'')+'</em></div><div class="stgb"><i class="'+cls+'" data-w="'+pct+'"></i></div></div>';
+}
 function renderStation(){
   stCss();
   if(['manager','reception'].indexOf(S.profile.role)<0){ $('app').innerHTML='<div class="auth"><div class="authcard"><p>'+esc(GL('Ce compte n\'a pas accès à la station de présence.','هذا الحساب لا يملك صلاحية محطة الحضور.'))+'</p><button class="btn" id="bOut">'+esc(t('logout'))+'</button></div></div>'; $('bOut').onclick=logout; return; }
@@ -8872,7 +8880,7 @@ function renderStation(){
     var stats='';
     if(ok){
       var left=r.daysLeft!=null?Math.max(0,r.daysLeft):0, tot=r.daysTotal>0?r.daysTotal:30, pct=Math.max(4,Math.min(100,Math.round(left*100/tot)));
-      stats='<div class="ststats'+(r.solde>0?' s4':'')+'"><div class="sttile"><b data-cu="'+(r.visitsMonth||0)+'">0</b><span>'+esc(GL('Visites ce mois','زيارات هذا الشهر'))+'</span></div><div class="sttile"><b data-cu="'+(r.visitsTotal||0)+'">0</b><span>'+esc(GL('Séances au total','مجموع الحصص'))+'</span></div>'+'<div class="sttile"><b'+(left<=7?' style="color:#f59e0b"':'')+'><span data-cu="'+left+'" style="font-size:inherit;opacity:1;letter-spacing:0">0</span></b><span>'+esc(GL('jours d\'abonnement restants','يوماً متبقياً من الاشتراك'))+'</span><div class="bar"><i data-w="'+pct+'"></i></div></div>'+(r.solde>0?'<div class="sttile"><b style="color:#f59e0b">'+esc(money(r.solde))+'</b><span>'+esc(GL('Reste à payer','المتبقي للدفع'))+'</span></div>':'')+'</div>';
+      stats='<div class="ststats'+(r.solde>0?' s4':'')+'"><div class="sttile"><b data-cu="'+(r.visitsMonth||0)+'">0</b><span>'+esc(GL('Visites ce mois','زيارات هذا الشهر'))+'</span></div><div class="sttile"><b data-cu="'+(r.visitsTotal||0)+'">0</b><span>'+esc(GL('Séances au total','مجموع الحصص'))+'</span></div>'+'<div class="sttile"><b'+(left<=7?' style="color:#f59e0b"':'')+'><span data-cu="'+left+'" style="font-size:inherit;opacity:1;letter-spacing:0">0</span></b><span>'+esc(GL('jours d\'abonnement restants','يوماً متبقياً من الاشتراك'))+'</span></div>'+(r.solde>0?'<div class="sttile"><b style="color:#f59e0b">'+esc(money(r.solde))+'</b><span>'+esc(GL('Reste à payer','المتبقي للدفع'))+'</span></div>':'')+'</div>'+stGauge(GL('Abonnement','الاشتراك'),pct,(left<=3?'bad':left<=7?'warn':'ok'),GL(left+' j restants sur '+tot,'متبقّي '+left+' يوم من '+tot),GL('Fin le ','ينتهي يوم ')+r.sub.ends_on)+(r.due>0?stGauge(GL('Paiement','الدفع'),Math.max(4,Math.min(100,Math.round(r.paid*100/r.due))),(r.solde>0?'warn':'ok'),r.solde>0?GL('Payé '+money(r.paid)+' sur '+money(r.due),'مدفوع '+money(r.paid)+' من '+money(r.due)):'✓ '+GL('Payé','مدفوع'),r.solde>0?GL('Reste '+money(r.solde),'باقي '+money(r.solde)):''):'');
     }
     var extra='';
     if(ok&&r.bday) extra+='<div class="stbd">🎂 Joyeux anniversaire '+esc(m.first_name)+' ! · عيد ميلاد سعيد</div>';
