@@ -2234,7 +2234,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.2</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.3</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -2486,7 +2486,12 @@ async function loadMembers(){
   S.msubs=sr.data||[];
   await loadCatalog();
   var pyr=await sb.from('payments').select('*'); S.bal=calcBal(sr.data||[],pyr.data||[]);
-  S.gauge={}; (function(){ var pl={}; (S.plansAll||[]).forEach(function(p){ pl[p.id]=p; }); (sr.data||[]).forEach(function(x){ var o=S.gauge[x.member_id]; if(!o||x.ends_on>o.e){ var p=pl[x.plan_id]; S.gauge[x.member_id]={s:x.starts_on,e:x.ends_on,due:p?subDue(x,p):null}; } }); })();
+  S.gauge={}; (function(){ var pl={}, td=todayStr(), by={}; (S.plansAll||[]).forEach(function(p){ pl[p.id]=p; });
+    (sr.data||[]).forEach(function(x){ (by[x.member_id]=by[x.member_id]||[]).push(x); });
+    Object.keys(by).forEach(function(mid){ var L=by[mid], st=L.filter(function(x){ return x.starts_on<=td; }).sort(function(a,b){ return a.ends_on<b.ends_on?1:-1; }), fu=L.filter(function(x){ return x.starts_on>td; }).sort(function(a,b){ return a.starts_on<b.starts_on?-1:1; });
+      var cur=st.length?st[0]:fu.shift(), nx=fu[0]; if(!cur) return; var p=pl[cur.plan_id], o={s:cur.starts_on,e:cur.ends_on,due:p?subDue(cur,p):null};
+      if(nx){ var pn=pl[nx.plan_id], dn=pn?subDue(nx,pn):0, pd=(pyr.data||[]).filter(function(y){ return y.subscription_id===nx.id&&y.status!=='cancelled'&&y.status!=='bounced'; }).reduce(function(a,y){ return a+Number(y.amount_millimes); },0); o.ns=nx.starts_on; o.nd=dn; o.nr=Math.max(0,dn-pd); }
+      S.gauge[mid]=o; }); })();
   var gr=await sb.from('groups').select('*').order('name'); S.groups=gr.data||[];
   var gm=await sb.from('group_members').select('*'); S.gm=gm.data||[];
   try{ var cr0=await sb.from('coaches').select('*'); S.coaches=cr0.data||S.coaches||[]; }catch(eC){}
@@ -2613,7 +2618,8 @@ function sxGauge(m){
   if(g.due===0) pay='<span style="color:var(--mut)">'+GL('Gratuit','مجاني')+'</span>';
   else if(rest>0){ var ld=dayDiff(td,g.s); pay='<b style="color:var(--bad)">'+GL('Reste '+money(rest),'باقي '+money(rest))+'</b>'+(ld>0?' <span style="color:var(--bad)">· '+GL('impayé depuis '+ld+' j','غير مدفوع منذ '+ld+' يوم')+'</span>':''); if(started) late=true; var ad=(S.attDays||{})[m.id], na=0; if(ad) Object.keys(ad).forEach(function(k){ if(ad[k]>=g.s&&ad[k]<=td) na++; }); if(na>0) pay+='<div style="color:var(--bad)">🏃 '+GL('A suivi '+na+' séance'+(na>1?'s':'')+' sans payer','حضر '+(na===1?'حصة واحدة':na===2?'حصتين':na+(na<=10?' حصص':' حصة'))+' دون دفع')+'</div>'; }
   else pay='<span style="color:var(--ok)">✓ '+GL('Payé','مدفوع')+'</span>';
-  return '<div class="sxg" title="'+esc(txt.join(' · '))+'"><div class="sxg-b"><i style="width:'+Math.round(fr*100)+'%;background:'+col+'"></i></div><div class="sxg-t"><span style="color:'+col+'">'+esc(txt[0])+'</span></div><div class="sxg-t">'+pay+(late?' <span class="pill l" style="padding:0 7px;font-size:11px">⚠ '+GL('En retard','متأخر')+'</span>':'')+'</div></div>';
+  var nxl=''; if(g.ns&&g.nd>0) nxl='<div class="sxg-t">↻ '+GL('Renouvellement le '+g.ns+(g.nr>0?' · '+money(g.nr)+' à payer':' · payé'),'التجديد القادم '+g.ns+(g.nr>0?' · '+money(g.nr)+' لم تُدفع بعد':' · مدفوع'))+'</div>';
+  return '<div class="sxg" title="'+esc(txt.join(' · '))+'"><div class="sxg-b"><i style="width:'+Math.round(fr*100)+'%;background:'+col+'"></i></div><div class="sxg-t"><span style="color:'+col+'">'+esc(txt[0])+'</span></div><div class="sxg-t">'+pay+(late?' <span class="pill l" style="padding:0 7px;font-size:11px">⚠ '+GL('En retard','متأخر')+'</span>':'')+'</div>'+nxl+'</div>';
 }
 function payDot(m){
   if(!S.profile||S.profile.role==='coach'||!S.bal) return '';
@@ -5002,13 +5008,14 @@ function attBadge(x){
   var left=dayDiff(x.ends,d);
   if(left<0){ out.push('<span style="color:var(--bad);font-weight:700">'+GL('Expiré depuis '+(-left)+' j','منتهٍ منذ '+(-left)+' يوم')+'</span>'); lvl=2; }
   else if(left<=7){ out.push('<span style="color:var(--acc);font-weight:700">'+(left===0?GL('Expire aujourd\'hui','ينتهي اليوم'):GL('Expire dans '+left+' j','ينتهي بعد '+left+' يوم'))+'</span>'); lvl=1; }
-  if(x.sub&&S.profile&&S.profile.role!=='coach'){
-    var p=planOf(x.sub.plan_id), due=p?subDue(x.sub,p):0;
-    if(due>0){ var paid=(S.apays||[]).filter(function(y){ return y.subscription_id===x.sub.id&&y.status!=='cancelled'&&y.status!=='bounced'; }).reduce(function(a,y){ return a+Number(y.amount_millimes); },0), rest=Math.max(0,due-paid);
+  var cs=x.sub; if(cs&&cs.starts_on>d){ var c2=(S.asubs||[]).filter(function(y){ var pp=planOf(y.plan_id); return y.member_id===x.m.id&&pp&&pp.discipline_id===S.attDisc&&y.starts_on<=d&&y.ends_on>=d; })[0]; if(c2) cs=c2; }
+  if(cs&&S.profile&&S.profile.role!=='coach'){
+    var p=planOf(cs.plan_id), due=p?subDue(cs,p):0;
+    if(due>0){ var paid=(S.apays||[]).filter(function(y){ return y.subscription_id===cs.id&&y.status!=='cancelled'&&y.status!=='bounced'; }).reduce(function(a,y){ return a+Number(y.amount_millimes); },0), rest=Math.max(0,due-paid);
       if(rest>0){ out.push('<span style="color:var(--bad);font-weight:700">'+GL('Reste '+money(rest),'باقي '+money(rest))+'</span>'); lvl=Math.max(lvl,1); } }
   }
   var bar='';
-  if(x.sub&&x.sub.starts_on){ var tot=Math.max(1,dayDiff(x.sub.ends_on,x.sub.starts_on)+1), fr=left<0?0:Math.min(1,(left+1)/tot), cl=left<0?'var(--bad)':(left<=7?'var(--acc)':'var(--ok)');
+  if(cs&&cs.starts_on){ var tot=Math.max(1,dayDiff(cs.ends_on,cs.starts_on)+1), lf=dayDiff(cs.ends_on,d), fr=lf<0?0:Math.min(1,(lf+1)/tot), cl=lf<0?'var(--bad)':(lf<=7?'var(--acc)':'var(--ok)');
     bar='<span class="agb"><i style="width:'+Math.round(fr*100)+'%;background:'+cl+'"></i></span>'; }
   return {h:out.join(' · '),lvl:lvl,bar:bar};
 }
@@ -6253,7 +6260,7 @@ var EXPCATS=EXPBASE.slice();
 function expCatL(id){ var c=EXPCATS.filter(function(x){return x[0]===id;})[0]; return c?(S.lang==='ar'?c[2]:c[1]):''; }
 function calcBal(subs,pays){
   var bal={}, plan={}; (S.plansAll||[]).forEach(function(p){ plan[p.id]=p; });
-  var last={}; (subs||[]).forEach(function(x){ if(!last[x.member_id]||x.ends_on>last[x.member_id].ends_on) last[x.member_id]=x; });
+  var last={}, td0=todayStr(); (subs||[]).forEach(function(x){ var o=last[x.member_id]; if(!o){ last[x.member_id]=x; return; } var xs=x.starts_on<=td0, os=o.starts_on<=td0; if(xs&&!os) last[x.member_id]=x; else if(xs&&os){ if(x.ends_on>o.ends_on) last[x.member_id]=x; } else if(!xs&&!os){ if(x.starts_on<o.starts_on) last[x.member_id]=x; } });
   Object.keys(last).forEach(function(mid){ var s1=last[mid], p=plan[s1.plan_id]; if(!p) return;
     var paid=(pays||[]).filter(function(x){ return x.subscription_id===s1.id&&x.status!=='cancelled'&&x.status!=='bounced'; }).reduce(function(a,x){ return a+Number(x.amount_millimes); },0);
     bal[mid]=Math.max(0,subDue(s1,p)-paid); });
