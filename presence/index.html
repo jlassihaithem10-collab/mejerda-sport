@@ -1987,7 +1987,8 @@ async function loadBell(force){ if(!bellVisible()) return; var now=Date.now(); i
       q(sb.from('payments').select('id,cheque_due_on').eq('method','cheque').eq('status','pending')),
       q(sb.from('payments').select('paid_on,method,direction,status,approval_state').gte('paid_on',addD(td,-14))), q(sb.from('cash_closings').select('close_date,reopened_at')),
       q(sb.from('subscriptions').select('member_id,starts_on,ends_on').gte('ends_on',td)), q(sb.from('members').select('id,birth_date,status').is('deleted_at',null)),
-      q(sb.from('subscriptions').select('id,member_id,plan_id,starts_on,ends_on,due_millimes').gte('ends_on',td).gt('due_millimes',0)), q(sb.from('group_members').select('member_id,group_id')), q(sb.from('groups').select('id,discipline_id')), q(sb.from('plans').select('id,discipline_id')) ]);
+      q(sb.from('subscriptions').select('id,member_id,plan_id,starts_on,ends_on,due_millimes').gte('ends_on',td).gt('due_millimes',0)), q(sb.from('group_members').select('member_id,group_id')), q(sb.from('groups').select('id,discipline_id')), q(sb.from('plans').select('id,discipline_id')), q(sb.from('app_settings').select('value').eq('key','social')) ]);
+    try{ if(res[11]&&res[11][0]&&Array.isArray(res[11][0].value)){ S.cfg=S.cfg||{}; S.cfg.social=res[11][0].value; } }catch(e){}
     var d={ap:res[0].length,cx:res[1].length,chq:res[2].filter(function(p){ return p.cheque_due_on&&p.cheque_due_on<=td; }).length,soc:((S.cfg&&S.cfg.social)||[]).filter(function(g){ return g.status==='pending'; }).length,unc:0,exp:0,bd:0};
     var closed={}; res[4].forEach(function(c){ if(!c.reopened_at) closed[c.close_date]=1; });
     var days={}; res[3].forEach(function(p){ if(p.method==='cash'&&validPay(p)&&p.paid_on<td) days[p.paid_on]=1; });
@@ -2234,7 +2235,7 @@ function shell(title, inner){
   }).join('');
   return '<div class="shell'+(S.mini?' mini':'')+'">'+
    '<aside class="side"><div class="logo"><i>S</i><b class="lt"><b>'+t('app')+'</b><small>'+GL('Gestion Sportive','إدارة الرياضة')+'</small></b></div>'+nav+'<div class="grow"></div>'+
-   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.3</div>'+
+   '<button class="nav" id="bMini" title="'+t('collapse')+'">'+svg('menu')+'<span>'+t('collapse')+'</span></button><div class="who" style="padding:2px 16px;font-size:10px;opacity:.6">v1.35.5</div>'+
    '<button class="nav" id="bOut" title="'+t('logout')+'">'+svg('out')+'<span>'+t('logout')+'</span></button></aside>'+
    '<main class="main"><div class="top"><h1>'+esc(title)+'</h1><div class="sp"></div>'+
    (DEMO?'<span class="pill s">DÉMO</span>':'')+(S.profile.photo?'<img src="'+esc(S.profile.photo)+'" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':'')+'<span class="who">'+esc(S.profile.full_name||'')+' · '+esc(t('roles')[S.profile.role])+'</span>'+(DEMO?'<select id="demoRole" title="'+GL('Tester un autre rôle (démo)','تجربة دور آخر (تجريبي)')+'" style="background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:6px 8px">'+['manager','reception','treasurer','president','coach'].map(function(r){ return '<option value="'+r+'"'+(S.profile.role===r?' selected':'')+'>'+t('roles')[r]+'</option>'; }).join('')+'</select>':'')+toolsHtml()+'<button class="btn sm mob" id="bOut2" title="'+t('logout')+'">'+svg('out')+'</button></div>'+tabsHtml()+inner+'</main></div>';
@@ -6775,7 +6776,17 @@ async function printCards(list){
   }
   sxPrint('<div class="sxk" style="--k:'+k+';--cols:'+cols+'">'+pages.join('')+'</div>','A4 portrait');
 }
-async function printOneCard(m){ await sxCardData(); sxPrint('<div class="sxk" style="--k:'+sxK()+'"><div class="one">'+(sxV()?sxCardFrontV(m)+sxCardBackV(m):sxCardFront(m)+sxCardBack(m))+'</div><div style="font:7pt Inter,sans-serif;color:#6b7280;padding:0 1.4cm">Découper le long du trait pointillé (la couleur déborde de 2 mm pour éviter le liseré blanc). · قصّ على الخط المنقّط (اللون يتجاوزه 2 مم لتفادي الحافة البيضاء).</div></div>','A4 portrait'); }
+function cardSidePick(){ return new Promise(function(res){
+  var d=document.createElement('div'); d.className='ov uiD'; d.style.zIndex=300;
+  d.innerHTML='<div class="modal" role="dialog" aria-modal="true"><h3 style="font-size:17px;margin-bottom:12px">'+GL('Imprimer le badge','طباعة البادج')+'</h3><div style="display:flex;flex-direction:column;gap:8px"><button class="btn pri" type="button" data-s="front">'+GL('Recto seulement (face avant)','الوجه الأمامي فقط')+'</button><button class="btn" type="button" data-s="back">'+GL('Verso seulement (face arrière)','الوجه الخلفي فقط')+'</button><button class="btn" type="button" data-s="both">'+GL('Les deux — une page recto, une page verso','الوجهان — صفحة للأمامي وصفحة للخلفي')+'</button></div><div class="mf"><button class="btn" type="button" data-s="">'+t('cancel')+'</button></div></div>';
+  document.body.appendChild(d);
+  function close(v){ d.remove(); res(v||null); }
+  d.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ close(b.getAttribute('data-s')); }; });
+  d.onmousedown=function(e){ if(e.target===d) close(null); };
+}); }
+async function printOneCard(m){ var side=await cardSidePick(); if(!side) return; await sxCardData(); var v=sxV(), F=v?sxCardFrontV(m):sxCardFront(m), B=v?sxCardBackV(m):sxCardBack(m), H='<div style="font:7pt Inter,sans-serif;color:#6b7280;padding:0 1.4cm">Découper le long du trait pointillé (la couleur déborde de 2 mm pour éviter le liseré blanc). · قصّ على الخط المنقّط (اللون يتجاوزه 2 مم لتفادي الحافة البيضاء).</div>', body;
+  if(side==='front') body='<div class="one">'+F+'</div>'; else if(side==='back') body='<div class="one">'+B+'</div>'; else body='<div class="one" style="page-break-after:always;break-after:page">'+F+'</div><div class="one">'+B+'</div>';
+  sxPrint('<div class="sxk" style="--k:'+sxK()+'">'+body+H+'</div>','A4 portrait'); }
 async function printPayslip(c,ym){
   var q=coPay(c,ym), per=sxMonthName(ym), D=function(id){ var d=discOf(id); return d?nm(d):''; };
   var discs=[]; q.secs.forEach(function(x){ var d=D(x.g.discipline_id); if(d&&discs.indexOf(d)<0) discs.push(d); }); if(!discs.length) discs=(c.disciplines||[]).map(D).filter(Boolean);
